@@ -38,7 +38,7 @@ public enum TextTools {
             let raw = ns.substring(with: match.range(at: 2))
             let isHex = match.range(at: 1).location != NSNotFound
             let code = (isHex ? Int(raw, radix: 16) : Int(raw)) ?? 32
-            output += String(UnicodeScalar(UInt32(max(0, code))).map { Character($0) } ?? " ")
+            output += UInt32(exactly: code).flatMap(UnicodeScalar.init).map { String(Character($0)) } ?? " "
             last = match.range.location + match.range.length
         }
         output += ns.substring(from: last)

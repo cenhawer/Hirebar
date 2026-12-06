@@ -3,8 +3,6 @@ import Foundation
 public enum TemplateKind: String, Codable, CaseIterable, Sendable {
     case email
     case post
-
-    public var title: String { self == .email ? String(localized: "Correo") : String(localized: "Post") }
 }
 
 public struct ContentTemplate: Codable, Identifiable, Equatable, Sendable {

@@ -1,6 +1,10 @@
 import HirebarDomain
 import SwiftUI
 
+extension TemplateKind {
+    var title: String { self == .email ? String(localized: "Correo") : String(localized: "Post") }
+}
+
 struct TemplatesEditor: View {
     @Binding var templates: [EditableTemplate]
 

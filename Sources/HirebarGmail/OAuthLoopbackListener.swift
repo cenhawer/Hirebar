@@ -3,7 +3,7 @@ import Network
 
 final class OAuthLoopbackListener: @unchecked Sendable {
     let listener: NWListener
-    let port: UInt16
+    var port: UInt16 = 0
     private var continuation: CheckedContinuation<String?, Never>?
     private var resumed = false
     private var expectedState = ""
@@ -13,6 +13,9 @@ final class OAuthLoopbackListener: @unchecked Sendable {
         parameters.requiredInterfaceType = .loopback
         let listener = try NWListener(using: parameters, on: .any)
         self.listener = listener
+        listener.newConnectionHandler = { [weak self] connection in
+            self?.handle(connection)
+        }
         listener.start(queue: .main)
         var assignedPort: UInt16 = 0
         let deadline = Date().addingTimeInterval(2)
@@ -35,9 +38,6 @@ final class OAuthLoopbackListener: @unchecked Sendable {
         self.expectedState = expectedState
         return await withCheckedContinuation { continuation in
             self.continuation = continuation
-            listener.newConnectionHandler = { [weak self] connection in
-                self?.handle(connection)
-            }
             DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { [weak self] in
                 self?.finish(with: nil)
             }

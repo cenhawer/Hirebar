@@ -61,6 +61,7 @@ public protocol ProfileRepository: Sendable {
     func effectiveSearch() -> SearchProfile
     func pastEmployers() -> [String]
     func achievements() -> [String]
+    func clientSignature() -> ClientSignature
     func appendChangeRequest(_ kind: String, _ text: String, at date: Date)
     func changeRequests() -> String
     func clearChangeRequests()

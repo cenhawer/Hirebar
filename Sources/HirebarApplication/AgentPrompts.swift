@@ -90,6 +90,8 @@ struct AgentPrompts {
 
                 Resultados reales de \(owner) para los correos (usa solo estos, sin inventar cifras):
                 \(stores.profile.achievements().joined(separator: "\n"))
+
+                \(clientSignatureSection(stores.profile.clientSignature()))
                 \(templateCatalog(kind: .email))
                 """
         case .social:
@@ -223,6 +225,16 @@ struct AgentPrompts {
                 """
         default: return ""
         }
+    }
+
+    func clientSignatureSection(_ signature: ClientSignature) -> String {
+        guard !signature.isEmpty else {
+            return "Firma para los correos a clientes: no hay. No inventes nombre, marca, web ni contacto."
+        }
+        let lines = [
+            ("Nombre", signature.name), ("Marca", signature.brand), ("Web", signature.web), ("Contacto", signature.contact),
+        ].filter { !$0.1.isEmpty }.map { "\($0.0): \($0.1)" }
+        return "Firma para los correos a clientes (usa solo estos datos, tal cual):\n" + lines.joined(separator: "\n")
     }
 
     func templateCatalog(kind: TemplateKind) -> String {

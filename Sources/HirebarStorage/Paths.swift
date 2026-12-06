@@ -47,6 +47,7 @@ extension Paths {
         "instrucciones-prospeccion.md": [
             "a6c6ad9fcb07e3a7827594e1e75b75edecd750466e952323a299619fed7be8a2",
             "fccf9290a49de2dbc110609493713e01b8caae38e1b7b48a0863c5917b800a26",
+            "4127ed9bcab55eec99e0df00aec35f912ba8e8b6173f9a3f6d37c218bb95abb5",
         ],
         "instrucciones-redes.md": ["11ca75e85c7dd4ef18905b1cf168ff7687e470d4e3eb72c479cabbbd223a6990"],
         "instrucciones-seguimiento.md": [

@@ -47,6 +47,7 @@
   "rules": [
     "Nunca inventar experiencia, títulos ni cifras."
   ],
+  "clientSignature": { "name": "", "brand": "", "web": "", "contact": "" },
   "cvVariants": [
     { "id": "node", "title": "Backend Node.js", "file": "HV_Backend_Node", "focus": ["Node.js", "NestJS", "TypeScript"] }
   ]

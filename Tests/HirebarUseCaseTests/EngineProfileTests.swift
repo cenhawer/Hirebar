@@ -183,4 +183,26 @@ final class EngineProfileTests: XCTestCase {
         XCTAssertEqual(achievements, ["- Bajé el despliegue de 30 a 10 minutos (Backend en Acme)"])
         XCTAssertFalse(achievements.joined().contains("yo@ejemplo.com"))
     }
+
+    func testClientSignatureReadsOnlyFilledFields() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("perfil-\(UUID().uuidString).json")
+        let profile = """
+            {"clientSignature": {"name": "Ana Pérez", "brand": "", "web": "https://ana.dev", "contact": ""}}
+            """
+        try profile.write(to: file, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let signature = ProfileExperience.clientSignature(from: file)
+        XCTAssertEqual(signature.name, "Ana Pérez")
+        XCTAssertEqual(signature.web, "https://ana.dev")
+        XCTAssertTrue(signature.brand.isEmpty)
+        XCTAssertTrue(signature.contact.isEmpty)
+        XCTAssertFalse(signature.isEmpty)
+    }
+
+    func testClientSignatureIsEmptyWithoutTheBlock() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("perfil-\(UUID().uuidString).json")
+        try "{}".write(to: file, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: file) }
+        XCTAssertTrue(ProfileExperience.clientSignature(from: file).isEmpty)
+    }
 }

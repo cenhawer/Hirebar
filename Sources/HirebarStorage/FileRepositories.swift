@@ -70,6 +70,7 @@ public struct FileProfileRepository: ProfileRepository {
 
     public func pastEmployers() -> [String] { ProfileExperience.pastEmployers(from: url) }
     public func achievements() -> [String] { ProfileExperience.achievements(from: url) }
+    public func clientSignature() -> ClientSignature { ProfileExperience.clientSignature(from: url) }
     public func load() -> Profile { Profile.load() }
     public func saveSkills(_ skills: [Skill]) throws { try ProfileEditor.saveSkills(skills) }
     public func setSkill(_ name: String, level: SkillLevel) -> SkillChange { ProfileEditor.setSkill(name, level: level) }

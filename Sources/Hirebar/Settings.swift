@@ -34,6 +34,8 @@ struct SettingsView: View {
                 Section("Contenido") {
                     Label("Cuentas de contenido", systemImage: "photo.on.rectangle.angled")
                         .tag(SettingsPage.content)
+                    Label("Plantillas", systemImage: "doc.on.doc")
+                        .tag(SettingsPage.templates)
                 }
                 Section("General") {
                     Label("Motor de IA", systemImage: "cpu")
@@ -70,6 +72,8 @@ struct SettingsView: View {
             SkillsEditor(skills: $model.skills)
         case .content:
             ContentAccountsEditor(accounts: $model.contentAccounts)
+        case .templates:
+            TemplatesEditor(templates: $model.contentTemplates)
         case .engine:
             EngineEditor(model: model)
         case .channel:

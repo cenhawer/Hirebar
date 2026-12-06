@@ -61,6 +61,15 @@ struct SilentFetcher: WebPageFetcher {
     func pause(_ seconds: Double) async {}
 }
 
+struct KeyedTextFetcher: WebPageFetcher {
+    let texts: [String: String]
+    func data(_ url: URL) async -> Data? {
+        guard let text = texts.first(where: { url.absoluteString.contains($0.key) })?.value else { return nil }
+        return Data(text.utf8)
+    }
+    func pause(_ seconds: Double) async {}
+}
+
 @MainActor
 final class RadarTests: XCTestCase {
     nonisolated static let home = FileManager.default.temporaryDirectory.appendingPathComponent("hirebar-radar-\(UUID().uuidString)")
@@ -176,6 +185,41 @@ final class RadarTests: XCTestCase {
         await waitForResult(of: radar)
         let itemIds = pendingList(.jobs)?.items.map(\.id) ?? []
         XCTAssertFalse(itemIds.contains("faker:1"))
+    }
+
+    func testAmbiguousTitlesAreDecidedByDescriptionNotJustTitle() async throws {
+        let semiSenior = Hit(
+            id: "faker:1", platform: "Portal de prueba con descripción", fit: .strong, title: "Desarrollador Semi Senior",
+            url: "https://example.com/1", detail: "", score: 10)
+        let web = Hit(
+            id: "faker:2", platform: "Portal de prueba con descripción", fit: .strong, title: "Desarrollador Web",
+            url: "https://example.com/2", detail: "", score: 10)
+        let source = FakeReadJobSource(hits: [semiSenior, web])
+        let fetcher = KeyedTextFetcher(texts: [
+            "/1": "Buscamos desarrollador con experiencia en NestJS y TypeScript, 100% remoto desde Colombia.",
+            "/2": "Buscamos desarrollador en Go y PHP, con WordPress para mantenimiento, 100% remoto desde Colombia.",
+        ])
+        let portals = PortalAccess(jobs: [source], freelance: [], fetcher: fetcher)
+        let radar = JobRadar(stores: harness.stores, clock: harness.clock, portals: portals, policy: Controller.repositoryPolicy)
+        radar.controller = harness.controller
+        await waitForResult(of: radar)
+        let itemIds = pendingList(.jobs)?.items.map(\.id) ?? []
+        XCTAssertEqual(itemIds, ["faker:1"])
+    }
+
+    func testOnlyUpToTheConfiguredCapOfDescriptionsAreReadPerRun() async {
+        let hits = (0..<60).map { hit("fake:\($0)", platform: "Portal de prueba") }
+            .enumerated().map { index, hit in
+                Hit(
+                    id: hit.id, platform: hit.platform, fit: hit.fit, title: hit.title, url: hit.url, detail: hit.detail,
+                    score: index)
+            }
+        let source = FakeJobSource(hits: hits)
+        let profile = harness.stores.profile.effectiveSearch().jobs
+        let refined = await JobRadar.refine(hits, profile: profile, portals: portals(jobs: [source]), reviewed: 40)
+        XCTAssertEqual(refined.examined.count, 40)
+        let examinedIds: [String] = refined.examined.map { $0.id }
+        XCTAssertEqual(examinedIds, hits.prefix(40).map { $0.id })
     }
 
     func testATurnedOffRadarDoesNotSearch() {

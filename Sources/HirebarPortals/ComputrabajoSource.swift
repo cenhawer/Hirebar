@@ -33,7 +33,11 @@ public struct ComputrabajoSource: JobSource {
                     guard seenHere.insert(offer.id).inserted else { continue }
                     guard !skip.contains("ct:" + offer.id) else { continue }
                     newOnThisPage += 1
-                    guard let fit = JobScreener.classify(offer.title, profile: jobs) else { continue }
+                    if let reason = JobScreener.obviousBlock(offer.title, profile: jobs) {
+                        log.write("Empleo: descartada Computrabajo · \(offer.title): título obvio (\(reason))")
+                        continue
+                    }
+                    let fit = JobScreener.classify(offer.title, profile: jobs) ?? .strong
                     guard TextTools.normalize("\(offer.modality) \(offer.title)").contains(" remoto ") else { continue }
                     if JobScreener.lowPay(offer.salary, profile: jobs) { continue }
                     let age = TextTools.ageMinutes(offer.posted) ?? 600

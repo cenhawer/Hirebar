@@ -65,7 +65,11 @@ public struct LinkedInSource: JobSource {
                     guard let rawTitle = TextTools.first(card, "base-search-card__title\">([^<]+)<") else { continue }
                     let title = TextTools.clean(rawTitle)
                     let company = TextTools.clean(TextTools.first(card, "base-search-card__subtitle\">\\s*(?:<a[^>]*>)?([^<]+)<") ?? "")
-                    guard let fit = JobScreener.classify(title, company: company, profile: jobs) else { continue }
+                    if let reason = JobScreener.obviousBlock(title, company: company, profile: jobs) {
+                        log.write("Empleo: descartada LinkedIn · \(title): título obvio (\(reason))")
+                        continue
+                    }
+                    let fit = JobScreener.classify(title, company: company, profile: jobs) ?? .strong
                     let salary = TextTools.clean(TextTools.first(card, "job-search-card__salary-info\">([^<]+)<") ?? "")
                     if JobScreener.lowPay(salary, profile: jobs) { continue }
                     let when = TextTools.clean(TextTools.first(card, "<time[^>]*>([\\s\\S]*?)</time>") ?? "")

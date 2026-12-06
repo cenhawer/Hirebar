@@ -74,17 +74,27 @@ public enum JobScreener {
         }.filter { $0 <= 20 }.max()
     }
 
-    public static func classify(_ text: String, company: String = "", profile: JobProfile) -> Fit? {
+    public static func obviousBlock(_ text: String, company: String = "", profile: JobProfile) -> String? {
         let t = TextTools.normalize(text)
         let c = TextTools.normalize(company)
         func hits(_ words: [String]) -> Int { words.filter { TextTools.containsWord(t, $0) }.count }
-        if hits(profile.blocked) > 0 { return nil }
-        if profile.blockedCompanies.contains(where: { TextTools.containsWord(c, $0) || TextTools.containsWord(t, $0) }) { return nil }
+        if let word = profile.blocked.first(where: { TextTools.containsWord(t, $0) }) { return word }
+        if let word = profile.blockedCompanies.first(where: { TextTools.containsWord(c, $0) || TextTools.containsWord(t, $0) }) {
+            return "empresa: \(word)"
+        }
+        let strong = hits(profile.strong)
+        let backendRole = hits(profile.screening.backendRoles) > 0
+        if hits(profile.frontendOnly) > 0 && strong == 0 && !backendRole { return "solo frontend" }
+        return nil
+    }
+
+    public static func classify(_ text: String, company: String = "", profile: JobProfile) -> Fit? {
+        guard obviousBlock(text, company: company, profile: profile) == nil else { return nil }
+        let normalized = TextTools.normalize(text)
+        func hits(_ words: [String]) -> Int { words.filter { TextTools.containsWord(normalized, $0) }.count }
         let strong = hits(profile.strong)
         let generic = hits(profile.generic)
         let weak = hits(profile.weak)
-        let backendRole = hits(profile.screening.backendRoles) > 0
-        if hits(profile.frontendOnly) > 0 && strong == 0 && !backendRole { return nil }
         if strong >= 1 { return .strong }
         if generic >= 1 && weak == 0 { return .strong }
         if generic + weak >= 1 { return .stretch }

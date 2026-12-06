@@ -14,7 +14,7 @@
     "empleo": {
       "primeraBusquedaSegundos": 300,
       "vistosDias": 21,
-      "revisadasPorBusqueda": 15,
+      "revisadasPorBusqueda": 40,
       "fuertesPorLista": 6,
       "retoPorLista": 2
     },

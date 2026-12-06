@@ -125,9 +125,8 @@ public enum JobRules {
         if asksEnglish(text, profile: profile) { return .fail(.e2, String(localized: "pide inglés")) }
         let stack = stackFit(title: offer.title, description: offer.description, text: text, profile: profile)
         guard case .pass(let stackFit) = stack else { return stack }
-        if let years = yearsRequired(text, ignoring: profile.rules.companyTenure, window: profile.rules.tenureWindow),
-            years > profile.maxYearsRequired
-        {
+        let years = yearsRequired(text, ignoring: profile.rules.companyTenure, window: profile.rules.tenureWindow)
+        if let years, years > profile.maxYearsRequired {
             return .fail(.e7, String(localized: "pide \(years) años de experiencia"))
         }
         if !profile.hasProfessionalCard && text.contains(" tarjeta profesional ") {

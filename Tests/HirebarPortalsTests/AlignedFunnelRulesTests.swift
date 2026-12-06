@@ -94,7 +94,8 @@ final class AlignedFunnelRulesTests: XCTestCase {
         XCTAssertTrue(
             verdict(
                 "Desarrollador Backend",
-                "Somos una empresa con más de 20 años de experiencia en el sector. Buscamos backend con Node.js, 3 años de experiencia. Remoto."
+                "Somos una empresa con más de 20 años de experiencia en el sector. Buscamos backend con Node.js, 3 años "
+                    + "de experiencia. Remoto."
             ).passes)
     }
 

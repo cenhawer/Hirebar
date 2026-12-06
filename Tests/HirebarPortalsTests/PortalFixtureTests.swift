@@ -139,8 +139,10 @@ final class PortalFixtureTests: XCTestCase {
                 "gob:software-engineer-full-stack-xintec-santiago", "gob:product-builder-comunidadfeliz-remote-04e2",
                 "gob:full-stack-software-engineer-react-python-improving-remote", "gob:ai-aws-support-engineer-softserve-remote",
                 "gob:full-stack-software-engineer-improving-remote", "gob:desarrollador-oracle-sonda-santiago",
-                "gob:desarrollador-semi-senior-vue-y-c-net-alluxi-remote-d2a3", "gob:back-end-developer-java-springboot-apigee-42labs-santiago",
-                "gob:dev-fullstack-ror-react-integraciones-rankmi-santiago", "gob:desarrollador-a-full-stack-senior-factor-it-santiago-3250",
+                "gob:desarrollador-semi-senior-vue-y-c-net-alluxi-remote-d2a3",
+                "gob:back-end-developer-java-springboot-apigee-42labs-santiago",
+                "gob:dev-fullstack-ror-react-integraciones-rankmi-santiago",
+                "gob:desarrollador-a-full-stack-senior-factor-it-santiago-3250",
                 "gob:desarrollador-a-full-stack-agilesoft-spa-santiago-b072", "gob:desarrollador-full-stack-react-bc-tecnologia-santiago",
                 "gob:desarrollador-a-full-stack-frontend-datos-bc-tecnologia-remote", "gob:senior-full-stack-engineer-improving-remote",
             ])

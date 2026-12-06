@@ -170,6 +170,20 @@ extension Controller {
         reply(String(localized: "Buscando ahora; si encuentro algo te aviso."))
     }
 
+    func sendDailySummary() {
+        let now = clock.now()
+        let today = stores.dailySummary.today(at: now)
+        let week = stores.dailySummary.week(at: now)
+        let pending = PostulaTu.pending(stores.postulaTu.load(), at: now).count
+        let relevant: Set<String> = [AgentKind.jobs.rawValue, AgentKind.freelance.rawValue]
+        let pausedAgents = executionGuard.pauses().map { $0.agent.rawValue }.filter { relevant.contains($0) }
+        let since = Calendar.current.startOfDay(for: now)
+        let failedToday = stores.batches.load().filter { $0.created >= since && $0.status == .failed }.count
+        let text = DailySummaryMessage.build(
+            today: today, week: week, postulaTuPending: pending, pausedAgents: pausedAgents, claudeFailedToday: failedToday)
+        reply(text)
+    }
+
     func markPostulaTuDone(_ id: String) {
         guard !id.isEmpty else {
             reply(String(localized: "Toca el botón \"Hecho\" de la vacante, o escribe \"hecho\" seguido de su identificador."))

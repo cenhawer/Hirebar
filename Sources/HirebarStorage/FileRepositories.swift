@@ -132,6 +132,7 @@ extension Repositories {
             quotas: FileQuotaRepository(), portals: FilePortalRepository(), prospecting: FileProspectingRepository(),
             runState: FileRunStateRepository(claimRetention: retention.claims),
             workspace: FileWorkspaceRepository(retention: retention), practice: FilePracticeLogRepository(),
-            executionState: FileExecutionStateStore.standard, postulaTu: FilePostulaTuRepository())
+            executionState: FileExecutionStateStore.standard, postulaTu: FilePostulaTuRepository(),
+            dailySummary: FileDailySummaryRepository())
     }
 }

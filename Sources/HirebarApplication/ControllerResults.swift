@@ -166,6 +166,7 @@ extension Controller {
             ? String(localized: "\(ai.capitalizedName) ya los está procesando; te aviso al terminar.")
             : String(localized: "Responde \"si\" para que \(ai.name) los procese, \"si 1 3\" para elegir o \"no\" para descartar.")
         let replies = batch.mode == .followUp ? proposals.filter { $0.action == .replyToClient } : []
+        if !replies.isEmpty { stores.dailySummary.recordReplies(replies.count, at: clock.now()) }
         let heading = (replies.isEmpty ? "" : String(localized: "🔔 Cliente respondió · ")) + title
         let urgentBody = replies.map { $0.title }.joined(separator: ", ")
         notifier.announce(

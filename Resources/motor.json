@@ -29,6 +29,7 @@
     "toleranciaSegundos": 10,
     "primeraRevisionSegundos": 120,
     "horaLimpiezaDomingo": 19,
-    "horaPostulaTu": 19
+    "horaPostulaTu": 19,
+    "horaResumenDiario": 20
   }
 }

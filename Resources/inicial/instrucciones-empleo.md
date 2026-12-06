@@ -14,6 +14,9 @@ Lee primero `perfil.md` y `postulaciones.md` (para no repetir empresas ni vacant
 - Pretensión salarial: dentro del rango publicado; si no hay rango, usa la de `perfil.md`.
 - Nunca escribas contraseñas, nunca crees cuentas y nunca resuelvas CAPTCHAs: marca la vacante PENDIENTE.
 
+## Navegador
+- Abre una sola pestaña por sitio (LinkedIn, Workana, Freelancer, el portal de empleo que sea) y navega dentro de ella entre ofertas o perfiles — nunca abras una pestaña nueva por cada oferta. Cierra esa pestaña al terminar el lote.
+
 ## 2b. Borradores de correo
 - Si un elemento de la lista tiene la acción `draftEmail`, deja en el Gmail de la persona un BORRADOR para ese correo con exactamente el texto aprobado y la hoja de vida que más se parezca a la vacante adjunta. No lo envíes.
 

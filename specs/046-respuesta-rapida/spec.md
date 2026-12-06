@@ -20,12 +20,14 @@ hasta la siguiente revisión; el aviso llegaba con la misma prioridad que cualqu
   `Resources/migraciones.json` → `seguimientoCada2Horas`, `WorkspaceSchema.followUpSchedule = 3`):
   cambia las horas solo si siguen siendo exactamente el valor viejo `[10, 16]`; si la persona ya las
   editó en Ajustes, se respeta su configuración (SC-002 de la spec original).
-- Cuando una lista de seguimientos trae una respuesta de cliente (`action == .replyToClient`), el
-  aviso de Telegram ahora llega acompañado de una notificación nativa del Mac con sonido
-  (`Notifier.announce(..., urgent:)`, `Controller.offer` en `ControllerResults.swift`) y el
-  encabezado arranca con "🔔 Cliente respondió · ". Telegram en sí no tiene un concepto real de
-  prioridad/sonido por su Bot API; la urgencia se resuelve con la notificación nativa, igual que ya
-  lo validó Victor en su fork.
+- Cuando una lista de seguimientos (`batch.mode == .followUp`, nunca prospección a clientes nuevos)
+  trae una respuesta de cliente (`action == .replyToClient`), el aviso de Telegram ahora llega
+  acompañado de una notificación nativa del Mac con sonido (`Notifier.announce(..., urgent:,
+  urgentBody:)`, `Controller.offer` en `ControllerResults.swift`), con el título de la respuesta en
+  el cuerpo de la notificación (no el texto genérico de "responde si/no"), y el encabezado arranca
+  con "🔔 Cliente respondió · ". Telegram en sí no tiene un concepto real de prioridad/sonido por su
+  Bot API; la urgencia se resuelve con la notificación nativa, igual que ya lo validó Victor en su
+  fork.
 - `Resources/inicial/instrucciones-seguimiento.md`: el seguimiento automático por silencio pasa de
   48 horas a 3 días, y ya no depende de "aportar algo nuevo" — si el último mensaje de esa propuesta
   es del agente y pasaron 3 días sin respuesta del cliente, propone un seguimiento corto, una sola

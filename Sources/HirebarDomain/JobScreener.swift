@@ -5,7 +5,44 @@ public enum Screening: Equatable, Sendable {
     case reject(String)
 }
 
+public enum TitleGate: Equatable, Sendable {
+    case blocked(String)
+    case open(Fit)
+}
+
 public enum JobScreener {
+    public static func titleGate(_ title: String, company: String = "", profile: JobProfile) -> TitleGate {
+        let normalizedTitle = TextTools.normalize(title)
+        if let word = profile.blocked.first(where: { TextTools.containsWord(normalizedTitle, $0) }) { return .blocked(word) }
+        let normalizedCompany = TextTools.normalize(company)
+        let blockedCompany = profile.blockedCompanies.first {
+            TextTools.containsWord(normalizedCompany, $0) || TextTools.containsWord(normalizedTitle, $0)
+        }
+        if let name = blockedCompany {
+            return .blocked(name)
+        }
+        return .open(classify(title, company: company, profile: profile) ?? .stretch)
+    }
+
+    public static func titleOffProfile(_ title: String, profile: JobProfile) -> Bool {
+        let normalizedTitle = TextTools.normalize(title)
+        func hits(_ words: [String]) -> Int { words.filter { TextTools.containsWord(normalizedTitle, $0) }.count }
+        if hits(profile.blocked) > 0 { return true }
+        return hits(profile.frontendOnly) > 0 && hits(profile.strong) == 0 && hits(profile.screening.backendRoles) == 0
+    }
+
+    public static func descriptionFit(title: String, description: String, profile: JobProfile) -> Fit? {
+        let text = TextTools.normalize(title + " " + description)
+        func hits(_ words: [String]) -> Int { words.filter { TextTools.containsWord(text, $0) }.count }
+        let strong = hits(profile.strong)
+        let generic = hits(profile.generic)
+        let weak = hits(profile.weak)
+        if strong >= 1 { return .strong }
+        if generic >= 1 && weak == 0 { return .strong }
+        if generic + weak >= 1 { return .stretch }
+        return nil
+    }
+
     public static func screen(_ raw: String, location: String = "", requireRemote: Bool = false, profile: JobProfile) -> Screening {
         let t = TextTools.normalize(raw)
         let loc = TextTools.normalize(location)
@@ -74,27 +111,17 @@ public enum JobScreener {
         }.filter { $0 <= 20 }.max()
     }
 
-    public static func obviousBlock(_ text: String, company: String = "", profile: JobProfile) -> String? {
+    public static func classify(_ text: String, company: String = "", profile: JobProfile) -> Fit? {
         let t = TextTools.normalize(text)
         let c = TextTools.normalize(company)
         func hits(_ words: [String]) -> Int { words.filter { TextTools.containsWord(t, $0) }.count }
-        if let word = profile.blocked.first(where: { TextTools.containsWord(t, $0) }) { return word }
-        if let word = profile.blockedCompanies.first(where: { TextTools.containsWord(c, $0) || TextTools.containsWord(t, $0) }) {
-            return "empresa: \(word)"
-        }
-        let strong = hits(profile.strong)
-        let backendRole = hits(profile.screening.backendRoles) > 0
-        if hits(profile.frontendOnly) > 0 && strong == 0 && !backendRole { return "solo frontend" }
-        return nil
-    }
-
-    public static func classify(_ text: String, company: String = "", profile: JobProfile) -> Fit? {
-        guard obviousBlock(text, company: company, profile: profile) == nil else { return nil }
-        let normalized = TextTools.normalize(text)
-        func hits(_ words: [String]) -> Int { words.filter { TextTools.containsWord(normalized, $0) }.count }
+        if hits(profile.blocked) > 0 { return nil }
+        if profile.blockedCompanies.contains(where: { TextTools.containsWord(c, $0) || TextTools.containsWord(t, $0) }) { return nil }
         let strong = hits(profile.strong)
         let generic = hits(profile.generic)
         let weak = hits(profile.weak)
+        let backendRole = hits(profile.screening.backendRoles) > 0
+        if hits(profile.frontendOnly) > 0 && strong == 0 && !backendRole { return nil }
         if strong >= 1 { return .strong }
         if generic >= 1 && weak == 0 { return .strong }
         if generic + weak >= 1 { return .stretch }

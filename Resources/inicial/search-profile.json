@@ -297,11 +297,6 @@
       "rpa",
       "mainframe",
       "ruby",
-      "staff",
-      "principal",
-      "arquitecto",
-      "arquitecta",
-      "architect",
       "hibrido",
       "hybrid",
       "presencial",
@@ -448,7 +443,7 @@
       "ingeniero-desarrollo-software",
       "desarrollador-web"
     ],
-    "maxYearsRequired" : 5,
+    "maxYearsRequired" : 6,
     "minSalaryCOP" : 5000000,
     "minSalaryUSD" : 1200,
     "otherStack" : [

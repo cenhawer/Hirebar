@@ -25,6 +25,7 @@ public struct MagnetoSource: JobSource {
         var seenAcrossSearches = Set<String>()
         var pages = 0
         var cards = 0
+        var titles = TitleBlockLog(portal: name) { log.write($0) }
         for role in jobs.magnetoRoles {
             var seenHere = Set<String>()
             for page in 1...max(1, jobs.portals.magnetoPages) {
@@ -47,23 +48,20 @@ public struct MagnetoSource: JobSource {
                     newOnThisPage += 1
                     guard seenAcrossSearches.insert(id).inserted else { continue }
                     let title = String(html[slugRange]).replacingOccurrences(of: "-", with: " ").capitalized
-                    if let reason = JobScreener.obviousBlock(title, profile: jobs) {
-                        log.write("Empleo: descartada Magneto · \(title): título obvio (\(reason))")
-                        continue
-                    }
-                    let fit = JobScreener.classify(title, profile: jobs) ?? .strong
+                    guard let fit = titles.open(title, profile: jobs) else { continue }
+                    let facts = OfferFacts(legacyBlock: TitleBlockLog.legacyBlock(title: title, company: "", profile: jobs))
                     hits.append(
                         Hit(
                             id: id, platform: name, fit: fit, title: title,
                             url: "\(Self.base)/co/empleos/\(html[slugRange])-\(offerId)",
-                            detail: String(localized: "Magneto · revisar salario"), score: 300))
+                            detail: String(localized: "Magneto · revisar salario"), score: 300, facts: facts))
                 }
                 await fetcher.pause(1)
                 guard newOnThisPage > 0 else { break }
             }
         }
         log.write("Empleo · Magneto: \(pages) páginas leídas, \(cards) ofertas vistas, \(hits.count) pasan el filtro de título")
-        return SourceResult(hits: hits)
+        return SourceResult(hits: hits, titleBlocked: titles.count)
     }
 
     public func descriptionText(from page: String) -> String? {

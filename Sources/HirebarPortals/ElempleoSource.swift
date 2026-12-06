@@ -21,6 +21,7 @@ public struct ElempleoSource: JobSource {
         var hits: [Hit] = []
         var pages = 0
         var cards = 0
+        var titles = TitleBlockLog(portal: name) { log.write($0) }
         for query in jobs.elempleoQueries {
             var seenHere = Set<String>()
             for page in 1...max(1, jobs.portals.elempleoPages) {
@@ -35,28 +36,39 @@ public struct ElempleoSource: JobSource {
                     guard seenHere.insert(offer.id).inserted else { continue }
                     guard !skip.contains("ee:" + offer.id) else { continue }
                     newOnThisPage += 1
-                    if let reason = JobScreener.obviousBlock(offer.title, profile: jobs) {
-                        log.write("Empleo: descartada elempleo · \(offer.title): título obvio (\(reason))")
-                        continue
-                    }
-                    let fit = JobScreener.classify(offer.title, profile: jobs) ?? .strong
-                    guard TextTools.normalize("\(offer.modality) \(offer.title)").contains(" remoto ") else { continue }
-                    if JobScreener.lowPay(offer.salary, profile: jobs) { continue }
-                    let age = TextTools.ageMinutes(offer.posted) ?? 600
-                    guard age <= jobs.portals.elempleoMaxAgeMinutes else { continue }
-                    var detail = String(localized: "elempleo · \(offer.company) · \(TextTools.ageText(age)) · remoto")
-                    if !offer.salary.isEmpty { detail += " · \(offer.salary)" }
-                    hits.append(
-                        Hit(
-                            id: "ee:" + offer.id, platform: name, fit: fit, title: offer.title, url: Self.base + offer.path,
-                            detail: detail, score: age))
+                    if let hit = hit(offer, jobs: jobs, titles: &titles) { hits.append(hit) }
                 }
                 await fetcher.pause(1)
                 guard newOnThisPage > 0 else { break }
             }
         }
         log.write("Empleo · elempleo: \(pages) páginas leídas, \(cards) ofertas vistas, \(hits.count) pasan el filtro de título")
-        return SourceResult(hits: hits)
+        return SourceResult(hits: hits, titleBlocked: titles.count)
+    }
+
+    func hit(_ offer: Offer, jobs: JobProfile, titles: inout TitleBlockLog) -> Hit? {
+        guard let fit = titles.open(offer.title, company: offer.company, profile: jobs) else { return nil }
+        let published = TextTools.ageMinutes(offer.posted)
+        let age = published ?? 600
+        var detail = String(localized: "elempleo · \(offer.company) · \(TextTools.ageText(age))")
+        if !offer.modality.isEmpty { detail += " · \(offer.modality)" }
+        if !offer.salary.isEmpty { detail += " · \(offer.salary)" }
+        let facts = OfferFacts(
+            company: offer.company, portalRemote: OfferFacts.portalRemote(modality: offer.modality), salary: offer.salary,
+            ageMinutes: published, legacyBlock: Self.legacyBlock(offer, age: age, jobs: jobs))
+        return Hit(
+            id: "ee:" + offer.id, platform: name, fit: fit, title: offer.title, url: Self.base + offer.path, detail: detail, score: age,
+            facts: facts)
+    }
+
+    static func legacyBlock(_ offer: Offer, age: Int, jobs: JobProfile) -> String? {
+        if let blocked = TitleBlockLog.legacyBlock(title: offer.title, company: offer.company, profile: jobs) { return blocked }
+        if !TextTools.normalize("\(offer.modality) \(offer.title)").contains(" remoto ") {
+            return String(localized: "no dice remoto en el título ni en la modalidad")
+        }
+        if JobScreener.lowPay(offer.salary, profile: jobs) { return String(localized: "salario bajo el mínimo") }
+        if age > jobs.portals.elempleoMaxAgeMinutes { return String(localized: "publicada hace más de \(TextTools.ageText(age))") }
+        return nil
     }
 
     struct Offer: Equatable {

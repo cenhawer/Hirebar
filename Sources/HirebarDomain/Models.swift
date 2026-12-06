@@ -81,10 +81,11 @@ public struct Hit: Sendable {
     public let score: Int
     public let fitScore: Double?
     public let englishChat: Bool
+    public let facts: OfferFacts?
 
     public init(
         id: String, platform: String, fit: Fit, title: String, url: String, detail: String, score: Int, fitScore: Double? = nil,
-        englishChat: Bool = false
+        englishChat: Bool = false, facts: OfferFacts? = nil
     ) {
         self.id = id
         self.platform = platform
@@ -95,12 +96,14 @@ public struct Hit: Sendable {
         self.score = score
         self.fitScore = fitScore
         self.englishChat = englishChat
+        self.facts = facts
     }
 
     public func with(fit: Fit? = nil, detail: String? = nil, score: Int? = nil, fitScore: Double? = nil) -> Hit {
         Hit(
             id: id, platform: platform, fit: fit ?? self.fit, title: title, url: url,
-            detail: detail ?? self.detail, score: score ?? self.score, fitScore: fitScore ?? self.fitScore, englishChat: englishChat)
+            detail: detail ?? self.detail, score: score ?? self.score, fitScore: fitScore ?? self.fitScore, englishChat: englishChat,
+            facts: facts)
     }
 
     public static func ranked(_ a: Hit, _ b: Hit) -> Bool {

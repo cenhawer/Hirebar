@@ -48,7 +48,8 @@ final class PortalFixtureTests: XCTestCase {
         let source = LinkedInSource(fetcher: FixtureFetcher(routes: ["seeMoreJobPostings": "linkedin-busqueda.html"]))
         let found = await source.search(skip: [], profile: defaults).hits
         XCTAssertEqual(
-            found.map(\.id), ["li:4481526128", "li:4489138788", "li:4489133996", "li:4473252022", "li:4487177220"])
+            found.map(\.id),
+            ["li:4481526128", "li:4489138788", "li:4489133996", "li:4473252022", "li:4487177220", "li:4487973040"])
         XCTAssertEqual(found.first { $0.id == "li:4473252022" }?.title, "Senior Backend Developer (.NET)")
         XCTAssertTrue(found.allSatisfy { $0.url.hasPrefix("https://www.linkedin.com/jobs/view/") })
         let again = await source.search(skip: ["li:4481526128"], profile: defaults).hits
@@ -68,17 +69,19 @@ final class PortalFixtureTests: XCTestCase {
         XCTAssertTrue(hit.detail.contains("5 propuestas"))
     }
 
-    func testComputrabajoReadsOffersWithSingleQuotedIdsAndOnlyNotifiesRemoteOnes() async throws {
+    func testComputrabajoReadsOffersWithSingleQuotedIdsAndKeepsThemForTheDescriptionToDecide() async throws {
         let offers = ComputrabajoSource.offers(in: try FixtureFetcher.page("computrabajo-busqueda.html"))
         XCTAssertEqual(offers.map(\.id), ["84F4A65555C15B2F61373E686DCF3405", "1E3877ABFB45693B61373E686DCF3405"])
         XCTAssertEqual(offers.map(\.title), ["Reclutador IT", "Desarrollador Full stack"])
         XCTAssertTrue(offers.allSatisfy { $0.path.hasPrefix("/ofertas-de-trabajo/") && !$0.path.contains("#") })
         let source = ComputrabajoSource(fetcher: FixtureFetcher(routes: ["computrabajo.com/trabajo-de-": "computrabajo-busqueda.html"]))
         let found = await source.search(skip: [], profile: defaults)
-        XCTAssertTrue(found.hits.isEmpty)
+        XCTAssertEqual(
+            Set(found.hits.map(\.id)), ["ct:84F4A65555C15B2F61373E686DCF3405", "ct:1E3877ABFB45693B61373E686DCF3405"])
+        XCTAssertTrue(found.hits.allSatisfy { $0.facts?.legacyBlock != nil })
     }
 
-    func testElempleoReadsOfferDataAndOnlyNotifiesRemoteOnes() async throws {
+    func testElempleoReadsOfferDataAndKeepsThemForTheDescriptionToDecide() async throws {
         let offers = ElempleoSource.offers(in: try FixtureFetcher.page("elempleo-busqueda.html"))
         XCTAssertEqual(offers.count, 9)
         XCTAssertEqual(offers.first?.title, "Desarrollador apex")
@@ -86,7 +89,8 @@ final class PortalFixtureTests: XCTestCase {
         XCTAssertTrue(offers.allSatisfy { !$0.id.isEmpty && $0.path.hasPrefix("/co/ofertas-trabajo/") && !$0.path.contains("?") })
         let source = ElempleoSource(fetcher: FixtureFetcher(routes: ["ofertas-empleo": "elempleo-busqueda.html"]))
         let found = await source.search(skip: [], profile: defaults)
-        XCTAssertTrue(found.hits.isEmpty)
+        XCTAssertEqual(
+            Set(found.hits.map(\.id)), ["ee:1886757434", "ee:1886791337", "ee:1886791497", "ee:1886790897", "ee:1886791448"])
     }
 
     func testMagnetoTurnsOfferLinksIntoHits() async {
@@ -123,14 +127,29 @@ final class PortalFixtureTests: XCTestCase {
             now: { Self.fullStackPublishedAt.addingTimeInterval(3600) })
         let found = await source.search(skip: [], profile: SearchProfile(freelance: RepositoryDefaults.searchProfile.freelance, jobs: jobs))
             .hits
-        XCTAssertEqual(Set(found.map(\.id)), ["gob:desarrollador-a-full-stack-frontend-datos-bc-tecnologia-remote"])
+        XCTAssertEqual(
+            Set(found.map(\.id)),
+            [
+                "gob:desarrollador-a-full-stack-financia-capital-santiago", "gob:aws-iot-backend-engineer-improving-remote",
+                "gob:go-engineer-microservices-improving-remote", "gob:especialista-en-cumplimiento-de-seguridad-hf-solutions-santiago",
+                "gob:product-builder-comunidadfeliz-remote-3495", "gob:web-app-full-stack-engineer-niuro-remote-03c6",
+                "gob:software-engineer-full-stack-xintec-santiago", "gob:product-builder-comunidadfeliz-remote-04e2",
+                "gob:full-stack-software-engineer-react-python-improving-remote", "gob:ai-aws-support-engineer-softserve-remote",
+                "gob:full-stack-software-engineer-improving-remote", "gob:desarrollador-oracle-sonda-santiago",
+                "gob:desarrollador-semi-senior-vue-y-c-net-alluxi-remote-d2a3",
+                "gob:back-end-developer-java-springboot-apigee-42labs-santiago",
+                "gob:dev-fullstack-ror-react-integraciones-rankmi-santiago",
+                "gob:desarrollador-a-full-stack-senior-factor-it-santiago-3250",
+                "gob:desarrollador-a-full-stack-agilesoft-spa-santiago-b072", "gob:desarrollador-full-stack-react-bc-tecnologia-santiago",
+                "gob:desarrollador-a-full-stack-frontend-datos-bc-tecnologia-remote", "gob:senior-full-stack-engineer-improving-remote",
+            ])
     }
 
-    func testGetOnBoardDiscardsOffersThatRequireAdvancedEnglish() async {
+    func testGetOnBoardKeepsOffersThatRequireAdvancedEnglishForTheDescriptionToDecide() async {
         let source = GetOnBoardSource(
             fetcher: FixtureFetcher(routes: ["search/jobs": "getonboard-busqueda.json"]),
             now: { Self.getOnBoardRemotePublishedAt.addingTimeInterval(3600) })
         let found = await source.search(skip: [], profile: defaults).hits
-        XCTAssertFalse(found.contains { $0.id == "gob:desarrollador-semi-senior-vue-y-c-net-alluxi-remote-d2a3" })
+        XCTAssertTrue(found.contains { $0.id == "gob:desarrollador-semi-senior-vue-y-c-net-alluxi-remote-d2a3" })
     }
 }

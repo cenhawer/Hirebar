@@ -55,7 +55,7 @@ public struct JobProfile: Codable, Sendable {
     public var screening: JobScreeningWords
     public var portals: JobPortalRules
     public var scoringWeights: ScoringWeights
-
+    public var rules: JobRuleSettings
 }
 
 public struct SearchProfile: Codable, Sendable {
@@ -122,7 +122,7 @@ extension JobProfile {
         case country, homeCity, linkedInQueries, linkedInRegionalQueries, linkedInContractQueries
         case getOnBoardQueries, computrabajoSlugs, elempleoQueries, magnetoRoles
         case strong, generic, weak, blocked, blockedCompanies, blockedTitleWords, frontendOnly, ownStack, otherStack
-        case minSalaryCOP, minSalaryUSD, maxYearsRequired, hasProfessionalCard, screening, portals, scoringWeights
+        case minSalaryCOP, minSalaryUSD, maxYearsRequired, hasProfessionalCard, screening, portals, scoringWeights, rules
     }
 
     public init(from decoder: Decoder) throws {
@@ -153,6 +153,7 @@ extension JobProfile {
         screening = try c.decode(.screening, fallback: base?.screening)
         portals = try c.decode(.portals, fallback: base?.portals)
         scoringWeights = try c.decode(.scoringWeights, fallback: base?.scoringWeights ?? .equal).normalized()
+        rules = try c.decode(.rules, fallback: base?.rules)
     }
 }
 

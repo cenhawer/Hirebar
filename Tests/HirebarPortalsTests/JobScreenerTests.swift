@@ -38,18 +38,18 @@ final class JobScreenerTests: XCTestCase {
         XCTAssertNil(JobScreener.classify("Frontend React Developer", profile: profile))
     }
 
-    func testObviousBlockDistinguishesHardBlocksFromSimplyUnmatchedTitles() {
-        XCTAssertEqual(JobScreener.obviousBlock("Desarrollador PHP Laravel", profile: profile), "php")
-        XCTAssertEqual(JobScreener.obviousBlock("Practicante backend", profile: profile), "practicante")
-        XCTAssertNil(JobScreener.obviousBlock("Desarrollador Semi Senior", profile: profile))
-        XCTAssertNil(JobScreener.obviousBlock("Programador", profile: profile))
+    func testTitleGateDistinguishesHardBlocksFromSimplyUnmatchedTitles() {
+        XCTAssertEqual(JobScreener.titleGate("Desarrollador PHP Laravel", profile: profile), .blocked("php"))
+        XCTAssertEqual(JobScreener.titleGate("Practicante backend", profile: profile), .blocked("practicante"))
+        XCTAssertEqual(JobScreener.titleGate("Desarrollador Semi Senior", profile: profile), .open(.stretch))
+        XCTAssertEqual(JobScreener.titleGate("Programador", profile: profile), .open(.stretch))
     }
 
-    func testObviousBlockCoversFrontendOnlyAndBlockedCompanies() throws {
-        XCTAssertEqual(JobScreener.obviousBlock("Desarrollador React Frontend", profile: profile), "solo frontend")
-        XCTAssertNil(JobScreener.obviousBlock("Desarrollador React y Node.js Full Stack", profile: profile))
+    func testTitleGateCoversFrontendOnlyAndBlockedCompanies() throws {
+        XCTAssertEqual(JobScreener.titleGate("Desarrollador React Frontend", profile: profile), .open(.stretch))
+        XCTAssertNotEqual(JobScreener.titleGate("Desarrollador React y Node.js Full Stack", profile: profile), .open(.stretch))
         let company = try XCTUnwrap(profile.blockedCompanies.first)
-        XCTAssertEqual(JobScreener.obviousBlock("Desarrollador Backend", company: company, profile: profile), "empresa: \(company)")
+        XCTAssertEqual(JobScreener.titleGate("Desarrollador Backend", company: company, profile: profile), .blocked(company))
     }
 
     func testClassifyIsNilForFrontendOnlyAndBlockedCompanies() throws {

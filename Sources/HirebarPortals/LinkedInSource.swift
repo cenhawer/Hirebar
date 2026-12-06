@@ -33,6 +33,7 @@ public struct LinkedInSource: JobSource {
         var pages = 0
         var cards = 0
         var limited = false
+        var titles = TitleBlockLog(portal: name) { log.write($0) }
         for (query, place, jobType) in searches {
             var seenHere = Set<String>()
             let maxPages = max(1, jobs.portals.linkedInPages)
@@ -65,27 +66,28 @@ public struct LinkedInSource: JobSource {
                     guard let rawTitle = TextTools.first(card, "base-search-card__title\">([^<]+)<") else { continue }
                     let title = TextTools.clean(rawTitle)
                     let company = TextTools.clean(TextTools.first(card, "base-search-card__subtitle\">\\s*(?:<a[^>]*>)?([^<]+)<") ?? "")
-                    if let reason = JobScreener.obviousBlock(title, company: company, profile: jobs) {
-                        log.write("Empleo: descartada LinkedIn · \(title): título obvio (\(reason))")
-                        continue
-                    }
-                    let fit = JobScreener.classify(title, company: company, profile: jobs) ?? .strong
+                    guard let fit = titles.open(title, company: company, profile: jobs) else { continue }
                     let salary = TextTools.clean(TextTools.first(card, "job-search-card__salary-info\">([^<]+)<") ?? "")
-                    if JobScreener.lowPay(salary, profile: jobs) { continue }
                     let when = TextTools.clean(TextTools.first(card, "<time[^>]*>([\\s\\S]*?)</time>") ?? "")
-                    let age = TextTools.ageMinutes(when) ?? 600
+                    let published = TextTools.ageMinutes(when)
+                    let age = published ?? 600
                     let cardPlace = TextTools.clean(TextTools.first(card, "job-search-card__location\">\\s*([^<]+)<") ?? "")
-                    if TextTools.normalize(cardPlace).contains(" brasil ") { continue }
+                    var legacy = TitleBlockLog.legacyBlock(title: title, company: company, profile: jobs)
+                    if JobScreener.lowPay(salary, profile: jobs) { legacy = legacy ?? String(localized: "salario bajo el mínimo") }
+                    if TextTools.normalize(cardPlace).contains(" brasil ") { legacy = legacy ?? String(localized: "es de Brasil") }
                     var detail =
                         String(localized: "LinkedIn · \(company) · \(TextTools.ageText(age)) · remoto")
                         + (jobType.isEmpty ? "" : String(localized: " · CONTRATO FREELANCE"))
                     if !cardPlace.isEmpty && !cardPlace.contains(home) { detail += " · \(cardPlace)" }
                     if !salary.isEmpty { detail += " · \(salary)" }
                     guard seenAcrossSearches.insert(id).inserted else { continue }
+                    let facts = OfferFacts(
+                        company: company, location: cardPlace, portalRemote: true, salary: salary, ageMinutes: published,
+                        legacyBlock: legacy)
                     hits.append(
                         Hit(
                             id: id, platform: name, fit: fit, title: title,
-                            url: "https://www.linkedin.com/jobs/view/\(jobId)/", detail: detail, score: age))
+                            url: "https://www.linkedin.com/jobs/view/\(jobId)/", detail: detail, score: age, facts: facts))
                 }
                 await fetcher.pause(1.5)
                 guard newOnThisPage > 0 else { break }
@@ -94,7 +96,7 @@ public struct LinkedInSource: JobSource {
         let note = limited ? String(localized: " (límite de LinkedIn alcanzado)") : ""
         log.write(
             "Empleo · LinkedIn: \(pages) páginas leídas, \(cards) ofertas vistas, \(hits.count) pasan el filtro de título\(note)")
-        return SourceResult(hits: hits)
+        return SourceResult(hits: hits, titleBlocked: titles.count)
     }
 
     public func descriptionCheck(for hit: Hit) -> DescriptionCheck {

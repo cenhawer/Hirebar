@@ -16,6 +16,7 @@ enum SettingsPage: Hashable {
     case engine
     case channel
     case email
+    case templates
 }
 
 final class SettingsWindowController {
@@ -62,6 +63,11 @@ struct EditableAccount: Identifiable {
     var account: ContentAccount
 }
 
+struct EditableTemplate: Identifiable {
+    let id = UUID()
+    var template: ContentTemplate
+}
+
 struct DayOption: Identifiable {
     let id: String
     let title: String
@@ -83,6 +89,7 @@ final class SettingsModel {
     var profileDocument = ProfileDocument()
     var portals: [CustomPortal] = []
     var contentAccounts: [EditableAccount] = []
+    var contentTemplates: [EditableTemplate] = []
     var engine = AIEngineSettings()
     var engineCheck: String?
     var engineCheckOK = false
@@ -100,6 +107,7 @@ final class SettingsModel {
         profileDocument = profileRepository.document()
         portals = PortalStore.load()
         contentAccounts = ContentAccountStore.load().map { EditableAccount(account: $0) }
+        contentTemplates = ContentTemplateStore.load().map { EditableTemplate(template: $0) }
         engine = Config.load().aiEngine
         engineCheck = nil
         message = nil
@@ -117,6 +125,7 @@ final class SettingsModel {
             return
         }
         guard let accounts = validatedAccounts() else { return }
+        guard let templates = validatedTemplates() else { return }
         saveAgents()
         var config = Config.load()
         for (source, on) in sources { config.setEnabled(source, on) }
@@ -126,6 +135,7 @@ final class SettingsModel {
         do {
             try PortalStore.save(portals)
             try ContentAccountStore.save(accounts)
+            try ContentTemplateStore.save(templates)
             try profileRepository.saveDocument(profileDocument)
             try ProfileEditor.saveSkills(skills.map(\.skill))
             result = String(localized: "Guardado. Aplica desde la próxima búsqueda.")
@@ -160,6 +170,20 @@ final class SettingsModel {
             accounts.append(account)
         }
         return accounts
+    }
+
+    func validatedTemplates() -> [ContentTemplate]? {
+        var templates: [ContentTemplate] = []
+        for item in contentTemplates {
+            let template = item.template
+            guard !template.name.trimmingCharacters(in: .whitespaces).isEmpty else {
+                message = String(localized: "Revisa las plantillas: cada una necesita un nombre.")
+                selection = .templates
+                return nil
+            }
+            templates.append(template)
+        }
+        return templates
     }
 
     func saveAgents() {
@@ -245,6 +269,11 @@ final class SettingsModel {
             NSWorkspace.shared.activateFileViewerSelecting([Profile.url])
         case .engine, .channel, .email:
             NSWorkspace.shared.activateFileViewerSelecting([Paths.config])
+        case .templates:
+            if !FileManager.default.fileExists(atPath: ContentTemplateStore.url.path) {
+                try? ContentTemplateStore.save(ContentTemplateStore.load())
+            }
+            NSWorkspace.shared.activateFileViewerSelecting([ContentTemplateStore.url])
         case .content:
             if !FileManager.default.fileExists(atPath: ContentAccountStore.url.path) {
                 try? ContentAccountStore.save(ContentAccountStore.load())

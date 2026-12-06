@@ -78,6 +78,7 @@ struct AgentPrompts {
                 entre \(ProposalParser.beginMarker) y \(ProposalParser.endMarker) al final de tu respuesta; \(owner) los \
                 aprueba desde Telegram. Si no hay nada que proponer ni novedades, responde solo \(Controller.noNewsMarker). \(browser) \
                 \(fiverrLine)
+                \(templateCatalog(kind: .email))
                 """
         case .prospecting:
             return """
@@ -89,6 +90,7 @@ struct AgentPrompts {
 
                 Resultados reales de \(owner) para los correos (usa solo estos, sin inventar cifras):
                 \(stores.profile.achievements().joined(separator: "\n"))
+                \(templateCatalog(kind: .email))
                 """
         case .social:
             return """
@@ -149,6 +151,7 @@ struct AgentPrompts {
                 NO publiques nada: \(owner) la aprueba primero desde Telegram.\(review)
 
                 \(accountSheet(account))\(change)
+                \(templateCatalog(kind: .post))
                 """
         case .linkedInPublish:
             let account = stores.contentAccounts.find(batch.account) ?? stores.contentAccounts.defaultAccount()
@@ -220,6 +223,20 @@ struct AgentPrompts {
                 """
         default: return ""
         }
+    }
+
+    func templateCatalog(kind: TemplateKind) -> String {
+        let templates = stores.contentTemplates.of(kind: kind)
+        guard !templates.isEmpty else { return "" }
+        let list = templates.map { template in
+            "- \(template.title) · cuándo usarla: \(template.whenToUse)\n  Esqueleto: \(template.skeleton)"
+        }.joined(separator: "\n")
+        return """
+
+            Plantillas guardadas (usa la que mejor encaje como estructura, adaptando el texto al caso; si ninguna encaja, \
+            redacta libre con la receta de siempre; anota en tu respuesta cuál usaste o "ninguna"):
+            \(list)
+            """
     }
 
     func accountSheet(_ account: ContentAccount) -> String {

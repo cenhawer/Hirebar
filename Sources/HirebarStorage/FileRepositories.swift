@@ -96,6 +96,13 @@ public struct FilePortalRepository: PortalRepository {
     public func active(for agent: AgentKind) -> [CustomPortal] { PortalStore.active(for: agent) }
 }
 
+public struct FileContentTemplateRepository: ContentTemplateRepository {
+    public init() {}
+    public func load() -> [ContentTemplate] { ContentTemplateStore.load() }
+    public func save(_ templates: [ContentTemplate]) throws { try ContentTemplateStore.save(templates) }
+    public func of(kind: TemplateKind) -> [ContentTemplate] { ContentTemplateStore.of(kind: kind) }
+}
+
 public struct FileWorkspaceRepository: WorkspaceRepository {
     let retention: RetentionPolicy
 
@@ -118,7 +125,8 @@ extension Repositories {
     public static func files(searchDefaults: SearchProfile, retention: RetentionPolicy) -> Repositories {
         Repositories(
             config: FileConfigRepository(), batches: FileBatchRepository(retention: retention.batches), agents: FileAgentRepository(),
-            contentAccounts: FileContentAccountRepository(), metrics: FileMetricsRepository(),
+            contentAccounts: FileContentAccountRepository(), contentTemplates: FileContentTemplateRepository(),
+            metrics: FileMetricsRepository(),
             profile: FileProfileRepository(searchDefaults: searchDefaults),
             quotas: FileQuotaRepository(), portals: FilePortalRepository(), prospecting: FileProspectingRepository(),
             runState: FileRunStateRepository(claimRetention: retention.claims),

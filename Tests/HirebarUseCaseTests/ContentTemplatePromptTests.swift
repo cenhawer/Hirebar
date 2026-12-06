@@ -11,11 +11,11 @@ final class ContentTemplatePromptTests: XCTestCase {
         "hirebar-templates-\(UUID().uuidString)")
     var controller: Controller!
 
-    override class func setUp() {
+    override static func setUp() {
         setenv("HIREBAR_HOME", home.path, 1)
     }
 
-    override class func tearDown() {
+    override static func tearDown() {
         try? FileManager.default.removeItem(at: home)
     }
 
@@ -47,9 +47,10 @@ final class ContentTemplatePromptTests: XCTestCase {
     }
 
     func testAnEmailTemplateAppearsInProspectingAndFollowUp() throws {
-        try saveTemplates([
-            ContentTemplate(kind: .email, name: "Tech sin contacto", whenToUse: "Primer contacto con una empresa de software", skeleton: "Riesgo técnico, cómo lo haría, pregunta")
-        ])
+        let template = ContentTemplate(
+            kind: .email, name: "Tech sin contacto", whenToUse: "Primer contacto con una empresa de software",
+            skeleton: "Riesgo técnico, cómo lo haría, pregunta")
+        try saveTemplates([template])
         for mode in [Mode.prospecting, .followUp] {
             let text = prompt(mode)
             XCTAssertTrue(text.contains("Plantillas guardadas"))
@@ -60,9 +61,10 @@ final class ContentTemplatePromptTests: XCTestCase {
     }
 
     func testAPostTemplateAppearsInTheLinkedInDraftPromptNotInProspecting() throws {
-        try saveTemplates([
-            ContentTemplate(kind: .post, name: "Logro reciente", whenToUse: "Cuando hay un resultado concreto que mostrar", skeleton: "Gancho, logro, lección, pregunta")
-        ])
+        let template = ContentTemplate(
+            kind: .post, name: "Logro reciente", whenToUse: "Cuando hay un resultado concreto que mostrar",
+            skeleton: "Gancho, logro, lección, pregunta")
+        try saveTemplates([template])
         let draft = prompt(.linkedInDraft)
         XCTAssertTrue(draft.contains("Plantillas guardadas"))
         XCTAssertTrue(draft.contains("Logro reciente"))

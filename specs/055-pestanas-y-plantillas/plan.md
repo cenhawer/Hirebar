@@ -20,7 +20,7 @@
   usarla si encaja o redactar libre si no, y anotar cuál usó. En `contentPrompt` para
   `.linkedInDraft`, se agrega el catálogo `kind == .post` junto a `accountSheet(account)`, misma
   instrucción.
-- UI: `TemplatesSettingsView`/`TemplatesSettingsModel` en `Sources/Hirebar`, calco del patrón de
+- UI: `TemplatesSettings` (`TemplatesEditor`/`TemplateSection`) en `Sources/Hirebar`, calco del patrón de
   lista editable que ya usa `ContentSettings.swift` para `ContentAccount`; nueva fila "Plantillas"
   en el sidebar de Ajustes (`Settings.swift`).
 
@@ -42,7 +42,7 @@
 - `Sources/HirebarStorage/ContentTemplateStore.swift` (nuevo)
 - `Sources/HirebarApplication/Repositories.swift`
 - `Sources/HirebarApplication/AgentPrompts.swift`
-- `Sources/Hirebar/TemplatesSettingsView.swift` + `TemplatesSettingsModel.swift` (nuevos)
+- `Sources/Hirebar/TemplatesSettings.swift` (nuevo; `EditableTemplate`/`validatedTemplates()` en `SettingsModel.swift`)
 - `Sources/Hirebar/Settings.swift`
 - Tests: `Tests/HirebarStorageTests/ContentTemplateStoreTests.swift` (o el target que corresponda),
-  `Tests/HirebarApplicationTests/AgentPromptsTemplatesTests.swift`
+  `Tests/HirebarUseCaseTests/ContentTemplatePromptTests.swift`

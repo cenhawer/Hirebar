@@ -38,21 +38,33 @@ public final class FreelanceRadar: Radar {
             .filter { config.isEnabled($0.id) && stores.quotas.exhausted($0.id) }
             .map { String(localized: "\($0.name) sin cupos") }
         let skip = Set(seen().keys)
-        let profile = stores.profile.effectiveSearch()
+        var profile = stores.profile.effectiveSearch()
+        profile.freelance.acceptsEnglishChat = stores.agents.load(.freelance).englishChat
+        let searchProfile = profile
         Task {
-            var found: [Hit] = []
+            var found = SourceResult()
             for source in active {
-                found += await source.search(skip: skip, profile: profile).hits
+                let result = await source.search(skip: skip, profile: searchProfile)
+                found.hits += result.hits
+                if source.announcesBackup { found.backup += result.backup }
             }
-            let hits = found
+            let outcome = found
             let note = skipped.joined(separator: ", ")
-            await MainActor.run { self.finish(hits, note: note) }
+            await MainActor.run { self.finish(outcome, note: note) }
         }
     }
 
-    private func finish(_ found: [Hit], note: String) {
+    static func pool(_ found: SourceResult) -> [Hit] {
+        let main = found.hits.filter { $0.fit == .strong || $0.fit == .stretch }.sorted(by: Hit.ranked)
+        let chosen = Set(main.map(\.id))
+        let backup = found.backup.filter { !chosen.contains($0.id) }.sorted(by: Hit.ranked)
+        return main + backup
+    }
+
+    private func finish(_ outcome: SourceResult, note: String) {
         checking = false
-        let pool = found.filter { $0.fit == .strong || $0.fit == .stretch }.sorted(by: Hit.ranked)
+        let found = outcome.hits
+        let pool = Self.pool(outcome)
         var room: [String: Int] = [:]
         for source in portals.freelance {
             if let left = stores.quotas.remaining(source.id) { room[source.name] = left }

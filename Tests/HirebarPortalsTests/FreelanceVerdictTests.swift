@@ -90,6 +90,76 @@ final class FreelanceVerdictTests: XCTestCase {
     }
 }
 
+final class FreelancerSourceQueryTests: XCTestCase {
+    func testThePageURLDoesNotFilterByLanguage() {
+        let url = FreelancerSource.pageURL(offset: 0, limit: 100)
+        let query = url?.query ?? ""
+        XCTAssertFalse(query.contains("languages"))
+    }
+
+    func testFetchProjectsReadsThePagesFromTheProfile() async {
+        let fetcher = CountingFetcher()
+        let source = FreelancerSource(fetcher: fetcher, now: { PortalFixtureTests.capturedAt })
+        var profile = RepositoryDefaults.searchProfile
+        profile.freelance.freelancerPages = 2
+        profile.freelance.freelancerPageSize = 50
+        _ = await source.fetchProjects(profile: profile)
+        let requested = await fetcher.requested
+        XCTAssertEqual(requested.count, 2)
+        XCTAssertTrue(requested[0].query?.contains("limit=50") == true)
+        XCTAssertTrue(requested[1].query?.contains("offset=50") == true)
+    }
+}
+
+actor CountingFetcher: WebPageFetcher {
+    private(set) var requested: [URL] = []
+
+    func data(_ url: URL) async -> Data? {
+        requested.append(url)
+        return nil
+    }
+
+    func pause(_ seconds: Double) async {}
+}
+
+final class FreelanceEnglishChatTests: XCTestCase {
+    let profile = RepositoryDefaults.searchProfile.freelance
+
+    func testAnEnglishProjectIsDiscardedWhenChatIsNotAllowed() {
+        let result = FreelanceClassifier.classified(
+            head: "Backend developer needed", body: "We need an API in Node.js with PostgreSQL.", title: "Backend developer needed",
+            profile: profile, allowingEnglishChat: false)
+        XCTAssertNil(result.fit)
+        XCTAssertEqual(result.reason, .english)
+        XCTAssertFalse(result.englishChat)
+    }
+
+    func testAnEnglishProjectWithoutVoiceWordsBecomesEnglishChat() {
+        let result = FreelanceClassifier.classified(
+            head: "Backend developer needed", body: "We need an API in Node.js with PostgreSQL, work through the platform chat.",
+            title: "Backend developer needed", profile: profile, allowingEnglishChat: true)
+        XCTAssertNotNil(result.fit)
+        XCTAssertNil(result.reason)
+        XCTAssertTrue(result.englishChat)
+    }
+
+    func testAnEnglishProjectAskingForACallIsDiscardedEvenWithChatAllowed() {
+        let result = FreelanceClassifier.classified(
+            head: "Backend developer needed", body: "We need a quick call to discuss the API in Node.js with PostgreSQL.",
+            title: "Backend developer needed", profile: profile, allowingEnglishChat: true)
+        XCTAssertNil(result.fit)
+        XCTAssertEqual(result.reason, .englishSpeaking)
+        XCTAssertEqual(result.reason?.text, "en inglés y pide hablar")
+    }
+
+    func testASpanishProjectIsNeverMarkedEnglishChat() {
+        let result = FreelanceClassifier.classified(
+            head: "Backend en Node.js", body: "Necesitamos una API con PostgreSQL.", title: "Backend en Node.js", profile: profile,
+            allowingEnglishChat: true)
+        XCTAssertFalse(result.englishChat)
+    }
+}
+
 final class FreelanceDiscardCollectionTests: XCTestCase {
     func testFreelancerCollectsWhyEachProjectWasDiscarded() async {
         let source = FreelancerSource(

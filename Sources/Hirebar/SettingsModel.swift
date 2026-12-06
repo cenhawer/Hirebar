@@ -15,15 +15,18 @@ enum SettingsPage: Hashable {
     case content
     case engine
     case channel
+    case email
 }
 
 final class SettingsWindowController {
     private let model: SettingsModel
     let channel: ChannelSettingsModel
+    let email: EmailSettingsModel
 
     init(engine: Engine) {
         model = SettingsModel(agentRepository: engine.controller.stores.agents, profileRepository: engine.controller.stores.profile)
         channel = ChannelSettingsModel(engine: engine)
+        email = EmailSettingsModel(engine: engine)
     }
     private var window: NSWindow?
 
@@ -36,7 +39,7 @@ final class SettingsWindowController {
         model.reload()
         if let page { model.selection = page }
         if window == nil {
-            let controller = NSHostingController(rootView: SettingsView(model: model, channel: channel))
+            let controller = NSHostingController(rootView: SettingsView(model: model, channel: channel, email: email))
             let window = NSWindow(contentViewController: controller)
             window.title = String(localized: "Ajustes de Hirebar")
             window.setContentSize(NSSize(width: 820, height: 560))
@@ -240,7 +243,7 @@ final class SettingsModel {
         switch selection {
         case .profile, .skills:
             NSWorkspace.shared.activateFileViewerSelecting([Profile.url])
-        case .engine, .channel:
+        case .engine, .channel, .email:
             NSWorkspace.shared.activateFileViewerSelecting([Paths.config])
         case .content:
             if !FileManager.default.fileExists(atPath: ContentAccountStore.url.path) {

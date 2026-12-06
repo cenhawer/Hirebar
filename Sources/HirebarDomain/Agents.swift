@@ -190,7 +190,7 @@ public struct AgentSettings: Codable, Sendable {
                 enabled: config.freelanceOn, autoApprove: config.autoFreelance,
                 searchEveryMinutes: config.freelanceMinutes, dailyLimit: 12,
                 tasks: [
-                    AgentTask(mode: .followUp, hours: [10, 16], windowHours: 3),
+                    AgentTask(mode: .followUp, hours: [8, 10, 12, 14, 16, 18, 20], windowHours: 2),
                     AgentTask(mode: .portalScanFreelance, hours: [9, 13, 17]),
                 ])
         case .clients:

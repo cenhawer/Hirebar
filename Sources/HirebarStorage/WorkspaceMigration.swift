@@ -27,6 +27,7 @@ public enum WorkspaceMigration {
     static func versionedFiles(upgrades: WorkspaceUpgrades?) -> [VersionedFile] {
         let agents = (try? FileManager.default.contentsOfDirectory(at: AgentStore.folder, includingPropertiesForKeys: nil)) ?? []
         let loosening = upgrades?.freelanceMasAbierto
+        let schedule = upgrades?.seguimientoCada2Horas
         return [
             VersionedFile(url: Paths.config), VersionedFile(url: Profile.url),
             VersionedFile(url: ContentAccountStore.url, listKey: ContentAccountStore.listKey),
@@ -37,8 +38,14 @@ public enum WorkspaceMigration {
         ]
             + agents.filter { $0.pathExtension == "json" }.map { url in
                 VersionedFile(url: url) { root, version in
-                    guard let loosening, version < WorkspaceSchema.freelanceLoosening else { return root }
-                    return FreelanceLoosening.agent(root, with: loosening)
+                    var root = root
+                    if let loosening, version < WorkspaceSchema.freelanceLoosening {
+                        root = FreelanceLoosening.agent(root, with: loosening)
+                    }
+                    if let schedule, version < WorkspaceSchema.followUpSchedule {
+                        root = FollowUpSchedule.agent(root, with: schedule)
+                    }
+                    return root
                 }
             }
     }

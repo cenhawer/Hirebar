@@ -25,7 +25,7 @@ public struct Notifier: Sendable {
 
     nonisolated static let messageLimit = 3800
 
-    public func announce(_ batch: Batch, title: String, footer: String) {
+    public func announce(_ batch: Batch, title: String, footer: String, urgent: Bool = false, urgentBody: String = "") {
         var blocks = [title]
         for (index, item) in batch.items.enumerated() {
             let lines = ["\(index + 1). [\(item.kind)] \(item.title)", item.detail] + (item.url.isEmpty ? [] : [item.url])
@@ -42,6 +42,7 @@ public struct Notifier: Sendable {
                         """))
             return
         }
+        if urgent { desktop.show(title: title, body: urgentBody.isEmpty ? footer : urgentBody) }
         let label = batch.mode == .jobs ? String(localized: "Sí, postular a todas") : String(localized: "Sí, enviar todas")
         let chatId = chatId
         sendInOrder(messages, chatId: chatId, buttons: [[(label, "si:\(batch.id)"), ("No", "no:\(batch.id)")]]) { id in

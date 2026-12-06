@@ -35,5 +35,9 @@
       "excel"
     ],
     "cupoDiarioMinimo": 12
+  },
+  "seguimientoCada2Horas": {
+    "horas": [8, 10, 12, 14, 16, 18, 20],
+    "ventanaHoras": 2
   }
 }

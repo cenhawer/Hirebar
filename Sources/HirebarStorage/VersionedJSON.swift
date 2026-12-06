@@ -4,8 +4,9 @@ import HirebarApplication
 private let log = Log(.storage)
 
 public enum WorkspaceSchema {
-    public static let current = 2
+    public static let current = 3
     public static let freelanceLoosening = 2
+    public static let followUpSchedule = 3
     public static let versionKey = "schemaVersion"
 }
 

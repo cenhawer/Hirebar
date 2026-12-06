@@ -759,7 +759,8 @@
     "Últimos 7 días": {},
     "• %@ en %@: %@": {},
     "• %@ · %@ · %@": {},
-    "… y %lld más.": {}
+    "… y %lld más.": {},
+    "🔔 Cliente respondió · ": {}
   },
   "version": "1.0"
 }

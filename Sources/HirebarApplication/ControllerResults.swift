@@ -165,7 +165,12 @@ extension Controller {
             auto
             ? String(localized: "\(ai.capitalizedName) ya los está procesando; te aviso al terminar.")
             : String(localized: "Responde \"si\" para que \(ai.name) los procese, \"si 1 3\" para elegir o \"no\" para descartar.")
-        notifier.announce(batch, title: title + (auto ? String(localized: " (envío automático)") : ""), footer: footer)
+        let replies = batch.mode == .followUp ? proposals.filter { $0.action == .replyToClient } : []
+        let heading = (replies.isEmpty ? "" : String(localized: "🔔 Cliente respondió · ")) + title
+        let urgentBody = replies.map { $0.title }.joined(separator: ", ")
+        notifier.announce(
+            batch, title: heading + (auto ? String(localized: " (envío automático)") : ""), footer: footer,
+            urgent: !replies.isEmpty, urgentBody: urgentBody)
         if auto { autoApprove(batch) }
         return true
     }

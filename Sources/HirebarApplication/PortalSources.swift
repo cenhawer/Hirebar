@@ -60,8 +60,8 @@ public struct TitleBlockLog: Sendable {
         self.write = write
     }
 
-    public mutating func open(_ title: String, profile: JobProfile) -> Fit? {
-        switch JobRules.title(title, profile: profile) {
+    public mutating func open(_ title: String, company: String = "", profile: JobProfile) -> Fit? {
+        switch JobRules.title(title, company: company, profile: profile) {
         case .pass(let fit):
             return fit
         case .fail(let rule, let word):

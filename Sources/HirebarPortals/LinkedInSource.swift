@@ -66,7 +66,7 @@ public struct LinkedInSource: JobSource {
                     guard let rawTitle = TextTools.first(card, "base-search-card__title\">([^<]+)<") else { continue }
                     let title = TextTools.clean(rawTitle)
                     let company = TextTools.clean(TextTools.first(card, "base-search-card__subtitle\">\\s*(?:<a[^>]*>)?([^<]+)<") ?? "")
-                    guard let fit = titles.open(title, profile: jobs) else { continue }
+                    guard let fit = titles.open(title, company: company, profile: jobs) else { continue }
                     let salary = TextTools.clean(TextTools.first(card, "job-search-card__salary-info\">([^<]+)<") ?? "")
                     let when = TextTools.clean(TextTools.first(card, "<time[^>]*>([\\s\\S]*?)</time>") ?? "")
                     let published = TextTools.ageMinutes(when)

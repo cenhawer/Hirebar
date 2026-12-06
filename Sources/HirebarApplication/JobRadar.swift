@@ -49,6 +49,14 @@ public final class JobRadar: Radar {
         var kept: [Hit] = []
         for hit in examined {
             guard let source = portals.jobs.first(where: { $0.owns(hit) }) else { continue }
+            if case .fail(let rule, let reason) = JobRules.listing(hit.facts, profile: profile) {
+                log.write("Empleo: descartada \(hit.platform) · \(hit.title): \(rule.rawValue) \(reason)")
+                continue
+            }
+            if let body = hit.facts?.description {
+                keep(evaluating: hit, description: body, location: hit.facts?.location ?? "", profile: profile, into: &kept)
+                continue
+            }
             guard case .read(let address) = source.descriptionCheck(for: hit) else {
                 kept.append(scored(hit, text: hit.title, location: "", profile: profile, titleOnly: true))
                 continue
@@ -63,18 +71,24 @@ public final class JobRadar: Radar {
                 continue
             }
             let location = source.location(from: page)
-            let verdict = JobScreener.screen(text, location: location, requireRemote: source.requiresRemoteInDescription, profile: profile)
-            switch verdict {
-            case .reject(let reason):
-                log.write("Empleo: descartada \(hit.platform) · \(hit.title): \(reason)")
-            case .keep(let fit):
-                let final: Fit = (hit.fit == .stretch || fit == .stretch) ? .stretch : .strong
-                let reviewed = hit.with(fit: final, detail: hit.detail + String(localized: " · descripción revisada"))
-                kept.append(scored(reviewed, text: text, location: location, profile: profile))
-            }
+            keep(evaluating: hit, description: text, location: location, profile: profile, into: &kept)
             await portals.fetcher.pause(1.2)
         }
         return (kept, examined)
+    }
+
+    private static func keep(evaluating hit: Hit, description: String, location: String, profile: JobProfile, into kept: inout [Hit]) {
+        var facts = hit.facts ?? OfferFacts()
+        facts.location = location
+        let verdict = JobRules.evaluate(JobOffer(title: hit.title, description: description, facts: facts), profile: profile)
+        switch verdict {
+        case .fail(let rule, let reason):
+            log.write("Empleo: descartada \(hit.platform) · \(hit.title): \(rule.rawValue) \(reason)")
+        case .pass(let fit):
+            let final: Fit = (hit.fit == .stretch || fit == .stretch) ? .stretch : .strong
+            let reviewed = hit.with(fit: final, detail: hit.detail + String(localized: " · descripción revisada"))
+            kept.append(scored(reviewed, text: description, location: location, profile: profile))
+        }
     }
 
     static func scored(_ hit: Hit, text: String, location: String, profile: JobProfile, titleOnly: Bool = false) -> Hit {

@@ -47,7 +47,7 @@ public struct ElempleoSource: JobSource {
     }
 
     func hit(_ offer: Offer, jobs: JobProfile, titles: inout TitleBlockLog) -> Hit? {
-        guard let fit = titles.open(offer.title, profile: jobs) else { return nil }
+        guard let fit = titles.open(offer.title, company: offer.company, profile: jobs) else { return nil }
         let published = TextTools.ageMinutes(offer.posted)
         let age = published ?? 600
         var detail = String(localized: "elempleo · \(offer.company) · \(TextTools.ageText(age))")

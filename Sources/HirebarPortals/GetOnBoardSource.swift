@@ -73,16 +73,16 @@ public struct GetOnBoardSource: JobSource {
     func hit(_ job: [String: Any], now: TimeInterval, jobs: JobProfile, titles: inout TitleBlockLog) -> Hit? {
         guard let slug = job["id"] as? String, let attributes = job["attributes"] as? [String: Any] else { return nil }
         let title = TextTools.clean(attributes["title"] as? String ?? slug)
-        guard let fit = titles.open(title, profile: jobs) else { return nil }
+        let company =
+            ((((attributes["company"] as? [String: Any])?["data"] as? [String: Any])?["attributes"]
+                as? [String: Any])?["name"] as? String) ?? ""
+        guard let fit = titles.open(title, company: company, profile: jobs) else { return nil }
         let published = (attributes["published_at"] as? NSNumber)?.doubleValue ?? 0
         let age = max(Int((now - published) / 60), 0)
         let body = ["description", "functions", "desirable", "benefits"]
             .map { TextTools.clean(attributes[$0] as? String ?? "") }.joined(separator: " ")
         let minSalary = (attributes["min_salary"] as? NSNumber)?.intValue ?? 0
         let maxSalary = (attributes["max_salary"] as? NSNumber)?.intValue ?? 0
-        let company =
-            ((((attributes["company"] as? [String: Any])?["data"] as? [String: Any])?["attributes"]
-                as? [String: Any])?["name"] as? String) ?? ""
         let applicants = (attributes["applications_count"] as? NSNumber)?.intValue
         let modality = attributes["remote_modality"] as? String ?? ""
         let countries = (attributes["countries"] as? [String]) ?? []

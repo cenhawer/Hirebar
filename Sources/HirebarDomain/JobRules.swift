@@ -91,10 +91,13 @@ public struct JobOffer: Sendable {
 public enum JobRules {
     static let minutesPerDay = 1440
 
-    public static func title(_ title: String, profile: JobProfile) -> RuleVerdict {
+    public static func title(_ title: String, company: String = "", profile: JobProfile) -> RuleVerdict {
         let normalized = TextTools.normalize(title)
         if let word = profile.blocked.first(where: { TextTools.containsWord(normalized, $0) }) {
             return .fail(.e5, word)
+        }
+        if let blocked = profile.blockedCompanies.first(where: { TextTools.containsWord(TextTools.normalize(company), $0) }) {
+            return .fail(.e5, String(localized: "empresa: \(blocked)"))
         }
         let fit = JobScreener.classify(title, profile: profile) ?? .stretch
         return .pass(JobScreener.titleOffProfile(title, profile: profile) ? .stretch : fit)
@@ -116,7 +119,7 @@ public enum JobRules {
     }
 
     public static func evaluate(_ offer: JobOffer, profile: JobProfile) -> RuleVerdict {
-        let titleVerdict = title(offer.title, profile: profile)
+        let titleVerdict = title(offer.title, company: offer.facts.company, profile: profile)
         guard case .pass(let titleFit) = titleVerdict else { return titleVerdict }
         if let failed = listing(offer.facts, profile: profile) { return failed }
         let description = TextTools.normalize(offer.description)

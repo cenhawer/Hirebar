@@ -33,6 +33,12 @@ entre los 5 portales de empleo.
   "staff"/"principal": esos roles ahora pasan como "reto" y se deciden con la descripción, en vez de bloquearse
   siempre por el título.
 - `maxYearsRequired` sube de 5 a 6 años (`perfil-busqueda.json`, `Resources/inicial/search-profile.json`).
+- `JobRadar.refine` (el único punto real donde se decide con la descripción) queda conectado al motor nuevo:
+  antes de abrir cualquier vacante aplica `JobRules.listing` (E8/E9, corta sin descargar la página); si el
+  portal ya trajo el cuerpo en el listado (Get on Board) o si hay que leer la página, evalúa con
+  `JobRules.evaluate`, no con el `JobScreener.screen` viejo. `JobRules.title` (y por tanto `TitleBlockLog.open`)
+  ahora también recibe la empresa y aplica el bloqueo por `profile.blockedCompanies` (regresión encontrada en
+  revisión: se había perdido al mover el filtro de título a los 5 portales).
 
 ## No portado (fuera de alcance de esta sub-entrega)
 
@@ -57,3 +63,6 @@ cubre el motor de reglas (US2, US3, US4 y el recorte de US1 que no depende del m
 - `PortalFixtureTests`: los 5 portales ahora incluyen en sus resultados títulos que antes se descartaban sin
   abrir por modalidad/salario/país (p. ej. Computrabajo/Elempleo ya no quedan vacíos), conservando
   `facts.legacyBlock` para la comparación de modo sombra.
+- `JobRadarRefineTests` (nuevo, integración): una vacante vencida o con salario bajo se descarta sin llegar a
+  pedir la descripción (E8/E9 en el listado); una híbrida se descarta al leer la descripción aunque el listado
+  se vea bien; una vacante con cuerpo ya conocido (Get on Board) se evalúa sin una segunda descarga.

@@ -49,10 +49,7 @@ final class PortalFixtureTests: XCTestCase {
         let found = await source.search(skip: [], profile: defaults).hits
         XCTAssertEqual(
             found.map(\.id),
-            [
-                "li:4481526128", "li:4487169891", "li:4489138788", "li:4489133996", "li:4473252022", "li:4487177220",
-                "li:4487973040",
-            ])
+            ["li:4481526128", "li:4489138788", "li:4489133996", "li:4473252022", "li:4487177220", "li:4487973040"])
         XCTAssertEqual(found.first { $0.id == "li:4473252022" }?.title, "Senior Backend Developer (.NET)")
         XCTAssertTrue(found.allSatisfy { $0.url.hasPrefix("https://www.linkedin.com/jobs/view/") })
         let again = await source.search(skip: ["li:4481526128"], profile: defaults).hits

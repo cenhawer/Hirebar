@@ -57,6 +57,7 @@ public final class Scheduler {
         }
         cleanUpWeekly(now)
         sendPostulaTuDigest(now)
+        sendDailySummary(now)
         onChange?()
     }
 
@@ -86,6 +87,12 @@ public final class Scheduler {
             guard let digest = PostulaTu.digest(pending) else { return }
             controller?.askPerson(digest.text, buttons: digest.buttons)
         }
+    }
+
+    private func sendDailySummary(_ now: Date) {
+        let calendar = Calendar.current
+        guard calendar.component(.hour, from: now) >= policy.horaResumenDiario, controller?.isIdle ?? false else { return }
+        once("sched.resumendiario.\(Self.dayKey(now))") { controller?.sendDailySummary() }
     }
 
     public func nextRun(of kind: AgentKind) -> Date? {

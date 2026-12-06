@@ -116,6 +116,28 @@ public protocol PostulaTuRepository: Sendable {
     func markSent(_ id: String, at date: Date) -> PostulaTuEntry?
 }
 
+public struct DailySummarySnapshot: Sendable, Equatable {
+    public let jobsByPortal: [String: Int]
+    public let freelanceByPortal: [String: Int]
+    public let replies: Int
+
+    public init(jobsByPortal: [String: Int], freelanceByPortal: [String: Int], replies: Int) {
+        self.jobsByPortal = jobsByPortal
+        self.freelanceByPortal = freelanceByPortal
+        self.replies = replies
+    }
+
+    public var jobsTotal: Int { jobsByPortal.values.reduce(0, +) }
+    public var freelanceTotal: Int { freelanceByPortal.values.reduce(0, +) }
+}
+
+public protocol DailySummaryRepository: Sendable {
+    func recordSent(mode: Mode, platform: String, batch: String, itemId: String, at date: Date)
+    func recordReplies(_ count: Int, at date: Date)
+    func today(at date: Date) -> DailySummarySnapshot
+    func week(at date: Date) -> DailySummarySnapshot
+}
+
 public struct Repositories: Sendable {
     public let config: ConfigRepository
     public let batches: BatchRepository
@@ -132,6 +154,7 @@ public struct Repositories: Sendable {
     public let practice: PracticeLogRepository
     public let executionState: ExecutionStateStore
     public let postulaTu: PostulaTuRepository
+    public let dailySummary: DailySummaryRepository
 
     public init(
         config: ConfigRepository,
@@ -148,7 +171,8 @@ public struct Repositories: Sendable {
         workspace: WorkspaceRepository,
         practice: PracticeLogRepository,
         executionState: ExecutionStateStore,
-        postulaTu: PostulaTuRepository
+        postulaTu: PostulaTuRepository,
+        dailySummary: DailySummaryRepository
     ) {
         self.config = config
         self.batches = batches
@@ -165,5 +189,6 @@ public struct Repositories: Sendable {
         self.practice = practice
         self.executionState = executionState
         self.postulaTu = postulaTu
+        self.dailySummary = dailySummary
     }
 }

@@ -164,9 +164,20 @@ extension Controller {
             log.write("Verificación: \(batchId) falló: \(error.localizedDescription)")
             verification = nil
         }
-        if mode == .jobs, let verification, let batch = stores.batches.find(id: batchId) {
-            let found = PostulaTu.detect(from: verification, items: batch.items, at: clock.now())
-            stores.postulaTu.add(found)
+        if let verification, let batch = stores.batches.find(id: batchId) {
+            if mode == .jobs {
+                let found = PostulaTu.detect(from: verification, items: batch.items, at: clock.now())
+                stores.postulaTu.add(found)
+            }
+            if mode == .jobs || mode == .freelance {
+                for verdict in verification.verdicts {
+                    guard let record = verdict.record, record.outcome == .done,
+                        let item = batch.items.first(where: { $0.id == record.itemId })
+                    else { continue }
+                    stores.dailySummary.recordSent(
+                        mode: mode, platform: item.platform, batch: batchId, itemId: item.id, at: clock.now())
+                }
+            }
         }
         return verification
     }

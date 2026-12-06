@@ -15,7 +15,18 @@ public struct FreelanceProfile: Codable, Sendable {
     public var minFixedUSD: Double
     public var minHourlyUSD: Double
     public var portals: FreelancePortalRules
+    public var freelancerPages: Int
+    public var freelancerPageSize: Int
+    public var englishChat: FreelanceEnglishChat
+    public var acceptsEnglishChat = false
+}
 
+public struct FreelanceEnglishChat: Codable, Sendable {
+    public var voiceWords: [String]
+
+    public init(voiceWords: [String]) {
+        self.voiceWords = voiceWords
+    }
 }
 
 public struct JobProfile: Codable, Sendable {
@@ -80,6 +91,7 @@ extension FreelanceProfile {
     enum CodingKeys: String, CodingKey {
         case workanaQueries, strong, stretch, hardBlocked, stackBlocked, titleBlocked, titleNever
         case whatsappBotWords, offProfile, frontendOnly, aiWords, minFixedUSD, minHourlyUSD, portals
+        case freelancerPages, freelancerPageSize, englishChat
     }
 
     public init(from decoder: Decoder) throws {
@@ -98,6 +110,9 @@ extension FreelanceProfile {
         aiWords = try c.decode(.aiWords, fallback: base?.aiWords)
         minFixedUSD = try c.decode(.minFixedUSD, fallback: base?.minFixedUSD)
         minHourlyUSD = try c.decode(.minHourlyUSD, fallback: base?.minHourlyUSD)
+        freelancerPages = try c.decode(.freelancerPages, fallback: base?.freelancerPages)
+        freelancerPageSize = try c.decode(.freelancerPageSize, fallback: base?.freelancerPageSize)
+        englishChat = try c.decode(.englishChat, fallback: base?.englishChat)
         portals = try c.decode(.portals, fallback: base?.portals)
     }
 }

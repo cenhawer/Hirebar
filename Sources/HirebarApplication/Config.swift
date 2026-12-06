@@ -46,7 +46,7 @@ public struct Config: Codable, Sendable {
         autoFreelance = try container.decodeIfPresent(Bool.self, forKey: .autoFreelance) ?? false
         autoJobs = try container.decodeIfPresent(Bool.self, forKey: .autoJobs) ?? false
         autoEmails = try container.decodeIfPresent(Bool.self, forKey: .autoEmails) ?? false
-        freelanceMinutes = max(15, try container.decodeIfPresent(Int.self, forKey: .freelanceMinutes) ?? 20)
+        freelanceMinutes = max(10, try container.decodeIfPresent(Int.self, forKey: .freelanceMinutes) ?? 20)
         jobMinutes = max(20, try container.decodeIfPresent(Int.self, forKey: .jobMinutes) ?? 30)
         aiEngine = try container.decodeIfPresent(AIEngineSettings.self, forKey: .aiEngine) ?? AIEngineSettings()
         updated = try container.decodeIfPresent(String.self, forKey: .updated) ?? ""

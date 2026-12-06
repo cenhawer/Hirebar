@@ -16,7 +16,12 @@ public struct SourceResult: Sendable {
 public protocol ListingSource: Sendable {
     var id: String { get }
     var name: String { get }
+    var announcesBackup: Bool { get }
     func search(skip: Set<String>, profile: SearchProfile) async -> SourceResult
+}
+
+extension ListingSource {
+    public var announcesBackup: Bool { false }
 }
 
 public enum DescriptionCheck: Sendable {

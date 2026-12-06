@@ -2,6 +2,7 @@ import Foundation
 
 public enum FreelanceDiscard: Hashable, Sendable {
     case english
+    case englishSpeaking
     case blockedWord(String)
     case titleWord(String)
     case whatsappBot
@@ -17,6 +18,7 @@ public enum FreelanceDiscard: Hashable, Sendable {
     public var text: String {
         switch self {
         case .english: return String(localized: "en inglés")
+        case .englishSpeaking: return String(localized: "en inglés y pide hablar")
         case .blockedWord(let word): return String(localized: "palabra bloqueada \"\(word)\"")
         case .titleWord(let word): return String(localized: "título con \"\(word)\"")
         case .whatsappBot: return String(localized: "bot de WhatsApp")
@@ -40,6 +42,26 @@ public struct FreelanceDiscardNote: Sendable, Equatable {
         self.reason = reason
         self.title = title
     }
+}
+
+public enum FreelanceLanguage: Sendable, Equatable {
+    case spanish
+    case englishChat
+    case englishDiscarded
+}
+
+public struct FreelanceVerdict: Sendable, Equatable {
+    public let fit: Fit?
+    public let reason: FreelanceDiscard?
+    public let language: FreelanceLanguage
+
+    public init(fit: Fit?, reason: FreelanceDiscard?, language: FreelanceLanguage = .spanish) {
+        self.fit = fit
+        self.reason = reason
+        self.language = language
+    }
+
+    public var englishChat: Bool { language == .englishChat }
 }
 
 public enum FreelanceClassifier {
@@ -95,7 +117,28 @@ public enum FreelanceClassifier {
     public static func verdict(
         head: String, body: String, title: String = "", profile: FreelanceProfile
     ) -> (fit: Fit?, reason: FreelanceDiscard?) {
-        if looksEnglish("\(title.isEmpty ? head : title) \(body)") { return (nil, .english) }
+        let result = classified(head: head, body: body, title: title, profile: profile, allowingEnglishChat: false)
+        return (result.fit, result.reason)
+    }
+
+    public static func classified(
+        head: String, body: String, title: String = "", profile: FreelanceProfile, allowingEnglishChat: Bool
+    ) -> FreelanceVerdict {
+        let english = looksEnglish("\(title.isEmpty ? head : title) \(body)")
+        if english {
+            guard allowingEnglishChat else { return FreelanceVerdict(fit: nil, reason: .english, language: .englishDiscarded) }
+            let spoken = TextTools.normalize("\(head) \(title) \(body)")
+            if first(profile.englishChat.voiceWords, in: spoken) != nil {
+                return FreelanceVerdict(fit: nil, reason: .englishSpeaking, language: .englishDiscarded)
+            }
+        }
+        let result = profileVerdict(head: head, body: body, title: title, profile: profile)
+        return FreelanceVerdict(fit: result.fit, reason: result.reason, language: english ? .englishChat : .spanish)
+    }
+
+    static func profileVerdict(
+        head: String, body: String, title: String, profile: FreelanceProfile
+    ) -> (fit: Fit?, reason: FreelanceDiscard?) {
         let headText = TextTools.normalize(head)
         let titleText = TextTools.normalize(title.isEmpty ? head : title)
         let allText = TextTools.normalize(head + " " + body)

@@ -14,6 +14,18 @@ struct FakeListingSource: ListingSource {
     }
 }
 
+struct FakeListingSourceWithBackup: ListingSource {
+    let id: String
+    let name: String
+    let hits: [Hit]
+    let backup: [Hit]
+    let announcesBackup = true
+
+    func search(skip: Set<String>, profile: SearchProfile) async -> SourceResult {
+        SourceResult(hits: hits.filter { !skip.contains($0.id) }, backup: backup.filter { !skip.contains($0.id) })
+    }
+}
+
 struct FakeJobSource: JobSource {
     let id = "fake-empleo"
     let name = "Portal de prueba"
@@ -104,6 +116,29 @@ final class RadarTests: XCTestCase {
         let batch = try XCTUnwrap(pendingList(.freelance))
         XCTAssertEqual(batch.items.map(\.id), ["p1"])
         XCTAssertNotNil(harness.runState.seen("radar.seen")["p1"])
+    }
+
+    func testFreelanceBackupFillsTheListWhenThereAreNotEnoughMainHits() async throws {
+        let source = FakeListingSourceWithBackup(
+            id: "fake-freelance", name: "Portal", hits: [hit("p1", platform: "Portal")],
+            backup: [hit("p2", platform: "Portal", fit: .stretch)])
+        let radar = FreelanceRadar(
+            stores: harness.stores, clock: harness.clock, portals: portals(freelance: [source]), policy: Controller.repositoryPolicy)
+        radar.controller = harness.controller
+        await waitForResult(of: radar)
+        let batch = try XCTUnwrap(pendingList(.freelance))
+        XCTAssertEqual(Set(batch.items.map(\.id)), ["p1", "p2"])
+    }
+
+    func testFreelanceBackupIsIgnoredWhenTheSourceDoesNotAnnounceIt() async throws {
+        let source = FakeListingSource(id: "fake-freelance", name: "Portal", hits: [hit("p1", platform: "Portal")])
+        XCTAssertFalse(source.announcesBackup)
+        let radar = FreelanceRadar(
+            stores: harness.stores, clock: harness.clock, portals: portals(freelance: [source]), policy: Controller.repositoryPolicy)
+        radar.controller = harness.controller
+        await waitForResult(of: radar)
+        let batch = try XCTUnwrap(pendingList(.freelance))
+        XCTAssertEqual(batch.items.map(\.id), ["p1"])
     }
 
     func testAlreadySeenProjectsAreNotAnnouncedAgain() async {

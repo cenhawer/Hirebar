@@ -56,6 +56,7 @@ public final class Scheduler {
             }
         }
         cleanUpWeekly(now)
+        sendPostulaTuDigest(now)
         onChange?()
     }
 
@@ -75,6 +76,16 @@ public final class Scheduler {
         guard due, controller?.isIdle ?? false else { return }
         let sunday = weekday == 2 ? now.addingTimeInterval(-86400) : now
         once("sched.limpieza.\(WeekKey.of(sunday))") { stores.workspace.cleanUp() }
+    }
+
+    private func sendPostulaTuDigest(_ now: Date) {
+        let calendar = Calendar.current
+        guard calendar.component(.hour, from: now) >= policy.horaPostulaTu, controller?.isIdle ?? false else { return }
+        once("sched.postulatu.\(Self.dayKey(now))") {
+            let pending = PostulaTu.pending(stores.postulaTu.load(), at: now)
+            guard let digest = PostulaTu.digest(pending) else { return }
+            controller?.askPerson(digest.text, buttons: digest.buttons)
+        }
     }
 
     public func nextRun(of kind: AgentKind) -> Date? {

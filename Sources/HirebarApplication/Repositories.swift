@@ -110,6 +110,12 @@ public protocol PortalRepository: Sendable {
     func active(for agent: AgentKind) -> [CustomPortal]
 }
 
+public protocol PostulaTuRepository: Sendable {
+    func load() -> [PostulaTuEntry]
+    func add(_ entries: [PostulaTuEntry])
+    func markSent(_ id: String, at date: Date) -> PostulaTuEntry?
+}
+
 public struct Repositories: Sendable {
     public let config: ConfigRepository
     public let batches: BatchRepository
@@ -125,6 +131,7 @@ public struct Repositories: Sendable {
     public let workspace: WorkspaceRepository
     public let practice: PracticeLogRepository
     public let executionState: ExecutionStateStore
+    public let postulaTu: PostulaTuRepository
 
     public init(
         config: ConfigRepository,
@@ -140,7 +147,8 @@ public struct Repositories: Sendable {
         runState: RunStateRepository,
         workspace: WorkspaceRepository,
         practice: PracticeLogRepository,
-        executionState: ExecutionStateStore
+        executionState: ExecutionStateStore,
+        postulaTu: PostulaTuRepository
     ) {
         self.config = config
         self.batches = batches
@@ -156,5 +164,6 @@ public struct Repositories: Sendable {
         self.workspace = workspace
         self.practice = practice
         self.executionState = executionState
+        self.postulaTu = postulaTu
     }
 }

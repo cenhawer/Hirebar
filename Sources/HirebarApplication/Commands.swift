@@ -71,7 +71,8 @@ extension Controller {
         switch command.kind {
         case .approve, .discard, .status, .agents, .resume, .keepPaused, .autoSend, .autoSendConfirm, .autoSendCancel:
             performControl(command)
-        case .followUps, .weeklyReport, .regenerateCV, .note, .agentSwitch, .runAgent, .search, .practice, .interviewPrep:
+        case .followUps, .weeklyReport, .regenerateCV, .note, .agentSwitch, .runAgent, .search, .practice, .interviewPrep,
+            .postulaTuDone:
             performRoutine(command)
         case .publish, .post, .video, .remake: performContent(command)
         case .achievement, .jobChange, .skill, .skills: performProfile(command)
@@ -105,6 +106,7 @@ extension Controller {
         case .search: searchNow(command.words.first ?? "")
         case .practice: handlePractice(command.words)
         case .interviewPrep: runInterviewPrep(command.rest)
+        case .postulaTuDone: markPostulaTuDone(command.argument ?? command.rest)
         default: reply(Self.help)
         }
     }
@@ -166,5 +168,17 @@ extension Controller {
         if scope != "empleo" { freelanceRadar?.checkNow() }
         if scope != "freelance" { jobRadar?.checkNow() }
         reply(String(localized: "Buscando ahora; si encuentro algo te aviso."))
+    }
+
+    func markPostulaTuDone(_ id: String) {
+        guard !id.isEmpty else {
+            reply(String(localized: "Toca el botón \"Hecho\" de la vacante, o escribe \"hecho\" seguido de su identificador."))
+            return
+        }
+        guard let entry = stores.postulaTu.markSent(id, at: clock.now()) else {
+            reply(String(localized: "Esa vacante ya no está en la lista de Postula tú."))
+            return
+        }
+        reply(String(localized: "Anotado: \(entry.title) · \(entry.company) queda como enviada."))
     }
 }

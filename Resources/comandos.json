@@ -26,7 +26,8 @@
     "regenerateCV": ["hv"],
     "search": ["buscar"],
     "practice": ["practica", "practicar"],
-    "interviewPrep": ["entrevista"]
+    "interviewPrep": ["entrevista"],
+    "postulaTuDone": ["hecho", "postulatu"]
   },
   "emailNouns": ["correos", "correo"]
 }

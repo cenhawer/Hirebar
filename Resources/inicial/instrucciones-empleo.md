@@ -12,7 +12,7 @@ Lee primero `perfil.md` y `postulaciones.md` (para no repetir empresas ni vacant
 - Usa la hoja de vida que más se parezca a la vacante (si hay varias en la carpeta, elige por tecnología).
 - Responde con la verdad: nivel de inglés, estudios y años reales según `perfil.md`. Nunca declares experiencia en tecnologías que no maneja.
 - Pretensión salarial: dentro del rango publicado; si no hay rango, usa la de `perfil.md`.
-- Nunca escribas contraseñas, nunca crees cuentas y nunca resuelvas CAPTCHAs: marca la vacante PENDIENTE.
+- Nunca escribas contraseñas, nunca crees cuentas y nunca resuelvas CAPTCHAs: marca la vacante PENDIENTE con motivo "cuenta externa: <qué pide>" (ej. "cuenta externa: pide registrarse en el sitio de la empresa"), tanto en `postulaciones.md` como en `ejecuciones/<lote>.acciones.json`; ese motivo exacto es lo que la app usa para armar la lista "Postula tú".
 
 ## Navegador
 - Abre una sola pestaña por sitio (LinkedIn, Workana, Freelancer, el portal de empleo que sea) y navega dentro de ella entre ofertas o perfiles — nunca abras una pestaña nueva por cada oferta. Cierra esa pestaña al terminar el lote.

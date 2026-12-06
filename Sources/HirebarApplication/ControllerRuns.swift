@@ -150,19 +150,25 @@ extension Controller {
     @discardableResult
     func verify(_ batchId: String, mode: Mode) -> ExecutionVerification? {
         let agent = ExecutionApprovals.agent(of: mode)
+        let verification: ExecutionVerification?
         do {
-            return try executionGuard.verify(batch: batchId, agent: agent)
-        } catch ExecutionGuardFailure.pauseNotSaved(let pause, let verification) {
+            verification = try executionGuard.verify(batch: batchId, agent: agent)
+        } catch ExecutionGuardFailure.pauseNotSaved(let pause, let found) {
             unsavedPauses[agent] = pause
             log.write("Verificación: no pude guardar la pausa de \(agent.rawValue); queda en pausa mientras la app siga abierta")
-            return verification
-        } catch ExecutionGuardFailure.verificationNotSaved(let verification) {
+            verification = found
+        } catch ExecutionGuardFailure.verificationNotSaved(let found) {
             log.write("Verificación: no pude guardar la verificación de \(batchId); su cupo queda reservado")
-            return verification
+            verification = found
         } catch {
             log.write("Verificación: \(batchId) falló: \(error.localizedDescription)")
-            return nil
+            verification = nil
         }
+        if mode == .jobs, let verification, let batch = stores.batches.find(id: batchId) {
+            let found = PostulaTu.detect(from: verification, items: batch.items, at: clock.now())
+            stores.postulaTu.add(found)
+        }
+        return verification
     }
 
     func reportRestoredFiles(_ restored: [String], after batchId: String) {

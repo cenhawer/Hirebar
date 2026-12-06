@@ -30,6 +30,7 @@ public enum CommandKind: String, CaseIterable, Codable, Sendable {
     case voiceNote
     case help
     case interviewPrep
+    case postulaTuDone
 }
 
 public enum ListTarget: Equatable, Sendable {

@@ -3,7 +3,7 @@ import PackageDescription
 
 let adapters: [Target.Dependency] = [
     "HirebarDomain", "HirebarApplication", "HirebarStorage", "HirebarTelegram", "HirebarNotifications", "HirebarPortals",
-    "HirebarMedia", "HirebarAI",
+    "HirebarMedia", "HirebarAI", "HirebarGmail",
 ]
 
 let package = Package(
@@ -21,12 +21,14 @@ let package = Package(
         .target(name: "HirebarPortals", dependencies: ["HirebarDomain", "HirebarApplication"]),
         .target(name: "HirebarMedia", dependencies: ["HirebarDomain", "HirebarApplication"]),
         .target(name: "HirebarAI", dependencies: ["HirebarDomain", "HirebarApplication"]),
+        .target(name: "HirebarGmail", dependencies: ["HirebarDomain", "HirebarApplication"]),
         .executableTarget(name: "Hirebar", dependencies: adapters, swiftSettings: [.defaultIsolation(MainActor.self)]),
         .testTarget(name: "HirebarDomainTests", dependencies: ["HirebarDomain"]),
         .testTarget(name: "HirebarApplicationTests", dependencies: ["HirebarApplication", "HirebarDomain"]),
         .testTarget(name: "HirebarStorageTests", dependencies: ["HirebarApplication", "HirebarDomain", "HirebarStorage"]),
         .testTarget(name: "HirebarTelegramTests", dependencies: ["HirebarDomain", "HirebarTelegram"]),
         .testTarget(name: "HirebarPortalsTests", dependencies: ["HirebarApplication", "HirebarDomain", "HirebarPortals"]),
+        .testTarget(name: "HirebarGmailTests", dependencies: ["HirebarDomain", "HirebarApplication", "HirebarGmail"]),
         .testTarget(name: "HirebarUseCaseTests", dependencies: adapters),
     ]
 )

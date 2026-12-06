@@ -21,12 +21,13 @@ public struct Config: Codable, Sendable {
     public var updated = ""
     public var verifiedEngine: AIEngineKind?
     public var setupDismissed = false
+    public var gmailAddress: String?
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
         case ownerName, sources, channelOwner, botUsername, autoFreelance, autoJobs, autoEmails
-        case freelanceMinutes, jobMinutes, aiEngine, updated, verifiedEngine, setupDismissed
+        case freelanceMinutes, jobMinutes, aiEngine, updated, verifiedEngine, setupDismissed, gmailAddress
     }
 
     struct LegacyKey: CodingKey {
@@ -51,6 +52,7 @@ public struct Config: Codable, Sendable {
         updated = try container.decodeIfPresent(String.self, forKey: .updated) ?? ""
         verifiedEngine = try container.decodeIfPresent(AIEngineKind.self, forKey: .verifiedEngine)
         setupDismissed = try container.decodeIfPresent(Bool.self, forKey: .setupDismissed) ?? false
+        gmailAddress = try container.decodeIfPresent(String.self, forKey: .gmailAddress)
 
         let legacy = try decoder.container(keyedBy: LegacyKey.self)
         for id in Self.freelanceSources + Self.jobSources where sources[id] == nil {

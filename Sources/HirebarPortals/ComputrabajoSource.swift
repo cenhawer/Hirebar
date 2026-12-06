@@ -22,22 +22,31 @@ public struct ComputrabajoSource: JobSource {
         var pages = 0
         var cards = 0
         for slug in jobs.computrabajoSlugs {
-            guard let html = await fetcher.text("\(Self.base)/trabajo-de-\(slug)?pubdate=1") else { continue }
-            pages += 1
-            for offer in Self.offers(in: html) {
-                cards += 1
-                guard !skip.contains("ct:" + offer.id), let fit = JobScreener.classify(offer.title, profile: jobs) else { continue }
-                guard TextTools.normalize("\(offer.modality) \(offer.title)").contains(" remoto ") else { continue }
-                if JobScreener.lowPay(offer.salary, profile: jobs) { continue }
-                let age = TextTools.ageMinutes(offer.posted) ?? 600
-                var detail = String(localized: "Computrabajo · \(offer.company) · \(TextTools.ageText(age)) · \(offer.modality)")
-                if !offer.salary.isEmpty { detail += " · \(offer.salary)" }
-                hits.append(
-                    Hit(
-                        id: "ct:" + offer.id, platform: name, fit: fit, title: offer.title, url: Self.base + offer.path, detail: detail,
-                        score: age))
+            var seenHere = Set<String>()
+            for page in 1...max(1, jobs.portals.computrabajoPages) {
+                let suffix = page == 1 ? "" : "&p=\(page)"
+                guard let html = await fetcher.text("\(Self.base)/trabajo-de-\(slug)?pubdate=1\(suffix)") else { break }
+                pages += 1
+                var newOnThisPage = 0
+                for offer in Self.offers(in: html) {
+                    cards += 1
+                    guard seenHere.insert(offer.id).inserted else { continue }
+                    guard !skip.contains("ct:" + offer.id) else { continue }
+                    newOnThisPage += 1
+                    guard let fit = JobScreener.classify(offer.title, profile: jobs) else { continue }
+                    guard TextTools.normalize("\(offer.modality) \(offer.title)").contains(" remoto ") else { continue }
+                    if JobScreener.lowPay(offer.salary, profile: jobs) { continue }
+                    let age = TextTools.ageMinutes(offer.posted) ?? 600
+                    var detail = String(localized: "Computrabajo · \(offer.company) · \(TextTools.ageText(age)) · \(offer.modality)")
+                    if !offer.salary.isEmpty { detail += " · \(offer.salary)" }
+                    hits.append(
+                        Hit(
+                            id: "ct:" + offer.id, platform: name, fit: fit, title: offer.title, url: Self.base + offer.path,
+                            detail: detail, score: age))
+                }
+                await fetcher.pause(1)
+                guard newOnThisPage > 0 else { break }
             }
-            await fetcher.pause(1)
         }
         log.write("Empleo · Computrabajo: \(pages) páginas leídas, \(cards) ofertas vistas, \(hits.count) pasan el filtro de título")
         return SourceResult(hits: hits)

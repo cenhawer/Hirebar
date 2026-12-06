@@ -22,27 +22,34 @@ public struct ElempleoSource: JobSource {
         var pages = 0
         var cards = 0
         for query in jobs.elempleoQueries {
-            guard var components = URLComponents(string: "\(Self.base)/co/ofertas-empleo/") else { continue }
-            components.queryItems = [URLQueryItem(name: "Trabajo", value: query)]
-            guard let url = components.url, let data = await fetcher.data(url), let html = String(bytes: data, encoding: .utf8) else {
-                continue
+            var seenHere = Set<String>()
+            for page in 1...max(1, jobs.portals.elempleoPages) {
+                guard var components = URLComponents(string: "\(Self.base)/co/ofertas-empleo/") else { break }
+                components.queryItems = [URLQueryItem(name: "Trabajo", value: query), URLQueryItem(name: "Pagina", value: "\(page)")]
+                guard let url = components.url, let data = await fetcher.data(url), let html = String(bytes: data, encoding: .utf8)
+                else { break }
+                pages += 1
+                var newOnThisPage = 0
+                for offer in Self.offers(in: html) {
+                    cards += 1
+                    guard seenHere.insert(offer.id).inserted else { continue }
+                    guard !skip.contains("ee:" + offer.id) else { continue }
+                    newOnThisPage += 1
+                    guard let fit = JobScreener.classify(offer.title, profile: jobs) else { continue }
+                    guard TextTools.normalize("\(offer.modality) \(offer.title)").contains(" remoto ") else { continue }
+                    if JobScreener.lowPay(offer.salary, profile: jobs) { continue }
+                    let age = TextTools.ageMinutes(offer.posted) ?? 600
+                    guard age <= jobs.portals.elempleoMaxAgeMinutes else { continue }
+                    var detail = String(localized: "elempleo · \(offer.company) · \(TextTools.ageText(age)) · remoto")
+                    if !offer.salary.isEmpty { detail += " · \(offer.salary)" }
+                    hits.append(
+                        Hit(
+                            id: "ee:" + offer.id, platform: name, fit: fit, title: offer.title, url: Self.base + offer.path,
+                            detail: detail, score: age))
+                }
+                await fetcher.pause(1)
+                guard newOnThisPage > 0 else { break }
             }
-            pages += 1
-            for offer in Self.offers(in: html) {
-                cards += 1
-                guard !skip.contains("ee:" + offer.id), let fit = JobScreener.classify(offer.title, profile: jobs) else { continue }
-                guard TextTools.normalize("\(offer.modality) \(offer.title)").contains(" remoto ") else { continue }
-                if JobScreener.lowPay(offer.salary, profile: jobs) { continue }
-                let age = TextTools.ageMinutes(offer.posted) ?? 600
-                guard age <= jobs.portals.elempleoMaxAgeMinutes else { continue }
-                var detail = String(localized: "elempleo · \(offer.company) · \(TextTools.ageText(age)) · remoto")
-                if !offer.salary.isEmpty { detail += " · \(offer.salary)" }
-                hits.append(
-                    Hit(
-                        id: "ee:" + offer.id, platform: name, fit: fit, title: offer.title, url: Self.base + offer.path, detail: detail,
-                        score: age))
-            }
-            await fetcher.pause(1)
         }
         log.write("Empleo · elempleo: \(pages) páginas leídas, \(cards) ofertas vistas, \(hits.count) pasan el filtro de título")
         return SourceResult(hits: hits)

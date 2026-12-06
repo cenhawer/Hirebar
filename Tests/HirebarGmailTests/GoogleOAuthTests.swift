@@ -32,16 +32,16 @@ final class GoogleOAuthTests: XCTestCase {
         XCTAssertFalse(value.contains("/"))
     }
 
-    func testEmailIsExtractedFromTheIdTokenPayload() {
-        let payload = try! JSONSerialization.data(withJSONObject: ["email": "ana@example.com"])
+    func testEmailIsExtractedFromTheIdTokenPayload() throws {
+        let payload = try XCTUnwrap(try? JSONSerialization.data(withJSONObject: ["email": "ana@example.com"]))
         let encoded = payload.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
         let idToken = "header.\(encoded).signature"
         XCTAssertEqual(GoogleOAuth.email(fromIdToken: idToken), "ana@example.com")
     }
 
-    func testEmailIsNilWhenTheTokenHasNoEmailClaim() {
-        let payload = try! JSONSerialization.data(withJSONObject: ["sub": "123"])
+    func testEmailIsNilWhenTheTokenHasNoEmailClaim() throws {
+        let payload = try XCTUnwrap(try? JSONSerialization.data(withJSONObject: ["sub": "123"]))
         let encoded = payload.base64EncodedString()
         XCTAssertNil(GoogleOAuth.email(fromIdToken: "header.\(encoded).signature"))
     }

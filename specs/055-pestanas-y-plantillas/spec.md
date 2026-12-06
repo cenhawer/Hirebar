@@ -48,6 +48,9 @@ ninguna aplica, y lo anota.
    instrucción de usarla si encaja o redactar libre si no.
 3. **Given** ninguna plantilla de correo guardada, **When** corre la prospección, **Then** el
    comportamiento es igual al de antes (receta en prosa, sin catálogo).
+4. **Given** Ajustes → Plantillas, **When** la persona intenta guardar sin escribir un nombre (o
+   solo con espacios), **Then** no se guarda, se le avisa que cada plantilla necesita un nombre, y
+   la pantalla de Plantillas queda abierta para corregirlo.
 4. **Given** una plantilla ya no es útil, **When** la persona la borra desde Ajustes, **Then** deja
    de aparecer en el catálogo que recibe la IA.
 

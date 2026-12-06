@@ -125,6 +125,7 @@ final class SettingsModel {
             return
         }
         guard let accounts = validatedAccounts() else { return }
+        guard let templates = validatedTemplates() else { return }
         saveAgents()
         var config = Config.load()
         for (source, on) in sources { config.setEnabled(source, on) }
@@ -134,7 +135,7 @@ final class SettingsModel {
         do {
             try PortalStore.save(portals)
             try ContentAccountStore.save(accounts)
-            try ContentTemplateStore.save(contentTemplates.map(\.template))
+            try ContentTemplateStore.save(templates)
             try profileRepository.saveDocument(profileDocument)
             try ProfileEditor.saveSkills(skills.map(\.skill))
             result = String(localized: "Guardado. Aplica desde la próxima búsqueda.")
@@ -169,6 +170,20 @@ final class SettingsModel {
             accounts.append(account)
         }
         return accounts
+    }
+
+    func validatedTemplates() -> [ContentTemplate]? {
+        var templates: [ContentTemplate] = []
+        for item in contentTemplates {
+            let template = item.template
+            guard !template.name.trimmingCharacters(in: .whitespaces).isEmpty else {
+                message = String(localized: "Revisa las plantillas: cada una necesita un nombre.")
+                selection = .templates
+                return nil
+            }
+            templates.append(template)
+        }
+        return templates
     }
 
     func saveAgents() {

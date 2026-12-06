@@ -10,7 +10,7 @@ public final class GoogleOAuth: GoogleOAuthFlow, @unchecked Sendable {
     static let clientIdAccount = "google-oauth-client-id"
     static let clientSecretAccount = "google-oauth-client-secret"
     static let refreshTokenAccount = "google-oauth-refresh-token"
-    static let scope = "https://www.googleapis.com/auth/gmail.send"
+    static let scope = "https://www.googleapis.com/auth/gmail.send openid email"
     static let authorizationEndpoint = "https://accounts.google.com/o/oauth2/v2/auth"
     static let tokenEndpoint = "https://oauth2.googleapis.com/token"
     static let listenerTimeout: TimeInterval = 120

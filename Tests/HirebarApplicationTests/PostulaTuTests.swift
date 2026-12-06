@@ -23,11 +23,22 @@ final class PostulaTuTests: XCTestCase {
                 verdict("li:1", outcome: .pending, reason: "cuenta externa: pide registrarse en el sitio"),
                 verdict("li:2", outcome: .pending, reason: "requiere años que no tiene"),
                 verdict("li:3", outcome: .done, reason: nil),
+                verdict("li:4", outcome: .pending, reason: "cuenta externamente verificada, no aplica"),
+                verdict("li:5", outcome: .pending, reason: "Cuenta externa: con mayúscula y espacio alrededor  "),
             ])
-        let items = [item("li:1"), item("li:2"), item("li:3")]
+        let items = [item("li:1"), item("li:2"), item("li:3"), item("li:4"), item("li:5")]
         let found = PostulaTu.detect(from: verification, items: items, at: moment)
-        XCTAssertEqual(found.map(\.id), ["li:1"])
+        XCTAssertEqual(found.map(\.id), ["li:1", "li:5"])
         XCTAssertEqual(found.first?.company, "Acme")
+    }
+
+    func testDetectLeavesCompanyEmptyWhenDetailHasNoCompanySegment() {
+        let verification = ExecutionVerification(
+            batch: "e-1", unverifiedReason: nil,
+            verdicts: [verdict("m:1", outcome: .pending, reason: "cuenta externa: pide crear cuenta")])
+        let items = [item("m:1", detail: "Magneto · revisar salario")]
+        let found = PostulaTu.detect(from: verification, items: items, at: moment)
+        XCTAssertEqual(found.first?.company, "")
     }
 
     func testPendingDropsEntriesOlderThanFiveDaysAndSortsNewestFirst() {

@@ -29,6 +29,17 @@ Debería llegarle un resumen a las 7pm con esas vacantes para postular ella mism
 - Las vacantes de más de 5 días dejan de aparecer en el resumen (se podan del archivo la próxima
   vez que se detecta una nueva, no hace falta limpieza aparte).
 
+## Casos borde
+
+- Si el `detail` de la oferta no trae empresa en su segundo segmento (caso de Magneto, que solo
+  trae `"Magneto · revisar salario"`), la entrada queda con `company` vacío en vez de mostrar un
+  dato equivocado; el digest y la línea de `postulaciones.md` dicen "empresa sin identificar".
+- El motivo se compara normalizado (sin mayúsculas ni espacios extra) contra `"cuenta externa:"`
+  (con los dos puntos), para no confundirlo con un motivo que solo empieza con las mismas palabras
+  (ej. "cuenta externamente verificada...").
+- Si el mismo `itemId` vuelve a aparecer en un batch posterior (la IA lo volvió a marcar PENDIENTE),
+  se refresca con los datos nuevos (título, empresa, fecha) en vez de quedarse con los viejos.
+
 ## No portado (fuera de alcance de esta sub-entrega)
 
 - El resto de la spec 046 (seguimiento freelance cada 2h, resumen diario 8:30pm, API de Torre) se

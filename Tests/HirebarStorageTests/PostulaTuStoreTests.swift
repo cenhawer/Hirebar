@@ -27,6 +27,18 @@ final class PostulaTuStoreTests: XCTestCase {
         XCTAssertEqual(PostulaTuStore.load().map(\.id).sorted(), ["a", "b", "c"])
     }
 
+    func testAddRefreshesAnEntryThatReappearsWithTheSameId() {
+        PostulaTuStore.add([entry("li:1")])
+        let refreshed = PostulaTuEntry(
+            id: "li:1", company: "Acme", title: "Backend Senior", url: "https://example.com/li:1",
+            detectedAt: moment.addingTimeInterval(3600))
+        PostulaTuStore.add([refreshed])
+        let loaded = PostulaTuStore.load()
+        XCTAssertEqual(loaded.count, 1)
+        XCTAssertEqual(loaded.first?.title, "Backend Senior")
+        XCTAssertEqual(loaded.first?.detectedAt, refreshed.detectedAt)
+    }
+
     func testAddDropsEntriesOlderThanFiveDaysFromStorage() {
         let stale = PostulaTuEntry(
             id: "stale", company: "Acme", title: "Backend", url: "https://example.com/stale",

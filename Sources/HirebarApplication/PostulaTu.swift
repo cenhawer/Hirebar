@@ -9,16 +9,20 @@ public enum PostulaTu {
     public static func detect(from verification: ExecutionVerification, items: [BatchItem], at now: Date) -> [PostulaTuEntry] {
         verification.verdicts.compactMap { verdict -> PostulaTuEntry? in
             guard let record = verdict.record, record.outcome == .pending,
-                let reason = record.reason, reason.hasPrefix(reasonMarker),
+                let reason = record.reason, matchesReasonMarker(reason),
                 let item = items.first(where: { $0.id == record.itemId })
             else { return nil }
             return PostulaTuEntry(id: item.id, company: company(from: item.detail), title: item.title, url: item.url, detectedAt: now)
         }
     }
 
+    static func matchesReasonMarker(_ reason: String) -> Bool {
+        reason.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix(reasonMarker + ":")
+    }
+
     static func company(from detail: String) -> String {
         let parts = detail.components(separatedBy: " · ")
-        return parts.count > 1 ? parts[1] : ""
+        return parts.count > 2 ? parts[1] : ""
     }
 
     public static func pending(_ all: [PostulaTuEntry], at now: Date) -> [PostulaTuEntry] {

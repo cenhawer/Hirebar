@@ -80,7 +80,7 @@ public final class Scheduler {
 
     private func sendPostulaTuDigest(_ now: Date) {
         let calendar = Calendar.current
-        guard calendar.component(.hour, from: now) >= policy.horaPostulaTu else { return }
+        guard calendar.component(.hour, from: now) >= policy.horaPostulaTu, controller?.isIdle ?? false else { return }
         once("sched.postulatu.\(Self.dayKey(now))") {
             let pending = PostulaTu.pending(stores.postulaTu.load(), at: now)
             guard let digest = PostulaTu.digest(pending) else { return }

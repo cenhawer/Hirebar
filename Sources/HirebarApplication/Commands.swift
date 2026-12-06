@@ -171,6 +171,10 @@ extension Controller {
     }
 
     func markPostulaTuDone(_ id: String) {
+        guard !id.isEmpty else {
+            reply(String(localized: "Toca el botón \"Hecho\" de la vacante, o escribe \"hecho\" seguido de su identificador."))
+            return
+        }
         guard let entry = stores.postulaTu.markSent(id, at: clock.now()) else {
             reply(String(localized: "Esa vacante ya no está en la lista de Postula tú."))
             return

@@ -27,8 +27,13 @@ enum PostulaTuStore {
         guard !new.isEmpty else { return }
         let cutoff = Date().addingTimeInterval(-PostulaTu.maxAge)
         var all = load().filter { $0.detectedAt > cutoff }
-        let known = Set(all.map(\.id))
-        all.append(contentsOf: new.filter { !known.contains($0.id) })
+        for entry in new {
+            if let index = all.firstIndex(where: { $0.id == entry.id }) {
+                all[index] = entry
+            } else {
+                all.append(entry)
+            }
+        }
         save(all)
     }
 

@@ -9,7 +9,9 @@ final class OAuthLoopbackListener: @unchecked Sendable {
     private var expectedState = ""
 
     init() throws {
-        let listener = try NWListener(using: .tcp, on: .any)
+        let parameters = NWParameters.tcp
+        parameters.requiredInterfaceType = .loopback
+        let listener = try NWListener(using: parameters, on: .any)
         self.listener = listener
         listener.start(queue: .main)
         var assignedPort: UInt16 = 0

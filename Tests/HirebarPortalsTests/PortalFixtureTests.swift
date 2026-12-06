@@ -47,7 +47,9 @@ final class PortalFixtureTests: XCTestCase {
     func testLinkedInCardsBecomeHitsAndSeenOnesAreSkipped() async throws {
         let source = LinkedInSource(fetcher: FixtureFetcher(routes: ["seeMoreJobPostings": "linkedin-busqueda.html"]))
         let found = await source.search(skip: [], profile: defaults).hits
-        XCTAssertEqual(found.map(\.id), ["li:4481526128", "li:4489138788", "li:4489133996", found.last?.id ?? ""])
+        XCTAssertEqual(
+            found.map(\.id), ["li:4481526128", "li:4489138788", "li:4489133996", "li:4473252022", "li:4487177220"])
+        XCTAssertEqual(found.first { $0.id == "li:4473252022" }?.title, "Senior Backend Developer (.NET)")
         XCTAssertTrue(found.allSatisfy { $0.url.hasPrefix("https://www.linkedin.com/jobs/view/") })
         let again = await source.search(skip: ["li:4481526128"], profile: defaults).hits
         XCTAssertFalse(again.contains { $0.id == "li:4481526128" })
@@ -91,7 +93,12 @@ final class PortalFixtureTests: XCTestCase {
         let source = MagnetoSource(
             fetcher: FixtureFetcher(routes: ["ofertas-empleo-de-": "magneto-busqueda.html"]), now: { Self.capturedAt })
         let found = await source.search(skip: [], profile: defaults).hits
-        XCTAssertEqual(found.map(\.id), ["mg:1626436242", "mg:1094241"])
+        XCTAssertEqual(
+            found.map(\.id),
+            [
+                "mg:1626436242", "mg:1039524", "mg:1626531838", "mg:1094241", "mg:1626520913", "mg:1625930247",
+                "mg:362338", "mg:1626513252", "mg:1626354781", "mg:1128801", "mg:1082029", "mg:1124778",
+            ])
         XCTAssertEqual(found.first?.title, "Desarrolladora De Software Full Stack Senior")
     }
 

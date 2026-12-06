@@ -47,7 +47,11 @@ public struct MagnetoSource: JobSource {
                     newOnThisPage += 1
                     guard seenAcrossSearches.insert(id).inserted else { continue }
                     let title = String(html[slugRange]).replacingOccurrences(of: "-", with: " ").capitalized
-                    guard let fit = JobScreener.classify(title, profile: jobs) else { continue }
+                    if let reason = JobScreener.obviousBlock(title, profile: jobs) {
+                        log.write("Empleo: descartada Magneto · \(title): título obvio (\(reason))")
+                        continue
+                    }
+                    let fit = JobScreener.classify(title, profile: jobs) ?? .strong
                     hits.append(
                         Hit(
                             id: id, platform: name, fit: fit, title: title,

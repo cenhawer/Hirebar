@@ -187,6 +187,36 @@ public struct JobPortalRules: Codable, Sendable {
     public var getOnBoardMaxAgeMinutes: Int
     public var elempleoMaxAgeMinutes: Int
     public var magnetoMaxAgeDays: Int
+    public var linkedInPages: Int
+    public var linkedInJobWindowHours: Int
+    public var linkedInContractWindowHours: Int
+    public var computrabajoPages: Int
+    public var elempleoPages: Int
+    public var magnetoPages: Int
+    public var getOnBoardPages: Int
+}
+
+extension JobPortalRules {
+    enum CodingKeys: String, CodingKey {
+        case getOnBoardMaxAgeMinutes, elempleoMaxAgeMinutes, magnetoMaxAgeDays
+        case linkedInPages, linkedInJobWindowHours, linkedInContractWindowHours
+        case computrabajoPages, elempleoPages, magnetoPages, getOnBoardPages
+    }
+
+    public init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        let base = SearchProfile.base(of: decoder)?.jobs.portals
+        getOnBoardMaxAgeMinutes = try fields.decode(.getOnBoardMaxAgeMinutes, fallback: base?.getOnBoardMaxAgeMinutes)
+        elempleoMaxAgeMinutes = try fields.decode(.elempleoMaxAgeMinutes, fallback: base?.elempleoMaxAgeMinutes)
+        magnetoMaxAgeDays = try fields.decode(.magnetoMaxAgeDays, fallback: base?.magnetoMaxAgeDays)
+        linkedInPages = try fields.decode(.linkedInPages, fallback: base?.linkedInPages)
+        linkedInJobWindowHours = try fields.decode(.linkedInJobWindowHours, fallback: base?.linkedInJobWindowHours)
+        linkedInContractWindowHours = try fields.decode(.linkedInContractWindowHours, fallback: base?.linkedInContractWindowHours)
+        computrabajoPages = try fields.decode(.computrabajoPages, fallback: base?.computrabajoPages)
+        elempleoPages = try fields.decode(.elempleoPages, fallback: base?.elempleoPages)
+        magnetoPages = try fields.decode(.magnetoPages, fallback: base?.magnetoPages)
+        getOnBoardPages = try fields.decode(.getOnBoardPages, fallback: base?.getOnBoardPages)
+    }
 }
 
 public struct JobScreeningWords: Codable, Sendable {

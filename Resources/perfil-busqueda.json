@@ -551,9 +551,16 @@
       "gradle"
     ],
     "portals": {
+      "computrabajoPages": 3,
       "elempleoMaxAgeMinutes": 4320,
+      "elempleoPages": 3,
       "getOnBoardMaxAgeMinutes": 4320,
-      "magnetoMaxAgeDays": 7
+      "getOnBoardPages": 2,
+      "linkedInContractWindowHours": 24,
+      "linkedInJobWindowHours": 24,
+      "linkedInPages": 5,
+      "magnetoMaxAgeDays": 7,
+      "magnetoPages": 3
     },
     "scoringWeights": {
       "careerFit": 25,

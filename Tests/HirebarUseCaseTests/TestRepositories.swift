@@ -28,6 +28,7 @@ extension Repositories {
             searchDefaults: Controller.repositorySearchDefaults, retention: Controller.repositoryRetention)
         return Repositories(
             config: files.config, batches: files.batches, agents: files.agents, contentAccounts: files.contentAccounts,
+            contentTemplates: files.contentTemplates,
             metrics: files.metrics, profile: files.profile, quotas: files.quotas, portals: files.portals,
             prospecting: files.prospecting, runState: runState, workspace: workspace, practice: files.practice,
             executionState: files.executionState)

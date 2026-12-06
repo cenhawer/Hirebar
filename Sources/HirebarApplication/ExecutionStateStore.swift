@@ -9,6 +9,7 @@ public protocol ExecutionStateStore: Sendable {
     func releaseApproval(batch: String) throws
     func actionLog(batch: String) -> ActionLogReading
     func discardActionLog(batch: String) throws
+    func saveActionLog(_ log: ActionLog, batch: String) throws
     func save(_ verification: ExecutionVerification, agent: AgentID) throws
     func consumedActions(agent: AgentID, since: Date) -> Int
     func contactedTargets(agent: AgentID) -> [Target]

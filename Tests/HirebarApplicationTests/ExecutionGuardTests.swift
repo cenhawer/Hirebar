@@ -27,6 +27,7 @@ final class InMemoryExecutionStateStore: ExecutionStateStore, @unchecked Sendabl
     func releaseApproval(batch: String) throws { approved[batch] = nil }
     func actionLog(batch: String) -> ActionLogReading { logs[batch] ?? .missing }
     func discardActionLog(batch: String) throws { logs[batch] = nil }
+    func saveActionLog(_ log: ActionLog, batch: String) throws { logs[batch] = .found(log) }
     func save(_ verification: ExecutionVerification, agent: AgentID) throws {
         if failsToSaveVerification { throw StoreFailure() }
         verifications.append((agent, verification))

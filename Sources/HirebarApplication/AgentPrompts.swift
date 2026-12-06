@@ -32,17 +32,6 @@ struct AgentPrompts {
             """
     }
 
-    func approvedEmails(for batch: Batch) -> String {
-        stores.executionState.approvedItems(batch: batch.id).map { item in
-            """
-            itemId \(item.proposal.id) · para: \(item.proposal.target.displayText)
-            asunto: \(item.proposal.title)
-            texto:
-            \(item.proposal.text ?? "")
-            """
-        }.joined(separator: "\n\n")
-    }
-
     struct PromptContext {
         let batch: Batch
         let owner: String
@@ -64,7 +53,8 @@ struct AgentPrompts {
         switch batch.mode {
         case .followUp, .social, .portalScanJobs, .portalScanFreelance, .prospecting: return readingPrompt(context)
         case .linkedInDraft, .linkedInPublish: return contentPrompt(context)
-        case .followUpSend, .prospectingSend, .jobs, .freelance: return executionPrompt(context)
+        case .followUpSend, .jobs, .freelance: return executionPrompt(context)
+        case .prospectingSend: return ""
         case .weeklyReport, .profileUpdate: return profilePrompt(context)
         case .interviewPrep: return interviewPrepPrompt(context)
         }
@@ -186,13 +176,6 @@ struct AgentPrompts {
                 cada uno con exactamente el texto aprobado, según tus instrucciones. \(browser)
 
                 \(list)
-                """
-        case .prospectingSend:
-            return """
-                Envío de prospección \(batch.id) (\(now)). \(owner) aprobó desde Telegram estos correos: envíalos desde su \
-                Gmail con exactamente el destinatario, el asunto y el texto de cada uno, según tus instrucciones. \(browser)
-
-                \(approvedEmails(for: batch))
                 """
         case .jobs:
             return """

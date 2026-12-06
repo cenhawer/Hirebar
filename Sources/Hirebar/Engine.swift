@@ -2,6 +2,7 @@ import Foundation
 import HirebarAI
 import HirebarApplication
 import HirebarDomain
+import HirebarGmail
 import HirebarMedia
 import HirebarNotifications
 import HirebarPortals
@@ -29,9 +30,11 @@ public final class Engine {
         self.clock = clock
         runState = FileRunStateRepository(claimRetention: resources.retention.claims)
         telegram = Telegram(secrets: KeychainSecretStore(), offsets: runState)
+        let googleOAuth = GoogleOAuth(secrets: KeychainSecretStore())
+        let gmail = GmailSender(secrets: KeychainSecretStore())
         let adapters = EngineAdapters(
             chat: telegram, desktop: MacDesktopNotifications(), clock: clock, aiRunner: ProcessAIRunner(), media: SystemMediaRenderer(),
-            resources: resources)
+            email: gmail, googleOAuth: googleOAuth, resources: resources)
         controller = Controller(stores: stores, adapters: adapters)
         let portals = PortalAccess.bundled
         jobRadar = JobRadar(stores: stores, clock: clock, portals: portals, policy: resources.policy)

@@ -5,6 +5,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones:
 ## [Sin publicar]
 
 ### Agregado
+- Ajustes → Correo (Gmail): conectar la cuenta por OAuth nativo de Google (sin terminal); los correos de prospección aprobados se envían con la API de Gmail en vez de que la IA controle el navegador.
 - Fiverr en el agente Freelance: se prende y apaga como un portal y se revisa en los seguimientos (mensajes, pedidos y reseñas) solo para leer y avisar con un borrador; Hirebar no escribe ni acepta pedidos ahí.
 - El registro de Workana y Freelancer resume por qué se descartó cada proyecto (en inglés, solo Preferred, presupuesto bajo, IA sin backend…).
 - Empleo: cada vacante trae un desglose de encaje en 4 dimensiones (habilidades, experiencia, ubicación, alineación de carrera); la lista del día llega ordenada por puntaje total. Pesos configurables en `Resources/perfil-busqueda.json`.

@@ -109,6 +109,7 @@ flowchart TB
 | `HirebarApplication` | Casos de uso y puertos (sección 3.1) | `HirebarDomain` | Casos de uso; protocolos de los puertos |
 | `HirebarTelegram` | Recibir mensajes, botones y notas de voz; traducir comandos a casos de uso; enviar textos, fotos, video y documentos | `HirebarApplication` | `ChatChannel` |
 | `HirebarAI` | Lanzar el motor elegido con sus argumentos y variables `HIREBAR_*`; detectar sesión vencida | `HirebarApplication` | `AIRunner` |
+| `HirebarGmail` | OAuth nativo de Google (PKCE, loopback local) y envío de correos por la API de Gmail | `HirebarApplication` | `GoogleOAuthFlow`, `EmailSender` |
 | `HirebarPortals` | Un adaptador por portal incluido y el cliente HTTP | `HirebarApplication` | `ListingSource`/`JobSource`, `WebPageFetcher` |
 | `HirebarStorage` | Archivos del workspace con `schemaVersion` y migraciones, Llavero, registro | `HirebarApplication` | Repositorios, `SecretStore`, `Logger` |
 | `HirebarMedia` | Render de carrusel, video y hojas de vida; preparar la voz con ffmpeg; reconocimiento de voz | `HirebarApplication` | `MediaRenderer`, `AudioProcessor`, `SpeechRecognizer` |
@@ -133,6 +134,7 @@ flowchart TB
 | `DesktopNotifications` | Salida | Respaldo cuando el canal no está configurado o falla | `HirebarNotifications` |
 | `SystemPermissions` | Entrada y salida | Estado y pedido de los permisos de macOS (reconocimiento de voz, notificaciones) | `Hirebar` sobre `HirebarMedia` y `HirebarNotifications` |
 | `AIRunner` | Salida | Ejecutar una tarea con instrucciones, pedido y perfil (`read`, `draft` o `act`); devolver respuesta o fallo tipado | `HirebarAI` |
+| `EmailSender`, `GoogleOAuthFlow` | Salida | Conectar la cuenta de Gmail y enviar un correo ya aprobado, sin pasar por la IA | `HirebarGmail` |
 | `ListingSource`/`JobSource` | Salida | Buscar avisos en un portal incluido | `HirebarPortals` |
 | `WebPageFetcher` | Salida | Leer la página de un aviso | `HirebarPortals` |
 | `MediaRenderer` | Salida | Carrusel, video corto y hojas de vida en PDF | `HirebarMedia` |

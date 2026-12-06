@@ -36,4 +36,5 @@ public enum Paths {
     }
 
     public static var content: URL { workspace.appendingPathComponent("contenido", isDirectory: true) }
+    public static var templates: URL { workspace.appendingPathComponent("plantillas", isDirectory: true) }
 }

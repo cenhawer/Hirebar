@@ -20,6 +20,10 @@ extension Controller {
             runNext()
             return
         }
+        if batch.mode == .prospectingSend {
+            runEmailBatch(batch, items: items)
+            return
+        }
         let request = AIRunRequest(
             runId: batch.id,
             engine: ai.settings,

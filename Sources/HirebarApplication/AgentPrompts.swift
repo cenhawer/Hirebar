@@ -32,17 +32,6 @@ struct AgentPrompts {
             """
     }
 
-    func approvedEmails(for batch: Batch) -> String {
-        stores.executionState.approvedItems(batch: batch.id).map { item in
-            """
-            itemId \(item.proposal.id) · para: \(item.proposal.target.displayText)
-            asunto: \(item.proposal.title)
-            texto:
-            \(item.proposal.text ?? "")
-            """
-        }.joined(separator: "\n\n")
-    }
-
     struct PromptContext {
         let batch: Batch
         let owner: String
@@ -64,7 +53,8 @@ struct AgentPrompts {
         switch batch.mode {
         case .followUp, .social, .portalScanJobs, .portalScanFreelance, .prospecting: return readingPrompt(context)
         case .linkedInDraft, .linkedInPublish: return contentPrompt(context)
-        case .followUpSend, .prospectingSend, .jobs, .freelance: return executionPrompt(context)
+        case .followUpSend, .jobs, .freelance: return executionPrompt(context)
+        case .prospectingSend: return ""
         case .weeklyReport, .profileUpdate: return profilePrompt(context)
         case .interviewPrep: return interviewPrepPrompt(context)
         }
@@ -88,6 +78,7 @@ struct AgentPrompts {
                 entre \(ProposalParser.beginMarker) y \(ProposalParser.endMarker) al final de tu respuesta; \(owner) los \
                 aprueba desde Telegram. Si no hay nada que proponer ni novedades, responde solo \(Controller.noNewsMarker). \(browser) \
                 \(fiverrLine)
+                \(templateCatalog(kind: .email))
                 """
         case .prospecting:
             return """
@@ -99,6 +90,7 @@ struct AgentPrompts {
 
                 Resultados reales de \(owner) para los correos (usa solo estos, sin inventar cifras):
                 \(stores.profile.achievements().joined(separator: "\n"))
+                \(templateCatalog(kind: .email))
                 """
         case .social:
             return """
@@ -159,6 +151,7 @@ struct AgentPrompts {
                 NO publiques nada: \(owner) la aprueba primero desde Telegram.\(review)
 
                 \(accountSheet(account))\(change)
+                \(templateCatalog(kind: .post))
                 """
         case .linkedInPublish:
             let account = stores.contentAccounts.find(batch.account) ?? stores.contentAccounts.defaultAccount()
@@ -186,13 +179,6 @@ struct AgentPrompts {
                 cada uno con exactamente el texto aprobado, según tus instrucciones. \(browser)
 
                 \(list)
-                """
-        case .prospectingSend:
-            return """
-                Envío de prospección \(batch.id) (\(now)). \(owner) aprobó desde Telegram estos correos: envíalos desde su \
-                Gmail con exactamente el destinatario, el asunto y el texto de cada uno, según tus instrucciones. \(browser)
-
-                \(approvedEmails(for: batch))
                 """
         case .jobs:
             return """
@@ -237,6 +223,20 @@ struct AgentPrompts {
                 """
         default: return ""
         }
+    }
+
+    func templateCatalog(kind: TemplateKind) -> String {
+        let templates = stores.contentTemplates.of(kind: kind)
+        guard !templates.isEmpty else { return "" }
+        let list = templates.map { template in
+            "- \(template.title) · cuándo usarla: \(template.whenToUse)\n  Esqueleto: \(template.skeleton)"
+        }.joined(separator: "\n")
+        return """
+
+            Plantillas guardadas (usa la que mejor encaje como estructura, adaptando el texto al caso; si ninguna encaja, \
+            redacta libre con la receta de siempre; anota en tu respuesta cuál usaste o "ninguna"):
+            \(list)
+            """
     }
 
     func accountSheet(_ account: ContentAccount) -> String {

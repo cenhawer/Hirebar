@@ -43,6 +43,12 @@ public protocol ContentAccountRepository: Sendable {
     func videoPreview(_ account: ContentAccount) -> URL?
 }
 
+public protocol ContentTemplateRepository: Sendable {
+    func load() -> [ContentTemplate]
+    func save(_ templates: [ContentTemplate]) throws
+    func of(kind: TemplateKind) -> [ContentTemplate]
+}
+
 public protocol MetricsRepository: Sendable {
     func bump(_ mode: Mode, _ key: String, _ amount: Int)
     func event(_ text: String)
@@ -108,6 +114,7 @@ public struct Repositories: Sendable {
     public let batches: BatchRepository
     public let agents: AgentRepository
     public let contentAccounts: ContentAccountRepository
+    public let contentTemplates: ContentTemplateRepository
     public let metrics: MetricsRepository
     public let profile: ProfileRepository
     public let quotas: QuotaRepository
@@ -123,6 +130,7 @@ public struct Repositories: Sendable {
         batches: BatchRepository,
         agents: AgentRepository,
         contentAccounts: ContentAccountRepository,
+        contentTemplates: ContentTemplateRepository,
         metrics: MetricsRepository,
         profile: ProfileRepository,
         quotas: QuotaRepository,
@@ -137,6 +145,7 @@ public struct Repositories: Sendable {
         self.batches = batches
         self.agents = agents
         self.contentAccounts = contentAccounts
+        self.contentTemplates = contentTemplates
         self.metrics = metrics
         self.profile = profile
         self.quotas = quotas

@@ -11,8 +11,10 @@ public final class Controller {
         store: stores.executionState, alerts: TelegramExecutionAlerts(notifier: notifier, agents: stores.agents), rules: targetRules)
     var unsavedPauses: [AgentID: AgentPause] = [:]
     public let chat: ChatChannel
+    public let email: EmailSender
     public let notifier: Notifier
     public internal(set) var channel: ChannelSetup
+    public internal(set) var emailChannel: EmailChannelSetup
     public weak var scheduler: Scheduler?
     public weak var jobRadar: JobRadar?
     public weak var freelanceRadar: FreelanceRadar?
@@ -34,9 +36,11 @@ public final class Controller {
         release = resources.release
         commandParser = resources.commands.map(CommandParser.init)
         chat = adapters.chat
+        email = adapters.email
         self.stores = stores
         notifier = Notifier(chat: adapters.chat, desktop: adapters.desktop, config: stores.config, batches: stores.batches)
         channel = ChannelSetup(settings: resources.channel, chat: adapters.chat, configs: stores.config, clock: clock)
+        emailChannel = EmailChannelSetup(oauth: adapters.googleOAuth, configs: stores.config)
     }
 
     public func checkForUpdate(current: String, fetcher: WebPageFetcher) {

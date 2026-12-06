@@ -11,6 +11,7 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var model: SettingsModel
     @Bindable var channel: ChannelSettingsModel
+    @Bindable var email: EmailSettingsModel
 
     var body: some View {
         HStack(spacing: 0) {
@@ -33,12 +34,16 @@ struct SettingsView: View {
                 Section("Contenido") {
                     Label("Cuentas de contenido", systemImage: "photo.on.rectangle.angled")
                         .tag(SettingsPage.content)
+                    Label("Plantillas", systemImage: "doc.on.doc")
+                        .tag(SettingsPage.templates)
                 }
                 Section("General") {
                     Label("Motor de IA", systemImage: "cpu")
                         .tag(SettingsPage.engine)
                     Label("Telegram y avisos", systemImage: "paperplane")
                         .tag(SettingsPage.channel)
+                    Label("Correo (Gmail)", systemImage: "envelope")
+                        .tag(SettingsPage.email)
                 }
             }
             .listStyle(.sidebar)
@@ -67,10 +72,14 @@ struct SettingsView: View {
             SkillsEditor(skills: $model.skills)
         case .content:
             ContentAccountsEditor(accounts: $model.contentAccounts)
+        case .templates:
+            TemplatesEditor(templates: $model.contentTemplates)
         case .engine:
             EngineEditor(model: model)
         case .channel:
             ChannelSettingsView(model: channel)
+        case .email:
+            EmailSettingsView(model: email)
         case nil:
             Text("Elige un agente a la izquierda.")
                 .foregroundStyle(.secondary)

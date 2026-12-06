@@ -27,7 +27,7 @@ Sin emojis ni datos de contacto externos.
 
 ## 4. Navegador
 - Usa Claude in Chrome con la sesión que ya tiene la persona. Nunca escribas contraseñas, nunca crees cuentas y nunca resuelvas CAPTCHAs: si aparece uno, marca el proyecto PENDIENTE.
-- Usa pocas pestañas y ciérralas al terminar. No toques pestañas que no abriste.
+- Abre una sola pestaña por sitio (LinkedIn, Workana, Freelancer, el portal de empleo que sea) y navega dentro de ella entre ofertas o perfiles — nunca abras una pestaña nueva por cada oferta. Cierra esa pestaña al terminar el lote. No toques pestañas que no abriste.
 
 ## 5. Registro (obligatorio)
 - `historial-propuestas.md`: arriba, por cada proyecto: fecha, plataforma, título, enlace, propuestas al enviar, precio, plazo, estado (ENVIADA / PENDIENTE + motivo / DESCARTADA + motivo) y el texto enviado.

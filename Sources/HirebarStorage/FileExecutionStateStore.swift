@@ -83,6 +83,12 @@ public struct FileExecutionStateStore: ExecutionStateStore {
         try removeIfPresent(Self.actionLogFile(batch: batch, in: runsFolder))
     }
 
+    public func saveActionLog(_ log: ActionLog, batch: String) throws {
+        let file = Self.actionLogFile(batch: batch, in: runsFolder)
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Self.encoder.encode(log).write(to: file, options: .atomic)
+    }
+
     public func save(_ verification: ExecutionVerification, agent: AgentID) throws {
         let stored = StoredVerification(agent: agent, verifiedAt: now(), verification: verification)
         try write(stored, to: verificationsFolder.appendingPathComponent("\(verification.batch).json"))

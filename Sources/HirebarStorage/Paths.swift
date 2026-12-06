@@ -26,13 +26,23 @@ extension Paths {
             "9dcc00aa0e7d6aa9e2fe0fb952dc45291f32fcf4bcb918d45f1c80df702e1430",
             "d15f30cfdb755fd5eb9cc1b9f7329b07c7b0ea057423776c14e66871e5ecb73b",
         ],
-        "instrucciones-empleo.md": ["9a5f8307fbae0f8eaf39efdd29a9b0baa6d8cfa91e3f21e0b6baed7bd131df76"],
+        "instrucciones-empleo.md": [
+            "9a5f8307fbae0f8eaf39efdd29a9b0baa6d8cfa91e3f21e0b6baed7bd131df76",
+            "27cf902a05be75b37dbf8ee0c43ab9f60d45e35372bea1b4551bece7de4b4bdc",
+        ],
         "instrucciones-freelance.md": [
             "87e9d3076ff683fc6a318e4029973eb8facf9193e9b3f98453b227d613fd7ed4",
             "43116443f637c116476d90d6418bf920e58d0b7e0f1dffb60da8e5c47c32a573",
+            "66ecc485bc2d6cf666e04344b3a6c445d7d0dc981ec67e7cd6bb1fc9916d4f18",
         ],
-        "instrucciones-portales-empleo.md": ["5a6848c1e8abe89bbba134e88702b3408f8ac617c0dda5adcf28335c9ee795ee"],
-        "instrucciones-portales-freelance.md": ["ec168296d7802c7ddc4b69a56af3694e3169b11409c5537e193c53b641a67e9e"],
+        "instrucciones-portales-empleo.md": [
+            "5a6848c1e8abe89bbba134e88702b3408f8ac617c0dda5adcf28335c9ee795ee",
+            "81a8d54bdb838f1064e2159a0f5f06ab5191f190d05916934ec13d28aa4fccb8",
+        ],
+        "instrucciones-portales-freelance.md": [
+            "ec168296d7802c7ddc4b69a56af3694e3169b11409c5537e193c53b641a67e9e",
+            "c89878bab55da37de6702129746e0689261496417cfb254c9b16466e6b8ca602",
+        ],
         "instrucciones-prospeccion-envio.md": ["2ca940762ff9cca8f53b38c0790c77344d0dfdf1ba17ff1828810d809bbd72b2"],
         "instrucciones-prospeccion.md": [
             "a6c6ad9fcb07e3a7827594e1e75b75edecd750466e952323a299619fed7be8a2",
@@ -42,8 +52,10 @@ extension Paths {
         "instrucciones-seguimiento.md": [
             "7da33ef4ef15fed7ee3013544cf47503c4844f95f98be857cfded350931e4b4a",
             "9a5dc251512b4b013106efa329352c2e53e40b6e11b0896c087a352c7112d231",
+            "16f1bee44aa871b0cfbda6d5bc9a6937bf5c4431fa3f8ac4a45a1258088bf445",
         ],
         "instrucciones-seguimiento-envio.md": ["ce5c95c927cb0572f3f3681bcb7b67f2f03821de76c23763487775a73650e11d"],
+        "instrucciones-linkedin-publicar.md": ["b6604d2d7866712fa468e70de3d81595d8672a14a078a9753e171061d2d73a44"],
     ]
 
     static func sha256(_ data: Data) -> String {

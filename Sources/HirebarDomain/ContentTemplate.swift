@@ -23,13 +23,14 @@ public struct ContentTemplate: Codable, Identifiable, Equatable, Sendable {
     }
 
     public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        let base = ContentTemplate(id: try c.decode(String.self, forKey: .id), kind: try c.decode(TemplateKind.self, forKey: .kind))
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let base = ContentTemplate(
+            id: try container.decode(String.self, forKey: .id), kind: try container.decode(TemplateKind.self, forKey: .kind))
         id = base.id
         kind = base.kind
-        name = try c.decodeIfPresent(String.self, forKey: .name) ?? base.name
-        whenToUse = try c.decodeIfPresent(String.self, forKey: .whenToUse) ?? base.whenToUse
-        skeleton = try c.decodeIfPresent(String.self, forKey: .skeleton) ?? base.skeleton
+        name = try container.decodeIfPresent(String.self, forKey: .name) ?? base.name
+        whenToUse = try container.decodeIfPresent(String.self, forKey: .whenToUse) ?? base.whenToUse
+        skeleton = try container.decodeIfPresent(String.self, forKey: .skeleton) ?? base.skeleton
     }
 
     public var title: String {

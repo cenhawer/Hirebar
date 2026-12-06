@@ -48,10 +48,16 @@ struct TemplateSection: View {
                 ForEach(TemplateKind.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             TextField("Nombre", text: $template.name, prompt: Text("Empresa tech sin contacto previo"))
-            TextField("Cuándo usarla", text: $template.whenToUse, prompt: Text("Primer contacto con una empresa de software que no conoce a la persona"), axis: .vertical)
-                .lineLimit(2...4)
-            TextField("Esqueleto", text: $template.skeleton, prompt: Text("Estructura o ejemplo que la IA adapta a cada caso"), axis: .vertical)
-                .lineLimit(4...10)
+            TextField(
+                "Cuándo usarla", text: $template.whenToUse,
+                prompt: Text("Primer contacto con una empresa de software que no conoce a la persona"), axis: .vertical
+            )
+            .lineLimit(2...4)
+            TextField(
+                "Esqueleto", text: $template.skeleton, prompt: Text("Estructura o ejemplo que la IA adapta a cada caso"),
+                axis: .vertical
+            )
+            .lineLimit(4...10)
             Button("Quitar esta plantilla", role: .destructive, action: onRemove)
         } header: {
             Label(template.title, systemImage: template.kind == .email ? "envelope" : "text.bubble")

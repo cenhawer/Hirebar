@@ -35,3 +35,33 @@ enum FreelanceLoosening {
         return result
     }
 }
+
+enum FollowUpSchedule {
+    static let tasksKey = "tasks"
+    static let modeKey = "mode"
+    static let hoursKey = "hours"
+    static let windowHoursKey = "windowHours"
+    static let followUpMode = "seguimiento"
+    static let previousHours: [Int] = [10, 16]
+
+    static func agent(_ root: [String: Any], with change: WorkspaceUpgrades.FollowUpSchedule) -> [String: Any] {
+        guard root[FreelanceLoosening.agentIdKey] as? String == AgentKind.freelance.rawValue,
+            var tasks = root[tasksKey] as? [[String: Any]]
+        else { return root }
+        var changed = false
+        tasks = tasks.map { task in
+            guard task[modeKey] as? String == followUpMode,
+                let hours = (task[hoursKey] as? [NSNumber])?.map(\.intValue), hours == previousHours
+            else { return task }
+            var updated = task
+            updated[hoursKey] = change.horas
+            updated[windowHoursKey] = change.ventanaHoras
+            changed = true
+            return updated
+        }
+        guard changed else { return root }
+        var result = root
+        result[tasksKey] = tasks
+        return result
+    }
+}

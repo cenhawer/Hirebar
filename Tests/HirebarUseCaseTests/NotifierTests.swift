@@ -43,4 +43,26 @@ final class NotifierTests: XCTestCase {
         XCTAssertEqual(sent.map(\.1), [42])
         XCTAssertTrue(desktop.shown.isEmpty)
     }
+
+    func testAnUrgentAnnounceAlsoShowsAMacNotificationWhileStillSendingToTelegram() {
+        configured = true
+        config.config.channelOwner = ChannelOwner(userId: 7, chatId: 42, name: "Ana")
+        let item = BatchItem(
+            id: "w:1", platform: "Workana", kind: "strong", title: "Cliente respondió", url: "https://example.com", detail: "")
+        let batch = Batch(mode: .freelance, items: [item], status: .pending)
+        notifier.announce(batch, title: "Seguimientos", footer: "Responde si/no", urgent: true)
+        XCTAssertEqual(desktop.shown, ["Responde si/no"])
+        XCTAssertFalse(sent.isEmpty)
+    }
+
+    func testANonUrgentAnnounceNeverTouchesTheMacNotifications() {
+        configured = true
+        config.config.channelOwner = ChannelOwner(userId: 7, chatId: 42, name: "Ana")
+        let item = BatchItem(
+            id: "w:1", platform: "Workana", kind: "strong", title: "Nueva propuesta", url: "https://example.com", detail: "")
+        let batch = Batch(mode: .freelance, items: [item], status: .pending)
+        notifier.announce(batch, title: "Seguimientos", footer: "Responde si/no")
+        XCTAssertTrue(desktop.shown.isEmpty)
+        XCTAssertFalse(sent.isEmpty)
+    }
 }

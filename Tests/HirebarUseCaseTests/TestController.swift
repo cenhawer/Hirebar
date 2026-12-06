@@ -37,11 +37,12 @@ extension Controller {
 
     static func forTests(
         stores: Repositories = .forTests(), chat: ChatChannel = TestChatChannel(), clock: Clock = TestClock(),
-        aiRunner: AIRunner = TestAIRunner(), media: MediaRenderer = TestMediaRenderer()
+        aiRunner: AIRunner = TestAIRunner(), media: MediaRenderer = TestMediaRenderer(), email: EmailSender = TestEmailSender(),
+        googleOAuth: GoogleOAuthFlow = TestGoogleOAuthFlow()
     ) -> Controller {
         let adapters = EngineAdapters(
-            chat: chat, desktop: TestDesktopNotifications(), clock: clock, aiRunner: aiRunner, media: media,
-            resources: repositoryResources)
+            chat: chat, desktop: TestDesktopNotifications(), clock: clock, aiRunner: aiRunner, media: media, email: email,
+            googleOAuth: googleOAuth, resources: repositoryResources)
         return Controller(stores: stores, adapters: adapters)
     }
 }

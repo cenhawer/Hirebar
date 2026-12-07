@@ -45,6 +45,18 @@ final class PublishProposalsTests: XCTestCase {
         XCTAssertEqual(post?.text, "Tres errores que te cuestan clientes.")
     }
 
+    func testRetryOnlyOffersTheNetworksAndFormatsAsked() throws {
+        let account = ContentAccount(id: "empresa", networks: ContentFixtures.everyNetwork(), video: true)
+        try ContentFixtures.preparePost(account)
+        try ContentFixtures.prepareVideo(account)
+        let catalog = harness.controller.networks
+        let only = RetryPublish.requested(["tiktok", "video", "youtube", "post"], catalog: catalog)
+        let ids = ExecutionApprovals.publishProposals(
+            RetryPublish.limited(account, to: only), catalog: catalog, content: harness.stores.contentAccounts, only: only
+        ).map(\.id)
+        XCTAssertEqual(Set(ids), ["empresa.tiktok.video", "empresa.youtube.post"])
+    }
+
     func testNetworksWithoutHandleOrUnmarkedAreLeftOut() throws {
         var networks = ContentFixtures.everyNetwork(handles: ["instagram": "@empresa", "tiktok": "@vm"])
         networks[0].enabled = false

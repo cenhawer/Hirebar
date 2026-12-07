@@ -28,6 +28,7 @@ extension Controller {
             reply(String(localized: "No tengo publicaciones pendientes. Escribe \"post\" para que arme una."))
             return
         }
+        publishOnly[account.id] = nil
         runScheduled(.linkedInPublish, manual: true, account: account.id)
     }
 

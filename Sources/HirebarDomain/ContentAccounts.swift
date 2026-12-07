@@ -197,7 +197,7 @@ public struct ContentAccount: Codable, Identifiable, Equatable, Sendable {
 }
 
 public enum NetworkSections {
-    static let headingPrefix = "## "
+    public static let headingPrefix = "## "
 
     public static func section(_ heading: String, in text: String) -> String? {
         let wanted = heading.trimmingCharacters(in: .whitespaces).lowercased()

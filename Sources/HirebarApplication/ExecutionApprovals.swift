@@ -73,13 +73,14 @@ enum ExecutionApprovals {
     }
 
     static func publishProposals(
-        _ account: ContentAccount, catalog: NetworkCatalog, content: ContentAccountRepository
+        _ account: ContentAccount, catalog: NetworkCatalog, content: ContentAccountRepository,
+        only: [ContentNetwork: Set<ContentFormat>]? = nil
     ) -> [Proposal] {
         let post = content.draftText(account)
         let video = content.finalVideo(account) == nil ? nil : (content.videoDescription(account) ?? "")
         var proposals: [Proposal] = []
         for entry in account.publishingNetworks {
-            let formats = catalog.formats(of: entry.network)
+            let formats = catalog.formats(of: entry.network).filter { RetryPublish.allows($0, on: entry.network, only: only) }
             let networkTitle = catalog.title(of: entry.network)
             let target = Target.account(network: entry.network.rawValue, handle: entry.handle)
             if let post, formats.contains(.post) {

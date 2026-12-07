@@ -50,6 +50,9 @@ public struct FileContentAccountRepository: ContentAccountRepository {
     public func takeChangeRequest(_ account: ContentAccount) -> String { ContentAccountFiles.takeChangeRequest(account) }
     public func requestChange(_ account: ContentAccount, _ note: String) { ContentAccountFiles.requestChange(account, note) }
     public func discardDraft(_ account: ContentAccount, at date: Date) { ContentAccountFiles.discardDraft(account, at: date) }
+    public func restoreLastPublished(_ account: ContentAccount, adding sections: [String]) -> Bool {
+        ContentAccountFiles.restoreLastPublished(account, adding: sections)
+    }
     public func draftText(_ account: ContentAccount) -> String? { ContentAccountFiles.copyableText(account.draft) }
     public func videoDescription(_ account: ContentAccount) -> String? { ContentAccountFiles.copyableText(account.videoDescription) }
     public func hasVideoScript(_ account: ContentAccount) -> Bool { ContentAccountFiles.hasVideoScript(account) }

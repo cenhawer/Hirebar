@@ -119,8 +119,13 @@ extension Controller {
             reply(pausedNotice(batch.mode, pause))
             return false
         }
+        let only = batch.account.flatMap { publishOnly[$0] }
         let account = batch.mode == .linkedInPublish ? stores.contentAccounts.find(batch.account) : nil
-        let proposals = account.map { ExecutionApprovals.publishProposals($0, catalog: networks, content: stores.contentAccounts) } ?? []
+        let proposals =
+            account.map {
+                ExecutionApprovals.publishProposals(
+                    RetryPublish.limited($0, to: only), catalog: networks, content: stores.contentAccounts, only: only)
+            } ?? []
         guard let account, !proposals.isEmpty else {
             log.write("\(batch.mode.rawValue): no se ejecuta sin una lista aprobada")
             if manual {

@@ -142,7 +142,10 @@ extension Controller {
                 let verification = verify(batchId, mode: mode)
                 if mode == .jobs { recordAgentDiscards(batch: batchId, verification: verification) }
             }
-            if mode == .linkedInPublish { announcePublications(batchId) }
+            if mode == .linkedInPublish {
+                announcePublications(batchId)
+                publishOnly.removeAll()
+            }
             guard !startedReview else { return }
         }
         advanceQueue()

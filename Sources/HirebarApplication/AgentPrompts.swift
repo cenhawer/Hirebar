@@ -5,6 +5,7 @@ struct AgentPrompts {
     let stores: Repositories
     let ai: AI
     let networks: NetworkCatalog
+    var publishOnly: [String: [ContentNetwork: Set<ContentFormat>]] = [:]
 
     func prompt(for batch: Batch, items: [BatchItem], owner: String) -> String {
         let base = basePrompt(for: batch, items: items, owner: owner)
@@ -158,13 +159,15 @@ struct AgentPrompts {
                 \(templateCatalog(kind: .post))
                 """
         case .linkedInPublish:
-            let account = stores.contentAccounts.find(batch.account) ?? stores.contentAccounts.defaultAccount()
+            let found = stores.contentAccounts.find(batch.account) ?? stores.contentAccounts.defaultAccount()
+            let account = RetryPublish.limited(found, to: publishOnly[found.id])
             let approved = batch.isManual ? "\(owner) respondió \"publica\" en Telegram" : "la cuenta tiene \"Publicar solo\" prendido"
             return """
                 Publicar \(batch.id) (\(now)). La publicación está aprobada: \(approved). Publica en cada red de la lista \
                 aprobada de abajo, según tus instrucciones, con la carpeta \(account.relativeFolder): los elementos "post" con \
-                EXACTAMENTE el texto de borrador.md y las imágenes de laminas/ (los .png, en orden); los elementos "video" con \
-                video/reel.mp4 y la sección de esa red en video/texto.md. Antes de publicar en cada red, revisa que la sesión \
+                EXACTAMENTE la sección de esa red en borrador.md y las imágenes de laminas/ (los .png, en orden); los \
+                elementos "video" con video/reel.mp4 y la sección de esa red en video/texto.md. Antes de publicar en cada red, \
+                revisa que la sesión \
                 abierta sea la de esa cuenta:
                 \(networkLines(account))
                 \(browser)

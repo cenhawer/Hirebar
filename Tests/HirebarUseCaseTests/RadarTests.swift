@@ -168,6 +168,7 @@ final class RadarTests: XCTestCase {
         let radar = JobRadar(
             stores: harness.stores, clock: harness.clock, portals: portals(jobs: [source]), policy: Controller.repositoryPolicy)
         radar.controller = harness.controller
+        try harness.stores.shadow.save(ShadowState(mode: .active, startedAt: harness.clock.now()))
         await waitForResult(of: radar)
         let batch = try XCTUnwrap(pendingList(.jobs))
         XCTAssertEqual(batch.items.map(\.id), ["fake:1"])
@@ -182,6 +183,7 @@ final class RadarTests: XCTestCase {
         let portals = PortalAccess(jobs: [source], freelance: [], fetcher: FixedTextFetcher(text: rejectableText))
         let radar = JobRadar(stores: harness.stores, clock: harness.clock, portals: portals, policy: Controller.repositoryPolicy)
         radar.controller = harness.controller
+        try harness.stores.shadow.save(ShadowState(mode: .active, startedAt: harness.clock.now()))
         await waitForResult(of: radar)
         let itemIds = pendingList(.jobs)?.items.map(\.id) ?? []
         XCTAssertFalse(itemIds.contains("faker:1"))
@@ -202,6 +204,7 @@ final class RadarTests: XCTestCase {
         let portals = PortalAccess(jobs: [source], freelance: [], fetcher: fetcher)
         let radar = JobRadar(stores: harness.stores, clock: harness.clock, portals: portals, policy: Controller.repositoryPolicy)
         radar.controller = harness.controller
+        try harness.stores.shadow.save(ShadowState(mode: .active, startedAt: harness.clock.now()))
         await waitForResult(of: radar)
         let itemIds = pendingList(.jobs)?.items.map(\.id) ?? []
         XCTAssertEqual(itemIds, ["faker:1"])

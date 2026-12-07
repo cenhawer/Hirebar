@@ -52,6 +52,12 @@ public protocol ContentTemplateRepository: Sendable {
 public protocol MetricsRepository: Sendable {
     func bump(_ mode: Mode, _ key: String, _ amount: Int)
     func event(_ text: String)
+    func recordScannerMisses(_ misses: [ScannerMiss], week: String)
+}
+
+public protocol ShadowRepository: Sendable {
+    func load() -> ShadowState?
+    func save(_ state: ShadowState) throws
 }
 
 public protocol ProfileRepository: Sendable {
@@ -155,6 +161,7 @@ public struct Repositories: Sendable {
     public let executionState: ExecutionStateStore
     public let postulaTu: PostulaTuRepository
     public let dailySummary: DailySummaryRepository
+    public let shadow: ShadowRepository
 
     public init(
         config: ConfigRepository,
@@ -172,7 +179,8 @@ public struct Repositories: Sendable {
         practice: PracticeLogRepository,
         executionState: ExecutionStateStore,
         postulaTu: PostulaTuRepository,
-        dailySummary: DailySummaryRepository
+        dailySummary: DailySummaryRepository,
+        shadow: ShadowRepository
     ) {
         self.config = config
         self.batches = batches
@@ -190,5 +198,6 @@ public struct Repositories: Sendable {
         self.executionState = executionState
         self.postulaTu = postulaTu
         self.dailySummary = dailySummary
+        self.shadow = shadow
     }
 }

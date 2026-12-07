@@ -46,4 +46,23 @@ public enum Metrics {
         root["eventos"] = events
         save(root)
     }
+
+    static let jobsSection = "empleo"
+    static let scannerMissesKey = "fallosEscaner"
+
+    public static func recordScannerMisses(_ misses: [ScannerMiss], week: String, at url: URL = agentURL) {
+        guard !misses.isEmpty else { return }
+        Paths.ensure()
+        var root = (try? Data(contentsOf: url)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+        var thisWeek = root[week] as? [String: Any] ?? [:]
+        var section = thisWeek[jobsSection] as? [String: Any] ?? [:]
+        var stored = section[scannerMissesKey] as? [[String: Any]] ?? []
+        stored += misses.map { ["titulo": $0.title, "enlace": $0.url, "regla": $0.rule, "motivo": $0.reason] }
+        section[scannerMissesKey] = stored
+        thisWeek[jobsSection] = section
+        root[week] = thisWeek
+        if let data = try? JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) {
+            try? data.write(to: url, options: .atomic)
+        }
+    }
 }

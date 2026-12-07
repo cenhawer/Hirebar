@@ -36,7 +36,8 @@ final class JobRadarRefineTests: XCTestCase {
 
     func refine(_ hits: [Hit], pages: [String: String]) async -> (kept: [Hit], examined: [Hit]) {
         let portals = PortalAccess(jobs: [DescribedJobSource()], freelance: [], fetcher: ScriptedFetcher(pages: pages))
-        return await JobRadar.refine(hits, profile: profile, portals: portals, reviewed: 40)
+        let refined = await JobRadar.refine(hits, profile: profile, portals: portals, reviewed: 40)
+        return (refined.kept, refined.examined)
     }
 
     func testListingRuleDiscardsAnOverAgedOfferWithoutFetchingTheDescription() async {

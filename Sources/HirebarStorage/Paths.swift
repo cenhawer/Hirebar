@@ -29,6 +29,7 @@ extension Paths {
         "instrucciones-empleo.md": [
             "9a5f8307fbae0f8eaf39efdd29a9b0baa6d8cfa91e3f21e0b6baed7bd131df76",
             "27cf902a05be75b37dbf8ee0c43ab9f60d45e35372bea1b4551bece7de4b4bdc",
+            "7f0644bbb999f31aaa95f16d596eb1a573e7f308a8dd9c70ad769e2b6abad257",
         ],
         "instrucciones-freelance.md": [
             "87e9d3076ff683fc6a318e4029973eb8facf9193e9b3f98453b227d613fd7ed4",
@@ -51,6 +52,7 @@ extension Paths {
             "4127ed9bcab55eec99e0df00aec35f912ba8e8b6173f9a3f6d37c218bb95abb5",
         ],
         "instrucciones-redes.md": ["11ca75e85c7dd4ef18905b1cf168ff7687e470d4e3eb72c479cabbbd223a6990"],
+        "instrucciones-semanal.md": ["512fc66c8cb749777d8ff5a1116273d64d4b57a4ee122b169612091427364e03"],
         "instrucciones-seguimiento.md": [
             "7da33ef4ef15fed7ee3013544cf47503c4844f95f98be857cfded350931e4b4a",
             "9a5dc251512b4b013106efa329352c2e53e40b6e11b0896c087a352c7112d231",

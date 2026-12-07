@@ -9,7 +9,9 @@ Entregas un análisis con datos de la semana. SOLO analizas: no cambias playbook
 - `agentes/*.json`: qué agentes estaban prendidos y con qué horarios.
 
 ## Qué medir, por agente
-- **Empleo:** embudo avisadas → postuladas → vistas → respuestas → entrevistas, por portal y por versión de hoja de vida. Motivos de descarte más comunes.
+- **Empleo:** embudo avisadas → postuladas → vistas → respuestas → entrevistas, por portal y por versión de hoja de vida (columna "HV usada" de `postulaciones.md`). Respuestas de empresas agrupadas por portal y por versión de hoja de vida.
+- **Empleo, descartes por regla:** una tabla con E1–E10 (escáner, claves `descarte_E1` … `descarte_E10` de la sección "empleo" de `metricas-radar.json`) y A1–A4 (agente, claves `descarte_A1` … `descarte_A4`), con la comparación contra la semana anterior.
+- **Empleo, fallos del escáner:** lista `fallosEscaner` de la sección "empleo" de `metricas-claude.json` (título, enlace y regla). La meta es 0: si hay alguno, dilo en el resumen con la regla que más se repite.
 - **Freelance:** embudo avisados → enviadas → leídas → respuestas → ganados, por plataforma, por antigüedad del proyecto al enviar y por número de propuestas que ya tenía. Cupos usados contra disponibles.
 - **Clientes:** correos enviados, rebotes, respuestas y respuestas con interés, por tipo (empresa o negocio).
 - **Contenido:** borradores, publicados y lo que se vea de alcance o mensajes.

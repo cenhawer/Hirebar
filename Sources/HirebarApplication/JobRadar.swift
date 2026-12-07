@@ -143,15 +143,13 @@ public final class JobRadar: Radar {
         _ hit: Hit, described: Described, new: RuleVerdict, context: Context, upgrade: Bool = true, into refined: inout Refined
     ) {
         settle(hit, new: new, context: context, into: &refined)
-        let legacy = hit.facts?.legacyBlock
-        let keeps = context.mode == .shadow ? legacy == nil : new.passes
-        guard keeps else {
-            if context.mode == .active, case .fail(let rule, let reason) = new {
+        guard case .pass(let fit) = new else {
+            if case .fail(let rule, let reason) = new {
                 log.write("Empleo: descartada \(hit.platform) · \(hit.title): \(rule.rawValue) \(reason)")
             }
             return
         }
-        if context.mode == .active, upgrade, case .pass(let fit) = new {
+        if upgrade {
             let final: Fit = (hit.fit == .stretch || fit == .stretch) ? .stretch : .strong
             let reviewed = hit.with(fit: final, detail: hit.detail + String(localized: " · descripción revisada"))
             refined.kept.append(scored(reviewed, text: described.text, location: described.location, profile: context.profile))

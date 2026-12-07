@@ -18,10 +18,15 @@ actuales contra las nuevas, y al cabo de unos días manda un resumen para decidi
   soloActuales), `ShadowEntry`, `ShadowComparison`/`ShadowHit`/`RuleVerdictSummary`, y `ShadowState` (persistido en
   `sombra.json`) con `record(_:at:)`, `summaryDue(at:days:hour:)`, `perWeek`, `sample`, `activate()`, `restart(at:)`.
 - `Sources/HirebarStorage/ShadowStore.swift` (nuevo): `FileShadowRepository` (load/save de `sombra.json`).
-- `Sources/HirebarApplication/JobRadar.swift`: `refine` recibe un `ShadowMode`. En modo sombra, lo que se postula
-  sigue decidido como antes de la 047 (no se descarta nada por `JobRules`, se compara en silencio); en modo activo,
-  decide con `JobRules.listing`/`JobRules.evaluate` igual que la sub-entrega anterior. Cada oferta examinada se
-  registra en `ShadowState` cuando hay diferencia entre lo que decidiría cada juego de reglas. Se agregó también el
+- `Sources/HirebarApplication/JobRadar.swift`: `refine` recibe un `ShadowMode`, pero el modo **no cambia qué se
+  postula** — siempre decide con `JobRules.listing`/`JobRules.evaluate`, igual que la sub-entrega anterior, que ya
+  está en producción en `develop`. El modo solo controla si se registra la comparación contra el bloqueo histórico
+  de título/empresa (`hit.facts?.legacyBlock`, poblado por los 5 portales): en modo sombra se guarda en
+  `ShadowState` cada oferta donde el bloqueo viejo y el motor nuevo discrepan; en modo activo no se registra nada.
+  (La primera versión de esta sub-entrega sí usaba el modo para decidir qué postular, replicando el diseño de
+  Victor — pero en su fork el modo sombra se activa ANTES de desplegar el motor nuevo, mientras que en este
+  repositorio el motor ya está en producción desde el PR anterior; usar el bloqueo histórico como gate durante el
+  periodo de sombra habría revertido el filtrado real. Corregido tras la revisión de código.) Se agregó también el
   conteo de descartes por regla (`descarte_E1`...`descarte_E10`) y de título bloqueado (`descarte_E5`) a las
   métricas, que antes no se registraban en ningún lado.
 - `Sources/HirebarApplication/ControllerShadow.swift` (nuevo): resumen semanal (`sendShadowSummaryIfDue`,

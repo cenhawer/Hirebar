@@ -5,11 +5,13 @@ private let log = Log(.telegram)
 
 @MainActor
 struct TelegramExecutionAlerts: ExecutionAlerts {
-    let notifier: Notifier
+    let notifiers: @MainActor (ChatDestination) -> Notifier
     let agents: AgentRepository
 
     func executionNeedsReview(agent: AgentID, verification: ExecutionVerification, pauseSaved: Bool) {
-        let name = AgentKind(rawValue: agent.rawValue).map { agents.load($0).name } ?? agent.rawValue
+        let kind = AgentKind(rawValue: agent.rawValue)
+        let name = kind.map { agents.load($0).name } ?? agent.rawValue
+        let notifier = notifiers(kind.map(ChatDestination.of) ?? .work)
         let text = Self.message(agentName: name, alias: agent.rawValue, verification: verification, pauseSaved: pauseSaved)
         log.write("Verificación: \(name) en pausa por la lista \(verification.batch)")
         guard notifier.canUseTelegram else {

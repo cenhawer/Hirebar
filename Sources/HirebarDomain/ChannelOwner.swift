@@ -53,3 +53,15 @@ public struct ChannelSender: Hashable, Sendable {
         ChannelOwner(userId: userId, chatId: chatId, name: name, username: username)
     }
 }
+
+public struct SocialChannel: Codable, Hashable, Sendable {
+    public let botUsername: String
+    public let chatId: Int64
+
+    public init(botUsername: String, chatId: Int64 = 0) {
+        self.botUsername = botUsername
+        self.chatId = chatId
+    }
+
+    public var isConnected: Bool { chatId != 0 }
+}

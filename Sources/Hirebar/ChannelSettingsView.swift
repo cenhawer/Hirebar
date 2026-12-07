@@ -63,6 +63,8 @@ final class ChannelSettingsModel {
         case .notSaved:
             problem = String(
                 localized: "No pude guardar el token en el Llavero de macOS. Revisa que el Llavero esté desbloqueado y vuelve a intentar.")
+        case .sameBot:
+            problem = String(localized: "Ese es el mismo bot que ya tienes conectado. Usa un token distinto.")
         }
         reload()
     }
@@ -99,6 +101,7 @@ final class ChannelSettingsModel {
 
 struct ChannelSettingsView: View {
     @Bindable var model: ChannelSettingsModel
+    @Bindable var social: SocialChannelSettingsModel
     @State private var confirmingRemoveBot = false
 
     var body: some View {
@@ -110,6 +113,7 @@ struct ChannelSettingsView: View {
                         .foregroundStyle(.orange)
                 }
             }
+            SocialChannelSettingsView(model: social)
             Section("Avisos en la Mac") {
                 LabeledContent("Notificaciones") {
                     Text(model.notificationsAllowed ? String(localized: "Permitidas") : String(localized: "Sin permiso"))

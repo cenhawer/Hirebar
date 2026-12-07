@@ -11,6 +11,7 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var model: SettingsModel
     @Bindable var channel: ChannelSettingsModel
+    @Bindable var social: SocialChannelSettingsModel
     @Bindable var email: EmailSettingsModel
 
     var body: some View {
@@ -77,7 +78,7 @@ struct SettingsView: View {
         case .engine:
             EngineEditor(model: model)
         case .channel:
-            ChannelSettingsView(model: channel)
+            ChannelSettingsView(model: channel, social: social)
         case .email:
             EmailSettingsView(model: email)
         case nil:

@@ -95,6 +95,7 @@ struct PanelView: View {
             .font(.caption)
             .help(model.telegram)
             .accessibilityLabel(AgentAccessibility.telegramLabel(ready: model.telegramReady, status: model.telegram))
+            socialButton
         }
     }
 

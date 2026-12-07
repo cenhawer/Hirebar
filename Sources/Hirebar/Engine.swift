@@ -11,6 +11,7 @@ import HirebarTelegram
 
 public final class Engine {
     public let telegram: Telegram
+    public let socialTelegram: Telegram
     public let controller: Controller
     public let jobRadar: JobRadar
     public let freelanceRadar: FreelanceRadar
@@ -30,11 +31,13 @@ public final class Engine {
         self.clock = clock
         runState = FileRunStateRepository(claimRetention: resources.retention.claims)
         telegram = Telegram(secrets: KeychainSecretStore(), offsets: runState)
+        socialTelegram = Telegram(
+            secrets: KeychainSecretStore(), offsets: runState.socialOffsets, keychainAccount: Telegram.socialKeychainAccount)
         let googleOAuth = GoogleOAuth(secrets: KeychainSecretStore())
         let gmail = GmailSender(secrets: KeychainSecretStore())
         let adapters = EngineAdapters(
-            chat: telegram, desktop: MacDesktopNotifications(), clock: clock, aiRunner: ProcessAIRunner(), media: SystemMediaRenderer(),
-            email: gmail, googleOAuth: googleOAuth, resources: resources)
+            chat: telegram, socialChat: socialTelegram, desktop: MacDesktopNotifications(), clock: clock, aiRunner: ProcessAIRunner(),
+            media: SystemMediaRenderer(), email: gmail, googleOAuth: googleOAuth, resources: resources)
         controller = Controller(stores: stores, adapters: adapters)
         let portals = PortalAccess.bundled
         jobRadar = JobRadar(stores: stores, clock: clock, portals: portals, policy: resources.policy)

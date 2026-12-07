@@ -101,6 +101,7 @@ final class ChannelSettingsModel {
 
 struct ChannelSettingsView: View {
     @Bindable var model: ChannelSettingsModel
+    @Bindable var social: SocialChannelSettingsModel
     @State private var confirmingRemoveBot = false
 
     var body: some View {
@@ -112,6 +113,7 @@ struct ChannelSettingsView: View {
                         .foregroundStyle(.orange)
                 }
             }
+            SocialChannelSettingsView(model: social)
             Section("Avisos en la Mac") {
                 LabeledContent("Notificaciones") {
                     Text(model.notificationsAllowed ? String(localized: "Permitidas") : String(localized: "Sin permiso"))

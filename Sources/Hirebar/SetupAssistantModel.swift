@@ -145,11 +145,13 @@ final class SetupAssistantModel {
 final class SetupWindowController {
     let model: SetupAssistantModel
     let channel: ChannelSettingsModel
+    let social: SocialChannelSettingsModel
     private var window: NSWindow?
 
     init(engine: Engine, channel: ChannelSettingsModel, permissions: SystemPermissions) {
         model = SetupAssistantModel(engine: engine, permissions: permissions)
         self.channel = channel
+        social = SocialChannelSettingsModel(engine: engine)
     }
 
     func close() {
@@ -159,8 +161,9 @@ final class SetupWindowController {
     func show() {
         model.reload()
         channel.reload()
+        social.reload()
         if window == nil {
-            let controller = NSHostingController(rootView: SetupAssistantView(model: model, channel: channel))
+            let controller = NSHostingController(rootView: SetupAssistantView(model: model, channel: channel, social: social))
             let window = NSWindow(contentViewController: controller)
             window.title = String(localized: "Configurar Hirebar")
             window.setContentSize(NSSize(width: 620, height: 560))

@@ -22,11 +22,13 @@ enum SettingsPage: Hashable {
 final class SettingsWindowController {
     private let model: SettingsModel
     let channel: ChannelSettingsModel
+    let social: SocialChannelSettingsModel
     let email: EmailSettingsModel
 
     init(engine: Engine) {
         model = SettingsModel(agentRepository: engine.controller.stores.agents, profileRepository: engine.controller.stores.profile)
         channel = ChannelSettingsModel(engine: engine)
+        social = SocialChannelSettingsModel(engine: engine)
         email = EmailSettingsModel(engine: engine)
     }
     private var window: NSWindow?
@@ -40,7 +42,7 @@ final class SettingsWindowController {
         model.reload()
         if let page { model.selection = page }
         if window == nil {
-            let controller = NSHostingController(rootView: SettingsView(model: model, channel: channel, email: email))
+            let controller = NSHostingController(rootView: SettingsView(model: model, channel: channel, social: social, email: email))
             let window = NSWindow(contentViewController: controller)
             window.title = String(localized: "Ajustes de Hirebar")
             window.setContentSize(NSSize(width: 820, height: 560))

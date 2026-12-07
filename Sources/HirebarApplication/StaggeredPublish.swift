@@ -50,12 +50,10 @@ extension Controller {
         var pending = stores.runState.seen(StaggeredPublish.key)
         pending[account.id] = when
         stores.runState.saveSeen(pending, key: StaggeredPublish.key)
+        let clock = StaggeredPublish.clockText(when)
         reply(
             to: .social,
-            String(
-                localized:
-                    "Subo primero el video. El carrusel de \(account.title) sale el \(StaggeredPublish.clockText(when)) para que no compitan."
-            ))
+            String(localized: "Subo primero el video. El carrusel de \(account.title) sale el \(clock) para que no compitan."))
     }
 
     func publishDeferredPosts(at now: Date) {

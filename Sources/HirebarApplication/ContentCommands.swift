@@ -45,6 +45,10 @@ extension Controller {
             reply(to: destination, String(localized: "¿De cuál cuenta? ") + withScenes.map { "video \($0.id)" }.joined(separator: " · "))
             return
         }
+        if account.hasVoice, voice != nil, stores.contentAccounts.hasVideoScript(account) {
+            narrateWithClonedVoice(account)
+            return
+        }
         reply(to: destination, String(localized: "Armando la vista previa del video de \(account.title); tarda unos minutos."))
         media.renderVideoPreview(for: account) { [weak self] video, problem in
             let sendScript = {
@@ -66,11 +70,23 @@ extension Controller {
         }
     }
 
+    func narrateWithClonedVoice(_ account: ContentAccount) {
+        let several = stores.contentAccounts.load().count > 1
+        let ask = String(
+            localized: "¿Lo subo? Responde \"\(several ? "publica \(account.id)" : "publica")\" para subir el carrusel y este video.")
+        reply(to: .social, String(localized: "Armando el video de \(account.title) con tu voz clonada; tarda unos minutos."))
+        deliverVideo(account, notes: [], ask: ask)
+    }
+
     func remakeWithLastRecording(_ word: String?, to destination: ChatDestination = .work) {
         let accounts = stores.contentAccounts.load()
         let waiting = stores.contentAccounts.find(stores.runState.waitingVoiceAccount())
         guard let account = word.flatMap(stores.contentAccounts.match) ?? waiting ?? accounts.first(where: \.video) else {
             reply(to: destination, String(localized: "No sé de qué cuenta. Escribe: rearmar <cuenta>"))
+            return
+        }
+        if account.hasVoice, voice != nil, stores.contentAccounts.hasVideoScript(account) {
+            narrateWithClonedVoice(account)
             return
         }
         guard let recording = stores.contentAccounts.latestRecording(account) else {

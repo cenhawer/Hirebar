@@ -87,7 +87,7 @@ enum ExecutionApprovals {
                 proposals.append(
                     Proposal(
                         id: itemId(account, entry.network, .post), action: .publish, target: target, title: account.title,
-                        source: networkTitle, text: post))
+                        source: networkTitle, text: NetworkSections.section(networkTitle, in: post) ?? post))
             }
             if let video, formats.contains(.video) {
                 proposals.append(

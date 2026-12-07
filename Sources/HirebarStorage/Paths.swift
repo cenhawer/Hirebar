@@ -12,12 +12,14 @@ extension Paths {
 
     static let previousVersions: [String: Set<String>] = [
         "instrucciones-contenido-publicar.md": [
+            "aa827aa80f45c48e537eacf1905fb99f7b864466f3222c4a0ee384988e956201",
             "33394746cd677551883cec6a81388189771995e84705cca957bedc9fb6046d38",
             "c84254fb1ade7117e9289e504c73a1851d07b9912eaf9c6aca9eb170c6b8ae5d",
             "d83f1e8d47fbe59cb06c9e46ffd55282531b6d37b91fbd824159b2a381d63de5",
             "ae157e9663adc871fa26b00ac26c288e1bef5179337958a8f040f9bc0220bae1",
         ],
         "instrucciones-contenido.md": [
+            "1618456f47c450daf4142541104ae2ec9087dbb78875d2d2088e47c4ad008356",
             "814c1ce046b4f1d0b1c3f53bbd8683bc62ae0ec73340232c4fc0ad6c632ffb18",
             "7d0570183da32781761a75b9ababc55aeaa9984431225a254c776db5ee110bc5",
             "8e4506f6384978408a6401c874ef9f7d6c4c254db55e0bac75cbeeb146b2f1c6",

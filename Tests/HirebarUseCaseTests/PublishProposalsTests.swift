@@ -45,6 +45,17 @@ final class PublishProposalsTests: XCTestCase {
         XCTAssertEqual(post?.text, "Tres errores que te cuestan clientes.")
     }
 
+    func testEachPostUsesOnlyItsNetworkSectionOfTheDraft() throws {
+        let account = ContentAccount(id: "empresa", networks: ContentFixtures.everyNetwork(), video: false)
+        try FileManager.default.createDirectory(at: account.folder, withIntermediateDirectories: true)
+        let draft = "## Instagram\n\nTexto corto para Instagram.\n\n## LinkedIn\n\nTexto largo para LinkedIn.\n"
+        try Data(draft.utf8).write(to: account.draft)
+        let texts = Dictionary(uniqueKeysWithValues: proposals(account).map { ($0.id, $0.text) })
+        XCTAssertEqual(texts["empresa.instagram.post"], "Texto corto para Instagram.")
+        XCTAssertEqual(texts["empresa.linkedin.post"], "Texto largo para LinkedIn.")
+        XCTAssertEqual(texts["empresa.youtube.post"]??.contains("## Instagram"), true)
+    }
+
     func testRetryOnlyOffersTheNetworksAndFormatsAsked() throws {
         let account = ContentAccount(id: "empresa", networks: ContentFixtures.everyNetwork(), video: true)
         try ContentFixtures.preparePost(account)

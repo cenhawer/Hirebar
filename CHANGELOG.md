@@ -6,6 +6,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones:
 
 ### Agregado
 - Contenido pensado para traer clientes: cada pieza termina con "Escribe DIAGNÓSTICO y revisamos tu caso gratis" (en vez de prometer plantillas), 1 de cada 4 publicaciones presenta el servicio, la revisión de rendimiento cuenta los DIAGNÓSTICO y la primera escena de los videos sale sin subtítulos porque es la portada.
+- "Publicar solo" sube primero el video y el carrusel 4 horas después (de noche pasa al mediodía), para que no compitan entre ellos; las horas viven en `Resources/motor.json` y lo pendiente sobrevive a un reinicio.
 - Ajustes → Correo (Gmail): conectar la cuenta por OAuth nativo de Google (sin terminal); los correos de prospección aprobados se envían con la API de Gmail en vez de que la IA controle el navegador.
 - Fiverr en el agente Freelance: se prende y apaga como un portal y se revisa en los seguimientos (mensajes, pedidos y reseñas) solo para leer y avisar con un borrador; Hirebar no escribe ni acepta pedidos ahí.
 - El registro de Workana y Freelancer resume por qué se descartó cada proyecto (en inglés, solo Preferred, presupuesto bajo, IA sin backend…).

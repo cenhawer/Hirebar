@@ -36,7 +36,25 @@ queda con una palabra cortada ("¿CUÁL DE"). Ninguna pieza dice qué hace la em
 2. **Given** la versión anterior de `instrucciones-contenido.md` sin editar, **When** arranca Hirebar,
    **Then** se reemplaza por la nueva; si la persona la editó, se respeta.
 
+### User Story 3 - El video y el carrusel no compiten (Priority: P1)
+
+Revisión del 2 dic: el carrusel y el video salían en TikTok al mismo minuto (09:12 y 09:13, 17:21 y
+17:22) y se quitaban audiencia.
+
+**Acceptance Scenarios**:
+
+1. **Given** una cuenta con "Publicar solo", un borrador y un video listos, **When** Hirebar termina de
+   prepararlos, **Then** publica solo los videos y deja el carrusel para `carruselDespuesHoras` después.
+2. **Given** que esa hora cae entre `carruselSilencioDesde` y `carruselSilencioHasta`, **When** se
+   calcula, **Then** el carrusel pasa a las `carruselHoraAlterna` del día que corresponda.
+3. **Given** un carrusel pendiente cuya hora ya llegó, **When** corre el programador y Hirebar está
+   libre, **Then** publica solo los carruseles de esa cuenta; lo pendiente sobrevive a un reinicio.
+4. **Given** las reglas de publicar, **When** la lista aprobada trae solo videos, **Then** el borrador
+   y las láminas se quedan donde están.
+
 ## Success Criteria
 
 - **SC-001**: `ReelRendererTests.testTheFirstSceneHasNoCaptionsBecauseItIsTheCover` pasa.
 - **SC-002**: `InstructionTemplatesTests` y `RuleContractTests` siguen pasando.
+- **SC-003**: `AutoPublishTests.testTheCarouselWaitsAndGoesOutAloneWhenItsTimeComes` y
+  `testTheCarouselNeverLandsAtNight` pasan; el primer lote de "Publicar solo" trae 4 videos.

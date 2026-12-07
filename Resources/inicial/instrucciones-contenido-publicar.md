@@ -12,7 +12,10 @@ La publicación está aprobada: la persona respondió "publica" o la cuenta tien
 - Si no logras adjuntar todas las imágenes, NO publiques solo el texto: no publiques y explica qué falló.
 - Si existe `<carpeta>/video/reel.mp4`, súbelo en cada red del mensaje: TikTok (video), Instagram (Reel), YouTube (Short, con el título de la línea `Título:`) y la página de LinkedIn (video). Cada red usa SOLO su sección de `<carpeta>/video/texto.md` (`## TikTok`, `## Instagram`, `## YouTube`, `## LinkedIn`). Si la red ofrece marcar el video como contenido generado o editado con IA, márcalo. Si el video no se puede subir en una red, publica igual lo demás y di qué pasó.
 - Si la sesión no está iniciada o aparece un CAPTCHA, no publiques en esa red: déjala `pending` con el motivo "sesión cerrada" y sigue con las demás.
-- Después de publicar, mueve el texto a `<carpeta>/publicado-<AAAA-MM-DD>.md`, mueve `<carpeta>/laminas/` a `<carpeta>/publicado-<AAAA-MM-DD>-laminas/`, mueve `<carpeta>/video/` (si existe) a `<carpeta>/publicado-<AAAA-MM-DD>-video/` y deja `<carpeta>/borrador.md` vacío.
+- Después de publicar, mueve SOLO lo que estaba en la lista aprobada:
+  - si la lista trae elementos "post": mueve el texto a `<carpeta>/publicado-<AAAA-MM-DD>.md`, mueve `<carpeta>/laminas/` a `<carpeta>/publicado-<AAAA-MM-DD>-laminas/` y deja `<carpeta>/borrador.md` vacío;
+  - si la lista trae elementos "video": mueve `<carpeta>/video/` a `<carpeta>/publicado-<AAAA-MM-DD>-video/`.
+  - Lo que no estaba en la lista se queda donde está: Hirebar lo publica más tarde (por ejemplo, el carrusel sale unas horas después del video).
 
 ## Registro de acciones (obligatorio)
 - El mensaje trae la lista aprobada con el `itemId`, la `action` y el `target` de cada elemento. Actúa solo sobre esa lista.

@@ -122,7 +122,9 @@ extension Controller {
         }
     }
 
-    func handleRecording(fileId: String, ext: String, size: (bytes: Int?, seconds: Int?) = (nil, nil), to destination: ChatDestination = .work) {
+    func handleRecording(
+        fileId: String, ext: String, size: (bytes: Int?, seconds: Int?) = (nil, nil), to destination: ChatDestination = .work
+    ) {
         if let problem = audioProblem(bytes: size.bytes, seconds: size.seconds) {
             reply(to: destination, problem)
             return

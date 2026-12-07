@@ -39,18 +39,31 @@ extension Controller {
 
     func performSocial(_ command: ParsedCommand, audio message: ChatMessage) {
         switch command.kind {
+        case .voiceNote, .publish, .post, .video, .remake: performSocialContent(command, audio: message)
+        case .status, .runAgent, .agentSwitch, .practice, .resume, .keepPaused: performSocialAgent(command)
+        case .help: reply(to: .social, Self.socialHelp)
+        default: reply(to: .social, goTo(.work))
+        }
+    }
+
+    func performSocialContent(_ command: ParsedCommand, audio message: ChatMessage) {
+        switch command.kind {
         case .voiceNote:
             guard let fileId = message.audioFileId else { return }
             handleRecording(fileId: fileId, ext: message.audioExtension, size: (message.audioBytes, message.audioSeconds), to: .social)
-        case .publish, .post, .video, .remake: performContent(command)
+        default: performContent(command)
+        }
+    }
+
+    func performSocialAgent(_ command: ParsedCommand) {
+        switch command.kind {
         case .status: reply(to: .social, contentStatusReport())
         case .runAgent: if isContent(command.rest) { runAgentNow(.content) }
         case .agentSwitch: switchContent(command.words)
         case .practice: practiceContent(command.words)
         case .resume: if isContent(command.argument ?? command.rest) { resumeAgent(named: AgentKind.content.rawValue, to: .social) }
         case .keepPaused: if isContent(command.argument ?? "") { keepPaused(named: AgentKind.content.rawValue, to: .social) }
-        case .help: reply(to: .social, Self.socialHelp)
-        default: reply(to: .social, goTo(.work))
+        default: break
         }
     }
 

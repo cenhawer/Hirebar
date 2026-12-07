@@ -30,41 +30,47 @@ extension Controller {
             return false
         }
         switch destination {
-        case .work:
-            guard stores.config.load().channelOwner != nil else {
-                if channel.offer(sender, text: message.text) {
-                    chat.send(Self.pairingReply, chatId: sender.chatId)
-                } else {
-                    log.write("Telegram: ignorado un mensaje fuera de la vinculación")
-                }
-                return false
+        case .work: return admitsWork(sender, text: message.text)
+        case .social: return admitsSocial(sender)
+        }
+    }
+
+    func admitsWork(_ sender: ChannelSender, text: String) -> Bool {
+        guard stores.config.load().channelOwner != nil else {
+            if channel.offer(sender, text: text) {
+                chat.send(Self.pairingReply, chatId: sender.chatId)
+            } else {
+                log.write("Telegram: ignorado un mensaje fuera de la vinculación")
             }
-            switch channel.admit(sender) {
-            case .allowed:
-                return true
-            case .notOwner:
-                log.write("Telegram: ignorado un mensaje de otra cuenta")
-                return false
-            case .tooMany:
-                log.write("Telegram: ignorado un mensaje por superar el límite por minuto")
-                return false
-            }
-        case .social:
-            guard !socialChannel.isConnected else {
-                switch socialChannel.admit(sender) {
-                case .allowed: return true
-                case .notOwner:
-                    log.write("Telegram: ignorado un mensaje de otra cuenta en el bot de redes")
-                    return false
-                case .tooMany:
-                    log.write("Telegram: ignorado un mensaje por superar el límite por minuto en el bot de redes")
-                    return false
-                }
-            }
-            if socialChannel.connect(sender, welcome: Self.socialWelcome) { return false }
-            log.write("Telegram: ignorado un mensaje fuera de la vinculación en el bot de redes")
             return false
         }
+        switch channel.admit(sender) {
+        case .allowed:
+            return true
+        case .notOwner:
+            log.write("Telegram: ignorado un mensaje de otra cuenta")
+            return false
+        case .tooMany:
+            log.write("Telegram: ignorado un mensaje por superar el límite por minuto")
+            return false
+        }
+    }
+
+    func admitsSocial(_ sender: ChannelSender) -> Bool {
+        if socialChannel.isConnected {
+            switch socialChannel.admit(sender) {
+            case .allowed: return true
+            case .notOwner:
+                log.write("Telegram: ignorado un mensaje de otra cuenta en el bot de redes")
+                return false
+            case .tooMany:
+                log.write("Telegram: ignorado un mensaje por superar el límite por minuto en el bot de redes")
+                return false
+            }
+        }
+        if socialChannel.connect(sender, welcome: Self.socialWelcome) { return false }
+        log.write("Telegram: ignorado un mensaje fuera de la vinculación en el bot de redes")
+        return false
     }
 
     public func statusReport() -> String {

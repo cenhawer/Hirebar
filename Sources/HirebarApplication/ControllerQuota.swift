@@ -119,28 +119,44 @@ extension Controller {
             reply(pausedNotice(batch.mode, pause))
             return false
         }
-        guard batch.mode == .linkedInPublish,
-            let proposal = stores.contentAccounts.find(batch.account).flatMap(ExecutionApprovals.publishProposal)
-        else {
+        let account = batch.mode == .linkedInPublish ? stores.contentAccounts.find(batch.account) : nil
+        let proposals = account.map { ExecutionApprovals.publishProposals($0, catalog: networks, content: stores.contentAccounts) } ?? []
+        guard let account, !proposals.isEmpty else {
             log.write("\(batch.mode.rawValue): no se ejecuta sin una lista aprobada")
-            if manual { reply(String(localized: "Eso solo se ejecuta sobre una lista que hayas aprobado; no ejecuto nada.")) }
+            if manual {
+                reply(to: .of(batch.mode), String(localized: "Eso solo se ejecuta sobre una lista que hayas aprobado; no ejecuto nada."))
+            }
             return false
         }
         let agentSettings = stores.agents.load(AgentKind.owner(of: batch.mode))
         do {
             let plan = try executionGuard.approve(
-                [proposal], batch: batch.id, approvedBy: manual ? .person : .autoSend, agent: agentID, dailyLimit: agentSettings.dailyLimit)
+                proposals, batch: batch.id, approvedBy: manual ? .person : .autoSend, agent: agentID,
+                dailyLimit: agentSettings.dailyLimit, consented: account.autoPublish ? [.publish] : [])
             guard !plan.now.isEmpty else {
                 reply(
+                    to: .of(batch.mode),
                     plan.held.isEmpty
                         ? String(localized: "Hoy ya se cumplió el cupo diario de \(agentSettings.name); no publico nada más hoy.")
                         : String(localized: "Las publicaciones solo salen cuando respondes \"publica\"."))
                 return false
             }
+            warnAboutNetworksWithoutHandle(account)
             return true
         } catch {
-            reply(String(localized: "No pude guardar la copia de lo aprobado, así que no ejecuto nada: \(error.localizedDescription)"))
+            reply(
+                to: .of(batch.mode),
+                String(localized: "No pude guardar la copia de lo aprobado, así que no ejecuto nada: \(error.localizedDescription)"))
             return false
+        }
+    }
+
+    func warnAboutNetworksWithoutHandle(_ account: ContentAccount) {
+        for entry in account.networksWithoutHandle {
+            let network = networks.title(of: entry.network)
+            reply(
+                to: .social,
+                String(localized: "\(network) no tiene usuario en Ajustes → Contenido; no publiqué ahí."))
         }
     }
 }

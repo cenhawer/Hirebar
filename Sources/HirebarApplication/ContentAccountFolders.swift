@@ -12,5 +12,6 @@ extension ContentAccount {
     public var finalVideo: URL { videoFolder.appendingPathComponent("reel.mp4") }
     public var previewVideo: URL { videoFolder.appendingPathComponent("vista-previa.mp4") }
     public var performance: URL { folder.appendingPathComponent("rendimiento.md") }
+    public var synthesizedVoice: URL { videoFolder.appendingPathComponent("voz.mp3") }
     public var relativeFolder: String { "contenido/\(id)" }
 }

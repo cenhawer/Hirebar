@@ -14,7 +14,9 @@ extension Controller {
         if batch.mode == .linkedInDraft, let account = stores.contentAccounts.find(batch.account) {
             media.prepareSlides(for: account)
         }
-        let account = stores.contentAccounts.find(batch.account)
+        let account =
+            stores.contentAccounts.find(batch.account)
+            ?? (AgentKind.owner(of: batch.mode) == .content ? stores.contentAccounts.defaultAccount() : nil)
         let profile = TaskProfiles.profile(for: batch.mode, account: account)
         guard readyToLaunch(batch, profile: profile) else {
             runNext()
@@ -140,6 +142,7 @@ extension Controller {
                 let verification = verify(batchId, mode: mode)
                 if mode == .jobs { recordAgentDiscards(batch: batchId, verification: verification) }
             }
+            if mode == .linkedInPublish { announcePublications(batchId) }
             guard !startedReview else { return }
         }
         advanceQueue()

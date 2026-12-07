@@ -67,6 +67,18 @@ enum ContentAccountFiles {
         let modified = { (file: URL) in
             (try? file.resourceValues(forKeys: Set(keys)).contentModificationDate) ?? .distantPast
         }
-        return files.filter { $0.lastPathComponent.hasPrefix("grabacion.") }.max { modified($0) < modified($1) }
+        return files.filter { $0.lastPathComponent.hasPrefix(recordingPrefix) }.max { modified($0) < modified($1) }
+    }
+
+    static let recordingPrefix = "grabacion."
+
+    static func latestRecordings(_ account: ContentAccount) -> [URL] {
+        let keys: [URLResourceKey] = [.contentModificationDateKey]
+        let walker = FileManager.default.enumerator(at: account.folder, includingPropertiesForKeys: keys)
+        let files = (walker?.allObjects as? [URL] ?? []).filter { $0.lastPathComponent.hasPrefix(recordingPrefix) }
+        let modified = { (file: URL) in
+            (try? file.resourceValues(forKeys: Set(keys)).contentModificationDate) ?? .distantPast
+        }
+        return files.sorted { modified($0) > modified($1) }
     }
 }

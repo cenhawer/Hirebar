@@ -4,6 +4,7 @@ import HirebarDomain
 struct AgentPrompts {
     let stores: Repositories
     let ai: AI
+    let networks: NetworkCatalog
 
     func prompt(for batch: Batch, items: [BatchItem], owner: String) -> String {
         let base = basePrompt(for: batch, items: items, owner: owner)
@@ -25,7 +26,7 @@ struct AgentPrompts {
             {"schemaVersion": 1, "batch": "\(batch.id)", "actions": [
               {"itemId": "<itemId de la lista>", "action": "<action de la lista>", "target": <target de la lista, igual>,
                "sentText": "<el texto que enviaste o publicaste, si hubo>", "outcome": "done | pending | discarded",
-               "reason": "<motivo si no quedó done>", "at": "<fecha y hora>"}
+               "reason": "<motivo si no quedó done>", "at": "<fecha y hora>"\(publishedURLField(for: batch))}
             ]}
             Registra todos los elementos de la lista, también los que no enviaste. Copia itemId, action y target tal como \
             aparecen arriba.
@@ -144,27 +145,36 @@ struct AgentPrompts {
             let account = stores.contentAccounts.find(batch.account) ?? stores.contentAccounts.defaultAccount()
             let note = stores.contentAccounts.takeChangeRequest(account)
             let change = note.isEmpty ? "" : "\n\nCambio que pidió \(owner) sobre el borrador anterior: \(note)"
-            let review =
-                stores.contentAccounts.needsPerformanceCheck(account)
-                ? "\n\nEsta vez toca revisar el rendimiento de la cuenta (sección 0 de tus instrucciones). \(browser)"
-                : ""
+            let performance = """
+                \n\nEsta vez toca revisar el rendimiento de la cuenta (sección 0 de tus instrucciones) en cada red \
+                de la ficha, con una sola tabla en \(account.relativeFolder)/rendimiento.md. \(browser)
+                """
+            let review = stores.contentAccounts.needsPerformanceCheck(account) ? performance : ""
             return """
                 Contenido \(batch.id) (\(now)). Prepara UNA publicación para esta cuenta según tus instrucciones. \
-                NO publiques nada: \(owner) la aprueba primero desde Telegram.\(review)
+                NO publiques nada: Hirebar la publica después, cuando \(approval(account, owner: owner)).\(review)
 
                 \(accountSheet(account))\(change)
                 \(templateCatalog(kind: .post))
                 """
         case .linkedInPublish:
             let account = stores.contentAccounts.find(batch.account) ?? stores.contentAccounts.defaultAccount()
+            let approved = batch.isManual ? "\(owner) respondió \"publica\" en Telegram" : "la cuenta tiene \"Publicar solo\" prendido"
             return """
-                Publicar \(batch.id) (\(now)). \(owner) respondió "publica" en Telegram: publica en \(account.network.title) \
-                (cuenta \(account.handle.isEmpty ? account.title : account.handle)) EXACTAMENTE el texto de \
-                \(account.relativeFolder)/borrador.md con las imágenes de \(account.relativeFolder)/laminas/ (los .png, en orden), \
-                según tus instrucciones. Antes de publicar, revisa que la sesión abierta sea la de esa cuenta. \(browser)
+                Publicar \(batch.id) (\(now)). La publicación está aprobada: \(approved). Publica en cada red de la lista \
+                aprobada de abajo, según tus instrucciones, con la carpeta \(account.relativeFolder): los elementos "post" con \
+                EXACTAMENTE el texto de borrador.md y las imágenes de laminas/ (los .png, en orden); los elementos "video" con \
+                video/reel.mp4 y la sección de esa red en video/texto.md. Antes de publicar en cada red, revisa que la sesión \
+                abierta sea la de esa cuenta:
+                \(networkLines(account))
+                \(browser)
                 """
         default: return ""
         }
+    }
+
+    func publishedURLField(for batch: Batch) -> String {
+        batch.mode == .linkedInPublish ? #", "publishedURL": "<enlace de la publicación, si quedó done>""# : ""
     }
 
     func executionPrompt(_ context: PromptContext) -> String {
@@ -249,32 +259,6 @@ struct AgentPrompts {
             redacta libre con la receta de siempre; anota en tu respuesta cuál usaste o "ninguna"):
             \(list)
             """
-    }
-
-    func accountSheet(_ account: ContentAccount) -> String {
-        let palette = account.palette
-        let name = account.name.trimmingCharacters(in: .whitespaces)
-        return """
-            Cuenta: \(account.id)
-            Carpeta: \(account.relativeFolder)/ (borrador.md, laminas/, temas.md)
-            Red: \(account.network.title)
-            Nombre que firma las imágenes: \(name.isEmpty ? "(sin nombre: no pongas firma)" : name)
-            Línea bajo el nombre: \(account.tagline.isEmpty ? "(ninguna)" : account.tagline)
-            Usuario: \(account.handle.isEmpty ? "(ninguno)" : account.handle)
-            De qué habla y para quién: \(account.focus)
-            Paleta: fondo \(palette.background), superficie \(palette.surface), acento \(palette.accent), \
-            texto \(palette.text), texto secundario \(palette.muted)
-            Estilo de las imágenes: \(account.style)
-            Video corto: \(Self.videoLine(account))
-            """
-    }
-
-    static func videoLine(_ account: ContentAccount) -> String {
-        guard account.video else { return "no" }
-        let captions = account.captions ? "sí (deja libre su franja)" : "no (el texto clave va animado dentro de cada escena)"
-        return "SÍ. Además del carrusel, prepara un Short que la persona narra con su voz (sección 5 de tus instrucciones) en "
-            + "\(account.relativeFolder)/video/. Es un video ANIMADO e independiente, pensado para ganar audiencia, NO una copia "
-            + "del carrusel. Subtítulos de Hirebar: \(captions)."
     }
 
     static func statusText(for mode: Mode, count: Int, since hour: String) -> String {

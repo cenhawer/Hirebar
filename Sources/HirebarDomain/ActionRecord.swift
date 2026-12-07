@@ -14,6 +14,7 @@ public struct ActionRecord: Codable, Hashable, Sendable {
     public let outcome: ActionOutcome
     public let reason: String?
     public let at: Date
+    public let publishedURL: String?
 
     public init(
         itemId: String,
@@ -22,7 +23,8 @@ public struct ActionRecord: Codable, Hashable, Sendable {
         sentText: String? = nil,
         outcome: ActionOutcome,
         reason: String? = nil,
-        at: Date
+        at: Date,
+        publishedURL: String? = nil
     ) {
         self.itemId = itemId
         self.action = action
@@ -31,6 +33,7 @@ public struct ActionRecord: Codable, Hashable, Sendable {
         self.outcome = outcome
         self.reason = reason
         self.at = at
+        self.publishedURL = publishedURL
     }
 }
 

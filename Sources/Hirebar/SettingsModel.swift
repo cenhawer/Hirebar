@@ -24,12 +24,17 @@ final class SettingsWindowController {
     let channel: ChannelSettingsModel
     let social: SocialChannelSettingsModel
     let email: EmailSettingsModel
+    let voice: VoiceSettingsModel
 
     init(engine: Engine) {
-        model = SettingsModel(agentRepository: engine.controller.stores.agents, profileRepository: engine.controller.stores.profile)
+        model = SettingsModel(
+            agentRepository: engine.controller.stores.agents, profileRepository: engine.controller.stores.profile,
+            contentAccountRepository: engine.controller.stores.contentAccounts, networks: engine.controller.networks)
         channel = ChannelSettingsModel(engine: engine)
         social = SocialChannelSettingsModel(engine: engine)
         email = EmailSettingsModel(engine: engine)
+        voice = VoiceSettingsModel(setup: engine.voiceSetup, accounts: engine.controller.stores.contentAccounts)
+        voice.onVoiceChange = { [model] in model.refreshVoices() }
     }
     private var window: NSWindow?
 
@@ -40,9 +45,11 @@ final class SettingsWindowController {
 
     func show(_ page: SettingsPage? = nil) {
         model.reload()
+        voice.reload()
         if let page { model.selection = page }
         if window == nil {
-            let controller = NSHostingController(rootView: SettingsView(model: model, channel: channel, social: social, email: email))
+            let controller = NSHostingController(
+                rootView: SettingsView(model: model, channel: channel, social: social, email: email, voice: voice))
             let window = NSWindow(contentViewController: controller)
             window.title = String(localized: "Ajustes de Hirebar")
             window.setContentSize(NSSize(width: 820, height: 560))
@@ -55,34 +62,21 @@ final class SettingsWindowController {
     }
 }
 
-struct EditableSkill: Identifiable {
-    let id = UUID()
-    var skill: Skill
-}
-
-struct EditableAccount: Identifiable {
-    let id = UUID()
-    var account: ContentAccount
-}
-
-struct EditableTemplate: Identifiable {
-    let id = UUID()
-    var template: ContentTemplate
-}
-
-struct DayOption: Identifiable {
-    let id: String
-    let title: String
-}
-
 @Observable
 final class SettingsModel {
     let agentRepository: AgentRepository
     let profileRepository: ProfileRepository
+    let contentAccountRepository: ContentAccountRepository
+    let networks: NetworkCatalog
 
-    init(agentRepository: AgentRepository, profileRepository: ProfileRepository) {
+    init(
+        agentRepository: AgentRepository, profileRepository: ProfileRepository,
+        contentAccountRepository: ContentAccountRepository, networks: NetworkCatalog
+    ) {
         self.agentRepository = agentRepository
         self.profileRepository = profileRepository
+        self.contentAccountRepository = contentAccountRepository
+        self.networks = networks
     }
 
     var agents: [AgentSettings] = []
@@ -108,7 +102,7 @@ final class SettingsModel {
         skills = Profile.load().skills.map { EditableSkill(skill: $0) }
         profileDocument = profileRepository.document()
         portals = PortalStore.load()
-        contentAccounts = ContentAccountStore.load().map { EditableAccount(account: $0) }
+        contentAccounts = contentAccountRepository.load().map { EditableAccount(account: $0) }
         contentTemplates = ContentTemplateStore.load().map { EditableTemplate(template: $0) }
         engine = Config.load().aiEngine
         engineCheck = nil
@@ -126,7 +120,8 @@ final class SettingsModel {
             selection = .profile
             return
         }
-        guard let accounts = validatedAccounts() else { return }
+        guard let editedAccounts = validatedAccounts() else { return }
+        let accounts = confirmedAutoPublish(editedAccounts)
         guard let templates = validatedTemplates() else { return }
         saveAgents()
         var config = Config.load()
@@ -136,7 +131,7 @@ final class SettingsModel {
         let result: String
         do {
             try PortalStore.save(portals)
-            try ContentAccountStore.save(accounts)
+            try contentAccountRepository.save(accounts)
             try ContentTemplateStore.save(templates)
             try profileRepository.saveDocument(profileDocument)
             try ProfileEditor.saveSkills(skills.map(\.skill))
@@ -278,7 +273,7 @@ final class SettingsModel {
             NSWorkspace.shared.activateFileViewerSelecting([ContentTemplateStore.url])
         case .content:
             if !FileManager.default.fileExists(atPath: ContentAccountStore.url.path) {
-                try? ContentAccountStore.save(ContentAccountStore.load())
+                try? contentAccountRepository.save(contentAccountRepository.load())
             }
             NSWorkspace.shared.activateFileViewerSelecting([ContentAccountStore.url])
         case .agent(let kind):

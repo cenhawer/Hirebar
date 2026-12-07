@@ -33,13 +33,18 @@ public struct FileAgentRepository: AgentRepository {
 }
 
 public struct FileContentAccountRepository: ContentAccountRepository {
-    public init() {}
-    public func load() -> [ContentAccount] { ContentAccountStore.load() }
+    let catalog: NetworkCatalog
+
+    public init(catalog: NetworkCatalog) {
+        self.catalog = catalog
+    }
+
+    public func load() -> [ContentAccount] { ContentAccountStore.load(catalog: catalog) }
     public func save(_ accounts: [ContentAccount]) throws { try ContentAccountStore.save(accounts) }
-    public func defaultAccount() -> ContentAccount { ContentAccountStore.defaultAccount() }
-    public func enabled() -> [ContentAccount] { ContentAccountStore.enabled() }
-    public func find(_ id: String?) -> ContentAccount? { ContentAccountStore.find(id) }
-    public func match(_ word: String) -> ContentAccount? { ContentAccountStore.match(word) }
+    public func defaultAccount() -> ContentAccount { ContentAccountStore.defaultAccount(catalog: catalog) }
+    public func enabled() -> [ContentAccount] { ContentAccountStore.enabled(catalog: catalog) }
+    public func find(_ id: String?) -> ContentAccount? { ContentAccountStore.find(id, catalog: catalog) }
+    public func match(_ word: String) -> ContentAccount? { ContentAccountStore.match(word, catalog: catalog) }
     public func hasDraft(_ account: ContentAccount) -> Bool { account.hasDraft }
     public func needsPerformanceCheck(_ account: ContentAccount) -> Bool { account.needsPerformanceCheck }
     public func takeChangeRequest(_ account: ContentAccount) -> String { ContentAccountFiles.takeChangeRequest(account) }
@@ -49,8 +54,12 @@ public struct FileContentAccountRepository: ContentAccountRepository {
     public func videoDescription(_ account: ContentAccount) -> String? { ContentAccountFiles.copyableText(account.videoDescription) }
     public func hasVideoScript(_ account: ContentAccount) -> Bool { ContentAccountFiles.hasVideoScript(account) }
     public func latestRecording(_ account: ContentAccount) -> URL? { ContentAccountFiles.latestRecording(account) }
+    public func latestRecordings(_ account: ContentAccount) -> [URL] { ContentAccountFiles.latestRecordings(account) }
     public func slideImages(_ account: ContentAccount) -> [URL] { ContentAccountFiles.slideImages(account) }
     public func videoPreview(_ account: ContentAccount) -> URL? { ContentAccountFiles.videoPreview(account) }
+    public func finalVideo(_ account: ContentAccount) -> URL? {
+        FileManager.default.fileExists(atPath: account.finalVideo.path) ? account.finalVideo : nil
+    }
 }
 
 public struct FileMetricsRepository: MetricsRepository {
@@ -124,10 +133,10 @@ public struct FilePracticeLogRepository: PracticeLogRepository {
 }
 
 extension Repositories {
-    public static func files(searchDefaults: SearchProfile, retention: RetentionPolicy) -> Repositories {
+    public static func files(searchDefaults: SearchProfile, retention: RetentionPolicy, networks: NetworkCatalog) -> Repositories {
         Repositories(
             config: FileConfigRepository(), batches: FileBatchRepository(retention: retention.batches), agents: FileAgentRepository(),
-            contentAccounts: FileContentAccountRepository(), contentTemplates: FileContentTemplateRepository(),
+            contentAccounts: FileContentAccountRepository(catalog: networks), contentTemplates: FileContentTemplateRepository(),
             metrics: FileMetricsRepository(),
             profile: FileProfileRepository(searchDefaults: searchDefaults),
             quotas: FileQuotaRepository(), portals: FilePortalRepository(), prospecting: FileProspectingRepository(),

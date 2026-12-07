@@ -47,7 +47,7 @@ final class WorkspaceMigrationTests: XCTestCase {
         XCTAssertEqual(Config.load().ownerName, "Ana")
         let accounts = try XCTUnwrap(json(ContentAccountStore.url) as? [String: Any])
         XCTAssertEqual(accounts[WorkspaceSchema.versionKey] as? Int, WorkspaceSchema.current)
-        XCTAssertEqual(ContentAccountStore.load().map(\.id), ["empresa"])
+        XCTAssertEqual(ContentAccountStore.load(catalog: RepositoryDefaults.networks).map(\.id), ["empresa"])
         let backups = try FileManager.default.contentsOfDirectory(atPath: Paths.backups.path).sorted()
         XCTAssertEqual(backups, ["config.v0.1800000000.json", "workspace-contenido-cuentas.v0.1800000000.json"])
     }

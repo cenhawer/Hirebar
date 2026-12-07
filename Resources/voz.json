@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "urlBase": "https://api.elevenlabs.io",
+  "modelo": "eleven_multilingual_v2",
+  "formato": "mp3_44100_128",
+  "estabilidad": 0.5,
+  "similitud": 0.8,
+  "muestraMinimaSegundos": 60,
+  "muestraMaximaSegundos": 180,
+  "esperaSegundos": 60,
+  "cuentaLlavero": "elevenlabs"
+}

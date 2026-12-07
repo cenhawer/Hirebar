@@ -20,6 +20,7 @@ public enum CommandKind: String, CaseIterable, Codable, Sendable {
     case post
     case video
     case remake
+    case unpublish
     case achievement
     case jobChange
     case skill

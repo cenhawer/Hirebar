@@ -66,10 +66,24 @@ public enum ReelRenderer {
         guard !scenes.isEmpty else { throw Problem(message: String(localized: "no encontré las escenas del video")) }
         return (scenes, script.tono)
     }
-    public static func readingScript(_ account: ContentAccount) -> String? {
+    struct NarrationScript {
+        let tone: String?
+        let texts: [String]
+    }
+
+    static func sceneTexts(_ account: ContentAccount) -> NarrationScript? {
         guard let script = try? loadScript(account) else { return nil }
         let texts = script.scenes.compactMap { $0.texto?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-        guard !texts.isEmpty else { return nil }
+        return texts.isEmpty ? nil : NarrationScript(tone: script.tone, texts: texts)
+    }
+
+    public static func narrationText(_ account: ContentAccount) -> String? {
+        sceneTexts(account)?.texts.joined(separator: " ")
+    }
+
+    public static func readingScript(_ account: ContentAccount) -> String? {
+        guard let script = sceneTexts(account) else { return nil }
+        let texts = script.texts
         let words = texts.map { $0.split(whereSeparator: \.isWhitespace).count }.reduce(0, +)
         let seconds = Int((Double(words) / wordsPerSecond).rounded())
         var lines = [String(localized: "Guion para grabar (\(account.title)), unos \(seconds) segundos:"), ""]

@@ -72,7 +72,7 @@ extension Controller {
         }
     }
 
-    nonisolated static let contentOnlyKinds: Set<CommandKind> = [.publish, .post, .video, .remake, .voiceNote]
+    nonisolated static let contentOnlyKinds: Set<CommandKind> = [.publish, .post, .video, .remake, .unpublish, .voiceNote]
 
     func perform(_ command: ParsedCommand) {
         if socialChannel.isConnected, Self.contentOnlyKinds.contains(command.kind) {
@@ -85,7 +85,7 @@ extension Controller {
         case .followUps, .weeklyReport, .regenerateCV, .note, .agentSwitch, .runAgent, .search, .practice, .interviewPrep,
             .postulaTuDone, .shadowRules:
             performRoutine(command)
-        case .publish, .post, .video, .remake: performContent(command)
+        case .publish, .post, .video, .remake, .unpublish: performContent(command)
         case .achievement, .jobChange, .skill, .skills: performProfile(command)
         case .voiceNote, .help: reply(Self.help)
         }
@@ -133,6 +133,7 @@ extension Controller {
         case .post: handlePost(command.rest, to: destination)
         case .video: rebuildVideo(command.words.first, to: destination)
         case .remake: remakeWithLastRecording(command.words.first, to: destination)
+        case .unpublish: reply(to: destination, unpublishHelp(command.words.first))
         default: reply(to: destination, Self.help)
         }
     }

@@ -9,8 +9,12 @@ final class ActionKindTests: XCTestCase {
             Set(ActionKind.allCases.filter(\.requiresApprovedText)), [.sendEmail, .draftEmail, .sendFollowUp, .replyToClient])
     }
 
-    func testPublishingAndClientRepliesAlwaysNeedApproval() {
-        XCTAssertEqual(Set(ActionKind.allCases.filter(\.alwaysNeedsApproval)), [.publish, .replyToClient])
+    func testClientRepliesAlwaysNeedApproval() {
+        XCTAssertEqual(Set(ActionKind.allCases.filter(\.alwaysNeedsApproval)), [.replyToClient])
+    }
+
+    func testPublishingNeedsTheStandingConsentOfAutoPublish() {
+        XCTAssertEqual(Set(ActionKind.allCases.filter(\.needsStandingConsent)), [.publish])
     }
 
     func testAutomaticSendingOnlyCoversMessagesToPreviousContacts() {

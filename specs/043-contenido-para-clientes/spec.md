@@ -52,6 +52,17 @@ Revisión del 2 dic: el carrusel y el video salían en TikTok al mismo minuto (0
 4. **Given** las reglas de publicar, **When** la lista aprobada trae solo videos, **Then** el borrador
    y las láminas se quedan donde están.
 
+### User Story 4 - Enterarse cuando un cliente escribe en redes (Priority: P1)
+
+**Acceptance Scenarios**:
+
+1. **Given** las reglas de `instrucciones-seguimiento.md`, **When** corre el seguimiento, **Then** revisa
+   mensajes directos y comentarios recientes de las cuentas de `contenido/cuentas.json` en Instagram,
+   TikTok y YouTube, y propone una respuesta (`replyToClient`) para cada persona que escribió
+   DIAGNÓSTICO o preguntó por un servicio; la respuesta final empieza con "CLIENTE INTERESADO".
+2. **Given** una respuesta aprobada cuyo destino es un comentario, **When** se envía, **Then** se
+   responde ese comentario y no uno nuevo.
+
 ## Success Criteria
 
 - **SC-001**: `ReelRendererTests.testTheFirstSceneHasNoCaptionsBecauseItIsTheCover` pasa.

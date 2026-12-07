@@ -8,13 +8,18 @@ public final class Controller {
     let targetRules: TargetRules
     public let policy: EnginePolicy
     lazy var executionGuard = ExecutionGuard(
-        store: stores.executionState, alerts: TelegramExecutionAlerts(notifier: notifier, agents: stores.agents), rules: targetRules)
+        store: stores.executionState,
+        alerts: TelegramExecutionAlerts(notifiers: { [weak self, notifier] in self?.notifier(for: $0) ?? notifier }, agents: stores.agents),
+        rules: targetRules)
     var unsavedPauses: [AgentID: AgentPause] = [:]
     public let chat: ChatChannel
     public let email: EmailSender
     public let notifier: Notifier
     public internal(set) var channel: ChannelSetup
     public internal(set) var emailChannel: EmailChannelSetup
+    public let socialChat: ChatChannel?
+    let socialNotifier: Notifier?
+    public internal(set) var socialChannel: SocialChannelSetup
     public weak var scheduler: Scheduler?
     public weak var jobRadar: JobRadar?
     public weak var freelanceRadar: FreelanceRadar?
@@ -41,6 +46,21 @@ public final class Controller {
         notifier = Notifier(chat: adapters.chat, desktop: adapters.desktop, config: stores.config, batches: stores.batches)
         channel = ChannelSetup(settings: resources.channel, chat: adapters.chat, configs: stores.config, clock: clock)
         emailChannel = EmailChannelSetup(oauth: adapters.googleOAuth, configs: stores.config)
+        socialChat = adapters.socialChat
+        socialNotifier = adapters.socialChat.map {
+            Notifier(chat: $0, desktop: adapters.desktop, config: stores.config, batches: stores.batches, destination: .social)
+        }
+        socialChannel = SocialChannelSetup(settings: resources.channel, chat: adapters.socialChat, configs: stores.config, clock: clock)
+        channel.onOwnerDropped = { [weak self] in self?.socialChannel.ownerChanged() }
+    }
+
+    public func notifier(for destination: ChatDestination) -> Notifier {
+        guard destination == .social, socialChannel.isConnected, let socialNotifier else { return notifier }
+        return socialNotifier
+    }
+
+    func chat(for destination: ChatDestination) -> ChatChannel {
+        notifier(for: destination).chat
     }
 
     public func checkForUpdate(current: String, fetcher: WebPageFetcher) {
@@ -75,10 +95,16 @@ public final class Controller {
             watchdog = clock.every(policy.corridas.watchdog, tolerance: 0) { [weak self] in self?.stopIfStuck() }
         }
         stores.workspace.prepare()
-        chat.onMessage = { [weak self] message in self?.handle(message) }
+        chat.onMessage = { [weak self] message in self?.handle(message, from: .work) }
         chat.onTokenStateChange = { [weak self] in self?.channel.tokenStateChanged() }
         chat.start()
-        Task { @MainActor [weak self] in await self?.channel.completeMissingDetails() }
+        socialChat?.onMessage = { [weak self] message in self?.handle(message, from: .social) }
+        socialChat?.onTokenStateChange = { [weak self] in self?.socialChannel.tokenStateChanged() }
+        socialChat?.start()
+        Task { @MainActor [weak self] in
+            await self?.channel.completeMissingDetails()
+            await self?.socialChannel.completeMissingDetails()
+        }
         clock.after(policy.corridas.recoveryDelay) { [weak self] in self?.recoverInterrupted() }
     }
 
@@ -91,7 +117,11 @@ public final class Controller {
     var questions: ((String, [[(String, String)]]) -> Void)?
 
     func reply(_ text: String) {
-        if let replies { replies(text) } else { notifier.tell(text) }
+        reply(to: .work, text)
+    }
+
+    func reply(to destination: ChatDestination, _ text: String) {
+        if let replies { replies(text) } else { notifier(for: destination).tell(text) }
     }
 
     func askPerson(_ text: String, buttons: [[(String, String)]]) {
@@ -146,19 +176,23 @@ public final class Controller {
             let today = Date()
             let accounts = stores.contentAccounts.enabled().filter { manual || $0.runs(on: today) }
             if accounts.isEmpty && manual {
-                reply(String(localized: "No tienes cuentas de contenido prendidas. Agrégalas en Ajustes → Cuentas de contenido."))
+                reply(
+                    to: .of(mode),
+                    String(localized: "No tienes cuentas de contenido prendidas. Agrégalas en Ajustes → Cuentas de contenido."))
             }
             for item in accounts { runScheduled(mode, manual: manual, account: item.id) }
             return
         }
         if Scheduler.isIdlePortalScan(mode, portals: stores.portals) {
             let agentName = stores.agents.load(AgentKind.owner(of: mode)).name
-            if manual { reply(String(localized: "No tienes portales propios activos. Agrégalos en Ajustes → \(agentName).")) }
+            if manual {
+                reply(to: .of(mode), String(localized: "No tienes portales propios activos. Agrégalos en Ajustes → \(agentName)."))
+            }
             return
         }
         let alreadyRunning = runningMode == mode && runningAccount == account
         if alreadyRunning || queue.contains(where: { $0.0.mode == mode && $0.0.account == account }) {
-            if manual { reply(String(localized: "Eso ya está en curso.")) }
+            if manual { reply(to: .of(mode), String(localized: "Eso ya está en curso.")) }
             return
         }
         let batch = Batch(mode: mode, status: .running, manual: manual, account: account)
@@ -175,9 +209,10 @@ public final class Controller {
         let accountTitle = stores.contentAccounts.find(account)?.title ?? String(localized: "tu cuenta")
         if manual {
             switch mode {
-            case .weeklyReport: reply(String(localized: "Preparando el informe semanal; te lo mando al terminar."))
+            case .weeklyReport: reply(to: .of(mode), String(localized: "Preparando el informe semanal; te lo mando al terminar."))
             case .linkedInDraft:
                 reply(
+                    to: .of(mode),
                     String(
                         localized: """
                             Armando la publicación para \(accountTitle) con sus imágenes; te la mando antes de publicar \
@@ -185,12 +220,17 @@ public final class Controller {
                             """)
                         + (running == nil ? "" : String(localized: " Empieza apenas termine lo que está corriendo ahora.")))
             case .linkedInPublish:
-                reply(String(localized: "Publicando en \(accountTitle) la publicación que aprobaste; te confirmo al terminar."))
-            case .followUp: reply(String(localized: "Revisando seguimientos ahora; te aviso si escribo a algún cliente."))
-            case .prospectingSend: reply(String(localized: "Enviando los correos aprobados; te confirmo al terminar."))
-            case .social: reply(String(localized: "Buscando vacantes publicadas en redes; te aviso si encuentro algo."))
-            case .prospecting: reply(String(localized: "Buscando empresas y negocios para escribirles; te mando la lista al terminar."))
-            case .profileUpdate: reply(String(localized: "Actualizando tu perfil y tus hojas de vida; te mando los PDF al terminar."))
+                reply(
+                    to: .of(mode),
+                    String(localized: "Publicando en \(accountTitle) la publicación que aprobaste; te confirmo al terminar."))
+            case .followUp:
+                reply(to: .of(mode), String(localized: "Revisando seguimientos ahora; te aviso si escribo a algún cliente."))
+            case .prospectingSend: reply(to: .of(mode), String(localized: "Enviando los correos aprobados; te confirmo al terminar."))
+            case .social: reply(to: .of(mode), String(localized: "Buscando vacantes publicadas en redes; te aviso si encuentro algo."))
+            case .prospecting:
+                reply(to: .of(mode), String(localized: "Buscando empresas y negocios para escribirles; te mando la lista al terminar."))
+            case .profileUpdate:
+                reply(to: .of(mode), String(localized: "Actualizando tu perfil y tus hojas de vida; te mando los PDF al terminar."))
             default: break
             }
         }

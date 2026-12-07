@@ -63,6 +63,8 @@ final class ChannelSettingsModel {
         case .notSaved:
             problem = String(
                 localized: "No pude guardar el token en el Llavero de macOS. Revisa que el Llavero esté desbloqueado y vuelve a intentar.")
+        case .sameBot:
+            problem = String(localized: "Ese es el mismo bot que ya tienes conectado. Usa un token distinto.")
         }
         reload()
     }

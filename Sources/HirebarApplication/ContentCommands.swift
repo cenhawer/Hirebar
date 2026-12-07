@@ -122,30 +122,31 @@ extension Controller {
         }
     }
 
-    func handleRecording(fileId: String, ext: String, size: (bytes: Int?, seconds: Int?) = (nil, nil)) {
+    func handleRecording(fileId: String, ext: String, size: (bytes: Int?, seconds: Int?) = (nil, nil), to destination: ChatDestination = .work) {
         if let problem = audioProblem(bytes: size.bytes, seconds: size.seconds) {
-            reply(problem)
+            reply(to: destination, problem)
             return
         }
         let waiting = stores.runState.waitingVoiceAccount()
         let candidates = stores.contentAccounts.load().filter { $0.video && stores.contentAccounts.hasVideoScript($0) }
         guard let account = stores.contentAccounts.find(waiting) ?? candidates.first else {
             reply(
+                to: destination,
                 String(
                     localized: "Recibí tu audio, pero no tengo ningún video esperando voz. Escribe \"post <cuenta>\" con el video prendido."
                 ))
             return
         }
-        reply(String(localized: "Recibí tu audio. Armo el video de \(account.title) con tu voz; tarda unos minutos."))
+        reply(to: destination, String(localized: "Recibí tu audio. Armo el video de \(account.title) con tu voz; tarda unos minutos."))
         let file = account.videoFolder.appendingPathComponent("grabacion.\(ext)")
         let limit = media.maxAudioBytes()
-        let chat = chat
+        let chat = chat(for: destination)
         Task { [weak self] in
             let downloaded = await Task.detached(priority: .userInitiated) {
                 chat.download(fileId: fileId, to: file, maxBytes: limit)
             }.value
             guard downloaded else {
-                self?.reply(String(localized: "No pude descargar tu audio de Telegram. Mándalo otra vez."))
+                self?.reply(to: destination, String(localized: "No pude descargar tu audio de Telegram. Mándalo otra vez."))
                 return
             }
             self?.deliverVoiced(account, recording: file)

@@ -33,6 +33,7 @@ public enum BotCheck: Equatable, Sendable {
     case rejected
     case unreachable
     case notSaved
+    case sameBot
 }
 
 public typealias ChatButtons = [[(String, String)]]
@@ -78,6 +79,7 @@ public protocol DesktopNotifications: Sendable {
 
 public struct EngineAdapters {
     public let chat: ChatChannel
+    public let socialChat: ChatChannel?
     public let desktop: DesktopNotifications
     public let clock: Clock
     public let aiRunner: AIRunner
@@ -87,10 +89,11 @@ public struct EngineAdapters {
     public let resources: EngineResources
 
     public init(
-        chat: ChatChannel, desktop: DesktopNotifications, clock: Clock, aiRunner: AIRunner, media: MediaRenderer,
-        email: EmailSender, googleOAuth: GoogleOAuthFlow, resources: EngineResources
+        chat: ChatChannel, socialChat: ChatChannel? = nil, desktop: DesktopNotifications, clock: Clock, aiRunner: AIRunner,
+        media: MediaRenderer, email: EmailSender, googleOAuth: GoogleOAuthFlow, resources: EngineResources
     ) {
         self.chat = chat
+        self.socialChat = socialChat
         self.desktop = desktop
         self.clock = clock
         self.aiRunner = aiRunner

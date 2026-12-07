@@ -41,21 +41,26 @@ extension Controller {
     nonisolated static let missingVocabulary =
         String(localized: "Faltan los comandos dentro de la app (comandos.json). Vuelve a instalarla con scripts/bundle.sh --install.")
 
-    func handle(_ message: ChatMessage) {
-        guard admits(message) else { return }
-        if let callback = message.callbackId { chat.answerCallback(callback, text: Self.callbackAnswer) }
+    func handle(_ message: ChatMessage, from destination: ChatDestination = .work) {
+        guard admits(message, from: destination) else { return }
+        if let callback = message.callbackId { chat(for: destination).answerCallback(callback, text: Self.callbackAnswer) }
         guard let parser = commandParser else {
-            reply(Self.missingVocabulary)
+            reply(to: destination, Self.missingVocabulary)
             return
         }
         let command = parser.parse(
             CommandInput(
                 text: message.text, isButton: message.callbackId != nil, replyTo: message.replyTo, hasAudio: message.audioFileId != nil))
-        if command.kind == .voiceNote, let fileId = message.audioFileId {
-            handleRecording(fileId: fileId, ext: message.audioExtension, size: (message.audioBytes, message.audioSeconds))
-            return
+        switch destination {
+        case .social:
+            performSocial(command, audio: message)
+        case .work:
+            if command.kind == .voiceNote, let fileId = message.audioFileId {
+                handleRecording(fileId: fileId, ext: message.audioExtension, size: (message.audioBytes, message.audioSeconds))
+                return
+            }
+            perform(command)
         }
-        perform(command)
     }
 
     func list(for target: ListTarget) -> Batch? {
@@ -67,7 +72,13 @@ extension Controller {
         }
     }
 
+    nonisolated static let contentOnlyKinds: Set<CommandKind> = [.publish, .post, .video, .remake, .voiceNote]
+
     func perform(_ command: ParsedCommand) {
+        if socialChannel.isConnected, Self.contentOnlyKinds.contains(command.kind) {
+            reply(goTo(.social))
+            return
+        }
         switch command.kind {
         case .approve, .discard, .status, .agents, .resume, .keepPaused, .autoSend, .autoSendConfirm, .autoSendCancel:
             performControl(command)

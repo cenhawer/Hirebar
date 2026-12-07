@@ -1,4 +1,5 @@
 import Foundation
+import HirebarDomain
 import XCTest
 
 @testable import HirebarApplication
@@ -24,10 +25,11 @@ final class EngineResourcesTests: XCTestCase {
         let data = Data(
             #"{"schemaVersion": 1, "webSchemes": ["https"], "ignoredQueryParameters": ["TRK"], "ignoredQueryParameterPrefixes": ["utm_"]}"#
                 .utf8)
-        let rules = try TargetRulesFile.decode(data)
+        let rules = try TargetRulesFile.decode(data, networks: [ContentNetwork(rawValue: "instagram")])
         XCTAssertEqual(rules.ignoredQueryParameters, ["trk"])
         XCTAssertEqual(rules.ignoredQueryParameterPrefixes, ["utm_"])
         XCTAssertEqual(rules.webSchemes, ["https"])
+        XCTAssertEqual(rules.networks, ["instagram"])
     }
 
     static let repositoryPolicy = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

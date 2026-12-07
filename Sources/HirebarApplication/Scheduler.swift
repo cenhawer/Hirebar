@@ -55,6 +55,7 @@ public final class Scheduler {
                 }
             }
         }
+        controller?.publishDeferredPosts(at: now)
         cleanUpWeekly(now)
         sendPostulaTuDigest(now)
         sendDailySummary(now)

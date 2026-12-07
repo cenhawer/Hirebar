@@ -1,8 +1,8 @@
 <!--
 Sync Impact Report
-- Versión: plantilla → 1.0.0 (primera ratificación)
-- Principios: I a VIII definidos (VIII: arquitectura hexagonal)
-- Secciones: Restricciones técnicas, Flujo de desarrollo, Gobierno
+- Versión: 1.0.1 → 2.0.0
+- Principio redefinido: II (las publicaciones pueden salir sin aprobación con "Publicar solo")
+- Origen: spec 042-redes-automaticas
 - Pendientes: ninguno
 -->
 
@@ -28,8 +28,11 @@ decisión explícita.
 
 - Ninguna postulación, propuesta, correo o publicación se envía sin aprobación de la persona, salvo
   que haya prendido el envío automático de ese agente confirmándolo de forma explícita.
-- Las respuestas de clientes con interés y las publicaciones siempre requieren aprobación, aunque el
-  envío automático esté prendido.
+- Las respuestas de clientes con interés siempre requieren aprobación, aunque el envío automático
+  esté prendido.
+- Las publicaciones requieren aprobación, salvo en una cuenta de contenido donde la persona prendió
+  "Publicar solo" confirmándolo de forma explícita; entonces cada publicación se avisa con su enlace
+  apenas sale. "Publicar solo" viene apagado en una instalación nueva.
 - Cada envío queda registrado: qué, a quién, cuándo, con qué texto y qué agente lo hizo.
 - Todo agente que envía tiene modo práctica: hace todo menos enviar, y lo registra igual.
 
@@ -157,4 +160,4 @@ y cada integración se cambia sin tocar el resto.
 - Toda revisión de PR verifica el cumplimiento. Una desviación del código actual respecto a esta
   constitución es un hallazgo y se corrige por spec, en el orden de `docs/Plan.md`.
 
-**Version**: 1.0.1 | **Ratified**: 2026-11-05 | **Last Amended**: 2026-11-09
+**Version**: 2.0.0 | **Ratified**: 2026-11-05 | **Last Amended**: 2026-11-30

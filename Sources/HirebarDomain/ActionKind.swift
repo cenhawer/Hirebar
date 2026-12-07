@@ -15,7 +15,11 @@ public enum ActionKind: String, Codable, CaseIterable, Sendable {
     }
 
     public var alwaysNeedsApproval: Bool {
-        self == .publish || self == .replyToClient
+        self == .replyToClient
+    }
+
+    public var needsStandingConsent: Bool {
+        self == .publish
     }
 
     public var requiresPriorContact: Bool {

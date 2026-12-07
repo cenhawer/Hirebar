@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 3,
+  "cuentas": [
+    { "id": "personal", "enabled": true, "network": "linkedin", "handle": "", "name": "Ana Pérez", "days": ["mar"] },
+    { "id": "empresa", "enabled": true, "network": "instagram", "handle": "@vmsoftware", "name": "VM Software", "video": true }
+  ]
+}

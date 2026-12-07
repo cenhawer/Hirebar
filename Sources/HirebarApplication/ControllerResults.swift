@@ -28,6 +28,7 @@ extension Controller {
             reply(failure + String(localized: "\nRegistro: workspace/ejecuciones/\(batchId).log"))
             return false
         }
+        if mode == .linkedInPublish, case .found = stores.executionState.actionLog(batch: batchId) { return false }
         reply(String(ProposalParser.removingBlock(from: output).suffix(3800)))
         switch mode {
         case .prospecting: return offerProspectingEmails()
@@ -77,31 +78,10 @@ extension Controller {
                     self?.reply(String(localized: "Texto de la publicación de \(account.title), listo para copiar:\n\n\(text)"))
                 }
                 guard account.video else {
-                    self?.reply((notes + [ask]).joined(separator: " "))
+                    self?.finishPreparation(account, notes: notes, ask: ask)
                     return
                 }
-                self?.media.renderVideoPreview(for: account) { video, problem in
-                    let rest = {
-                        if let script = self?.media.readingScript(for: account) {
-                            self?.stores.runState.setWaitingVoiceAccount(account.id)
-                            self?.reply(script)
-                        }
-                        if let text = self?.stores.contentAccounts.videoDescription(account) {
-                            self?.reply(String(localized: "Descripción del video de \(account.title), lista para copiar:\n\n\(text)"))
-                        }
-                        self?.reply(
-                            (notes + [ask + String(localized: " El video se sube cuando me mandes tu voz.")]).joined(separator: " "))
-                    }
-                    guard let video else {
-                        notes.append(
-                            String(localized: "No salió la vista previa del video: \(problem ?? String(localized: "sin detalle"))."))
-                        rest()
-                        return
-                    }
-                    self?.notifier.sendVideo(video, caption: String(localized: "\(account.title): vista previa del video, sin voz")) {
-                        rest()
-                    }
-                }
+                self?.deliverVideo(account, notes: notes, ask: ask)
             }
         }
     }

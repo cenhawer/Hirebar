@@ -14,6 +14,7 @@ extension Controller {
                 video <cuenta>: vuelve a mandar la vista previa sin voz y el guion
                 (nota de voz): leyendo el guion; te devuelvo el video con tu voz
                 rearmar <cuenta>: rehace el video con la última nota de voz
+                borra <red>: te paso el enlace para borrar a mano lo que se publicó ahí hace poco (ej: borra tiktok)
                 estado: qué está haciendo el agente de Contenido
                 corre: corre ya las tareas de Contenido
                 agente on / off: prende o apaga Contenido
@@ -39,7 +40,7 @@ extension Controller {
 
     func performSocial(_ command: ParsedCommand, audio message: ChatMessage) {
         switch command.kind {
-        case .voiceNote, .publish, .post, .video, .remake: performSocialContent(command, audio: message)
+        case .voiceNote, .publish, .post, .video, .remake, .unpublish: performSocialContent(command, audio: message)
         case .status, .runAgent, .agentSwitch, .practice, .resume, .keepPaused: performSocialAgent(command)
         case .help: reply(to: .social, Self.socialHelp)
         default: reply(to: .social, goTo(.work))

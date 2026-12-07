@@ -72,18 +72,35 @@ enum ExecutionApprovals {
         }
     }
 
-    static func publishProposal(_ account: ContentAccount) -> Proposal? {
-        guard let text = try? String(contentsOf: account.draft, encoding: .utf8),
-            !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        else { return nil }
-        return Proposal(
-            id: account.id,
-            action: .publish,
-            target: .account(network: account.network.rawValue, handle: account.handle.isEmpty ? account.id : account.handle),
-            title: account.title,
-            source: account.network.title,
-            text: text
-        )
+    static func publishProposals(
+        _ account: ContentAccount, catalog: NetworkCatalog, content: ContentAccountRepository,
+        only: [ContentNetwork: Set<ContentFormat>]? = nil
+    ) -> [Proposal] {
+        let post = content.draftText(account)
+        let video = content.finalVideo(account) == nil ? nil : (content.videoDescription(account) ?? "")
+        var proposals: [Proposal] = []
+        for entry in account.publishingNetworks {
+            let formats = catalog.formats(of: entry.network).filter { RetryPublish.allows($0, on: entry.network, only: only) }
+            let networkTitle = catalog.title(of: entry.network)
+            let target = Target.account(network: entry.network.rawValue, handle: entry.handle)
+            if let post, formats.contains(.post) {
+                proposals.append(
+                    Proposal(
+                        id: itemId(account, entry.network, .post), action: .publish, target: target, title: account.title,
+                        source: networkTitle, text: NetworkSections.section(networkTitle, in: post) ?? post))
+            }
+            if let video, formats.contains(.video) {
+                proposals.append(
+                    Proposal(
+                        id: itemId(account, entry.network, .video), action: .publish, target: target, title: account.title,
+                        source: networkTitle, text: NetworkSections.section(networkTitle, in: video) ?? video))
+            }
+        }
+        return proposals
+    }
+
+    static func itemId(_ account: ContentAccount, _ network: ContentNetwork, _ format: ContentFormat) -> String {
+        "\(account.id).\(network.rawValue).\(format.rawValue)"
     }
 
     static func targetJSON(_ target: Target) -> String {

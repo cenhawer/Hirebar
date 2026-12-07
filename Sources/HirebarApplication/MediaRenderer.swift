@@ -33,6 +33,7 @@ public protocol MediaRenderer {
     func renderVideoWithVoice(
         for account: ContentAccount, recording: URL, completion: @escaping VideoCompletion)
     func readingScript(for account: ContentAccount) -> String?
+    func narrationText(for account: ContentAccount) -> String?
     func renderCVs(for profile: Profile, completion: @escaping CVCompletion)
     func audioCheck(bytes: Int?, seconds: Int?) -> AudioCheck
     func maxAudioBytes() -> Int?

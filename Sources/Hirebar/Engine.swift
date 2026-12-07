@@ -8,11 +8,13 @@ import HirebarNotifications
 import HirebarPortals
 import HirebarStorage
 import HirebarTelegram
+import HirebarVoice
 
 public final class Engine {
     public let telegram: Telegram
     public let socialTelegram: Telegram
     public let controller: Controller
+    public let voiceSetup: VoiceSetup
     public let jobRadar: JobRadar
     public let freelanceRadar: FreelanceRadar
     public let scheduler: Scheduler
@@ -24,7 +26,8 @@ public final class Engine {
     let currentVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0"
 
     public init(resources: EngineResources) {
-        let stores = Repositories.files(searchDefaults: resources.searchDefaults, retention: resources.retention)
+        let stores = Repositories.files(
+            searchDefaults: resources.searchDefaults, retention: resources.retention, networks: resources.networks)
         activity = FileExecutionStateStore.standard
         upgrades = resources.upgrades
         let clock = SystemClock()
@@ -35,10 +38,12 @@ public final class Engine {
             secrets: KeychainSecretStore(), offsets: runState.socialOffsets, keychainAccount: Telegram.socialKeychainAccount)
         let googleOAuth = GoogleOAuth(secrets: KeychainSecretStore())
         let gmail = GmailSender(secrets: KeychainSecretStore())
+        let voice = ElevenLabsVoice(secrets: KeychainSecretStore(), settings: resources.voice)
         let adapters = EngineAdapters(
             chat: telegram, socialChat: socialTelegram, desktop: MacDesktopNotifications(), clock: clock, aiRunner: ProcessAIRunner(),
-            media: SystemMediaRenderer(), email: gmail, googleOAuth: googleOAuth, resources: resources)
+            media: SystemMediaRenderer(), voice: voice, email: gmail, googleOAuth: googleOAuth, resources: resources)
         controller = Controller(stores: stores, adapters: adapters)
+        voiceSetup = VoiceSetup(voice: voice, secrets: KeychainSecretStore(), settings: resources.voice, accounts: stores.contentAccounts)
         let portals = PortalAccess.bundled
         jobRadar = JobRadar(stores: stores, clock: clock, portals: portals, policy: resources.policy)
         freelanceRadar = FreelanceRadar(stores: stores, clock: clock, portals: portals, policy: resources.policy)
@@ -54,7 +59,7 @@ public final class Engine {
     }
 
     public func start(resources: URL?) {
-        WorkspaceMigration.run(runState: runState, upgrades: upgrades)
+        WorkspaceMigration.run(runState: runState, upgrades: upgrades, networks: controller.networks)
         Paths.installTemplates(from: resources)
         AudioTools.removeLegacyCopy()
         controller.stores.agents.writeMissingDefaults()

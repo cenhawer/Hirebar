@@ -12,11 +12,17 @@ extension Paths {
 
     static let previousVersions: [String: Set<String>] = [
         "instrucciones-contenido-publicar.md": [
+            "8f041bf1473a1dede8149c39eefe174b14d2927c3794aced00b781f320dca603",
+            "aa827aa80f45c48e537eacf1905fb99f7b864466f3222c4a0ee384988e956201",
+            "33394746cd677551883cec6a81388189771995e84705cca957bedc9fb6046d38",
             "c84254fb1ade7117e9289e504c73a1851d07b9912eaf9c6aca9eb170c6b8ae5d",
             "d83f1e8d47fbe59cb06c9e46ffd55282531b6d37b91fbd824159b2a381d63de5",
             "ae157e9663adc871fa26b00ac26c288e1bef5179337958a8f040f9bc0220bae1",
         ],
         "instrucciones-contenido.md": [
+            "927f6b8cdc372a904aedd28620f9f149f654e9a33539e9ea4c3f81ecffafd8e6",
+            "1618456f47c450daf4142541104ae2ec9087dbb78875d2d2088e47c4ad008356",
+            "814c1ce046b4f1d0b1c3f53bbd8683bc62ae0ec73340232c4fc0ad6c632ffb18",
             "7d0570183da32781761a75b9ababc55aeaa9984431225a254c776db5ee110bc5",
             "8e4506f6384978408a6401c874ef9f7d6c4c254db55e0bac75cbeeb146b2f1c6",
             "32e5749cf889a58515410d93904e90464474944056d3695cba4f66f88a6c8af2",
@@ -58,7 +64,10 @@ extension Paths {
             "9a5dc251512b4b013106efa329352c2e53e40b6e11b0896c087a352c7112d231",
             "16f1bee44aa871b0cfbda6d5bc9a6937bf5c4431fa3f8ac4a45a1258088bf445",
         ],
-        "instrucciones-seguimiento-envio.md": ["ce5c95c927cb0572f3f3681bcb7b67f2f03821de76c23763487775a73650e11d"],
+        "instrucciones-seguimiento-envio.md": [
+            "e64b7d3f3242749faff356463741cf88ac68ebcfc8bbf8204e2718790e52fab7",
+            "ce5c95c927cb0572f3f3681bcb7b67f2f03821de76c23763487775a73650e11d",
+        ],
         "instrucciones-linkedin-publicar.md": ["b6604d2d7866712fa468e70de3d81595d8672a14a078a9753e171061d2d73a44"],
     ]
 

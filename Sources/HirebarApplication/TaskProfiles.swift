@@ -10,7 +10,7 @@ enum TaskProfiles {
         case .prospecting:
             return .draft(writablePaths: ["prospeccion/"])
         case .linkedInDraft:
-            return .draft(writablePaths: [(account ?? ContentAccount(id: ContentAccount.defaultIdentifier)).relativeFolder + "/"])
+            return .draft(writablePaths: account.map { [$0.relativeFolder + "/"] } ?? [])
         case .profileUpdate:
             return .draft(writablePaths: ["perfil.json", "perfil.md", "hv/"])
         case .weeklyReport:

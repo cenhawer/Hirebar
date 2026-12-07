@@ -6,12 +6,14 @@ private let log = Log(.ai)
 @MainActor
 public final class Controller {
     let targetRules: TargetRules
+    public let networks: NetworkCatalog
     public let policy: EnginePolicy
     lazy var executionGuard = ExecutionGuard(
         store: stores.executionState,
         alerts: TelegramExecutionAlerts(notifiers: { [weak self, notifier] in self?.notifier(for: $0) ?? notifier }, agents: stores.agents),
         rules: targetRules)
     var unsavedPauses: [AgentID: AgentPause] = [:]
+    var publishOnly: [String: [ContentNetwork: Set<ContentFormat>]] = [:]
     public let chat: ChatChannel
     public let email: EmailSender
     public let notifier: Notifier
@@ -27,6 +29,7 @@ public final class Controller {
     let clock: Clock
     let aiRunner: AIRunner
     let media: MediaRenderer
+    let voice: VoiceSynthesizer?
     public let stores: Repositories
     let release: GitHubReleaseSettings?
     public var availableUpdate: UpdateInfo?
@@ -36,7 +39,9 @@ public final class Controller {
         clock = adapters.clock
         aiRunner = adapters.aiRunner
         media = adapters.media
+        voice = adapters.voice
         targetRules = resources.targetRules
+        networks = resources.networks
         policy = resources.policy
         release = resources.release
         commandParser = resources.commands.map(CommandParser.init)
@@ -71,7 +76,7 @@ public final class Controller {
     }
 
     public var ai: AI { AI(settings: stores.config.load().aiEngine) }
-    var prompts: AgentPrompts { AgentPrompts(stores: stores, ai: ai) }
+    var prompts: AgentPrompts { AgentPrompts(stores: stores, ai: ai, networks: networks, publishOnly: publishOnly) }
     var commandParser: CommandParser?
     nonisolated static let noNewsMarker = "SIN_NOVEDADES"
 

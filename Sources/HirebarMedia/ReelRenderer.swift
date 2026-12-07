@@ -66,10 +66,24 @@ public enum ReelRenderer {
         guard !scenes.isEmpty else { throw Problem(message: String(localized: "no encontré las escenas del video")) }
         return (scenes, script.tono)
     }
-    public static func readingScript(_ account: ContentAccount) -> String? {
+    struct NarrationScript {
+        let tone: String?
+        let texts: [String]
+    }
+
+    static func sceneTexts(_ account: ContentAccount) -> NarrationScript? {
         guard let script = try? loadScript(account) else { return nil }
         let texts = script.scenes.compactMap { $0.texto?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-        guard !texts.isEmpty else { return nil }
+        return texts.isEmpty ? nil : NarrationScript(tone: script.tone, texts: texts)
+    }
+
+    public static func narrationText(_ account: ContentAccount) -> String? {
+        sceneTexts(account)?.texts.joined(separator: " ")
+    }
+
+    public static func readingScript(_ account: ContentAccount) -> String? {
+        guard let script = sceneTexts(account) else { return nil }
+        let texts = script.texts
         let words = texts.map { $0.split(whereSeparator: \.isWhitespace).count }.reduce(0, +)
         let seconds = Int((Double(words) / wordsPerSecond).rounded())
         var lines = [String(localized: "Guion para grabar (\(account.title)), unos \(seconds) segundos:"), ""]
@@ -134,13 +148,17 @@ public enum ReelRenderer {
         let timings = ScriptAligner.align(texts, heard: heard, pauses: AudioTools.pauses(in: voice), duration: duration)
         let cuts = timings.map { String(format: "%.1f", $0.start) }.joined(separator: ", ")
         log.write("Contenido (\(account.id)): cortes de escena en \(cuts) s")
-        let clips = zip(script.scenes, timings).map { scene, timing in
+        let clips = zip(script.scenes, timings).enumerated().map { index, pair in
             Clip(
-                page: account.videoFolder.appendingPathComponent(scene.archivo), seconds: timing.end - timing.start,
-                words: account.captions ? timing.words : [])
+                page: account.videoFolder.appendingPathComponent(pair.0.archivo), seconds: pair.1.end - pair.1.start,
+                words: showsCaptions(account, scene: index) ? pair.1.words : [])
         }
         log.write("Contenido (\(account.id)): tu voz dura \(Int(duration)) s")
         return try await finish(account, clips: clips, voice: voice, to: output(account))
+    }
+
+    static func showsCaptions(_ account: ContentAccount, scene index: Int) -> Bool {
+        account.captions && index > 0
     }
 
     static func finish(_ account: ContentAccount, clips: [Clip], voice: URL?, to target: URL) async throws -> URL {

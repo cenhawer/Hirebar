@@ -18,6 +18,7 @@ extension Controller {
             post: arma ya una publicación con imágenes para cada cuenta de contenido (te llega aquí antes de subirla)
             post <cuenta>: solo para esa cuenta (ej: post empresa)
             publica <cuenta>: sube la publicación que te mandé (con una sola cuenta basta "publica")
+            publica <red> [post|video]: vuelve a subir la última publicación solo en esas redes (ej: publica tiktok video youtube post)
             post <cuenta> cambia <qué>: la rehace con tu cambio · post <cuenta> salta: la descarta
             video <cuenta>: vuelve a mandar la vista previa sin voz y el guion para grabar
             (nota de voz): leyendo el guion; te devuelvo el video con tu voz, listo para subir
@@ -72,7 +73,7 @@ extension Controller {
         }
     }
 
-    nonisolated static let contentOnlyKinds: Set<CommandKind> = [.publish, .post, .video, .remake, .voiceNote]
+    nonisolated static let contentOnlyKinds: Set<CommandKind> = [.publish, .post, .video, .remake, .unpublish, .voiceNote]
 
     func perform(_ command: ParsedCommand) {
         if socialChannel.isConnected, Self.contentOnlyKinds.contains(command.kind) {
@@ -85,7 +86,7 @@ extension Controller {
         case .followUps, .weeklyReport, .regenerateCV, .note, .agentSwitch, .runAgent, .search, .practice, .interviewPrep,
             .postulaTuDone, .shadowRules:
             performRoutine(command)
-        case .publish, .post, .video, .remake: performContent(command)
+        case .publish, .post, .video, .remake, .unpublish: performContent(command)
         case .achievement, .jobChange, .skill, .skills: performProfile(command)
         case .voiceNote, .help: reply(Self.help)
         }
@@ -126,13 +127,20 @@ extension Controller {
     func performContent(_ command: ParsedCommand, to destination: ChatDestination = .work) {
         switch command.kind {
         case .publish:
+            if command.words.contains(where: { networks.network(named: $0) != nil }) {
+                retryPublish(command.words)
+                return
+            }
             switch draftAccount(named: command.words.first, verb: "publica") {
-            case .found(let account): runScheduled(.linkedInPublish, manual: true, account: account.id)
+            case .found(let account):
+                publishOnly[account.id] = nil
+                runScheduled(.linkedInPublish, manual: true, account: account.id)
             case .problem(let text): reply(to: destination, text)
             }
         case .post: handlePost(command.rest, to: destination)
         case .video: rebuildVideo(command.words.first, to: destination)
         case .remake: remakeWithLastRecording(command.words.first, to: destination)
+        case .unpublish: reply(to: destination, unpublishHelp(command.words.first))
         default: reply(to: destination, Self.help)
         }
     }

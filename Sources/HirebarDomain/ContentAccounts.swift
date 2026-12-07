@@ -1,10 +1,30 @@
 import Foundation
 
-public enum ContentNetwork: String, Codable, CaseIterable, Sendable {
-    case linkedin
-    case instagram
+public struct ContentNetwork: RawRepresentable, Hashable, Codable, Sendable {
+    public let rawValue: String
 
-    public var title: String { self == .linkedin ? "LinkedIn" : "Instagram" }
+    public init(rawValue: String) {
+        self.rawValue = rawValue.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+}
+
+public enum ContentFormat: String, Codable, CaseIterable, Sendable {
+    case post
+    case video
+}
+
+public struct NetworkAccount: Codable, Hashable, Sendable {
+    public var network: ContentNetwork
+    public var handle: String
+    public var enabled: Bool
+
+    public init(network: ContentNetwork, handle: String = "", enabled: Bool = true) {
+        self.network = network
+        self.handle = handle
+        self.enabled = enabled
+    }
+
+    public var hasHandle: Bool { !handle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 }
 
 public struct ContentPalette: Codable, Equatable, Sendable {
@@ -75,37 +95,43 @@ extension PalettePreset {
 public struct ContentAccount: Codable, Identifiable, Equatable, Sendable {
     public var id: String
     public var enabled: Bool
-    public var network: ContentNetwork
+    public var networks: [NetworkAccount]
     public var name: String
     public var tagline: String
-    public var handle: String
     public var focus: String
     public var style: String
     public var palette: ContentPalette
     public var days: [String]
     public var video: Bool
     public var captions: Bool
-
-    public static let defaultIdentifier = "personal"
+    public var voiceId: String?
+    public var autoPublish: Bool
 
     public init(
-        id: String, enabled: Bool = true, network: ContentNetwork = .linkedin, name: String = "",
-        tagline: String = "", handle: String = "", focus: String = ContentAccount.defaultFocus,
+        id: String, enabled: Bool = true, networks: [NetworkAccount] = [], name: String = "",
+        tagline: String = "", focus: String = ContentAccount.defaultFocus,
         style: String = PalettePreset.standard.style, palette: ContentPalette = PalettePreset.standard.palette,
-        days: [String] = ["mar", "jue"], video: Bool = false, captions: Bool = true
+        days: [String] = ["mar", "jue"], video: Bool = false, captions: Bool = true, voiceId: String? = nil,
+        autoPublish: Bool = false
     ) {
         self.id = id
         self.enabled = enabled
-        self.network = network
+        self.networks = networks
         self.name = name
         self.tagline = tagline
-        self.handle = handle
         self.focus = focus
         self.style = style
         self.palette = palette
         self.days = days
         self.video = video
         self.captions = captions
+        self.voiceId = voiceId
+        self.autoPublish = autoPublish
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, enabled, networks, name, tagline, focus, style, palette, days, video, captions, voiceId, autoPublish
+        case network, handle
     }
 
     public init(from decoder: Decoder) throws {
@@ -113,17 +139,47 @@ public struct ContentAccount: Codable, Identifiable, Equatable, Sendable {
         let base = ContentAccount(id: try c.decode(String.self, forKey: .id))
         id = base.id
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? base.enabled
-        network = try c.decodeIfPresent(ContentNetwork.self, forKey: .network) ?? base.network
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? base.name
         tagline = try c.decodeIfPresent(String.self, forKey: .tagline) ?? base.tagline
-        handle = try c.decodeIfPresent(String.self, forKey: .handle) ?? base.handle
         focus = try c.decodeIfPresent(String.self, forKey: .focus) ?? base.focus
         style = try c.decodeIfPresent(String.self, forKey: .style) ?? base.style
         palette = try c.decodeIfPresent(ContentPalette.self, forKey: .palette) ?? base.palette
         days = try c.decodeIfPresent([String].self, forKey: .days) ?? base.days
         video = try c.decodeIfPresent(Bool.self, forKey: .video) ?? base.video
         captions = try c.decodeIfPresent(Bool.self, forKey: .captions) ?? base.captions
+        voiceId = try c.decodeIfPresent(String.self, forKey: .voiceId).flatMap { $0.isEmpty ? nil : $0 }
+        autoPublish = try c.decodeIfPresent(Bool.self, forKey: .autoPublish) ?? base.autoPublish
+        if let stored = try c.decodeIfPresent([NetworkAccount].self, forKey: .networks) {
+            networks = stored
+        } else if let legacy = try c.decodeIfPresent(ContentNetwork.self, forKey: .network) {
+            networks = [NetworkAccount(network: legacy, handle: try c.decodeIfPresent(String.self, forKey: .handle) ?? "")]
+        } else {
+            networks = base.networks
+        }
     }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(enabled, forKey: .enabled)
+        try container.encode(networks, forKey: .networks)
+        try container.encode(name, forKey: .name)
+        try container.encode(tagline, forKey: .tagline)
+        try container.encode(focus, forKey: .focus)
+        try container.encode(style, forKey: .style)
+        try container.encode(palette, forKey: .palette)
+        try container.encode(days, forKey: .days)
+        try container.encode(video, forKey: .video)
+        try container.encode(captions, forKey: .captions)
+        try container.encodeIfPresent(voiceId, forKey: .voiceId)
+        try container.encode(autoPublish, forKey: .autoPublish)
+    }
+
+    public var publishingNetworks: [NetworkAccount] { networks.filter { $0.enabled && $0.hasHandle } }
+
+    public var networksWithoutHandle: [NetworkAccount] { networks.filter { $0.enabled && !$0.hasHandle } }
+
+    public var hasVoice: Bool { voiceId != nil }
 
     public static let defaultFocus =
         """
@@ -132,11 +188,30 @@ public struct ContentAccount: Codable, Identifiable, Equatable, Sendable {
         """
 
     public var title: String {
-        let label = name.trimmingCharacters(in: .whitespaces).isEmpty ? id : name
-        return "\(label) (\(network.title))"
+        name.trimmingCharacters(in: .whitespaces).isEmpty ? id : name
     }
 
     public func runs(on date: Date, calendar: Calendar = .current) -> Bool {
         AgentTask(mode: .linkedInDraft, hours: [], days: days).runs(onWeekday: calendar.component(.weekday, from: date))
+    }
+}
+
+public enum NetworkSections {
+    public static let headingPrefix = "## "
+
+    public static func section(_ heading: String, in text: String) -> String? {
+        let wanted = heading.trimmingCharacters(in: .whitespaces).lowercased()
+        var collected: [Substring] = []
+        var inside = false
+        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            if line.hasPrefix(headingPrefix) {
+                if inside { break }
+                inside = line.dropFirst(headingPrefix.count).trimmingCharacters(in: .whitespaces).lowercased() == wanted
+                continue
+            }
+            if inside { collected.append(line) }
+        }
+        let body = collected.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return body.isEmpty ? nil : body
     }
 }

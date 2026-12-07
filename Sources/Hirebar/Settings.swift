@@ -13,6 +13,7 @@ struct SettingsView: View {
     @Bindable var channel: ChannelSettingsModel
     @Bindable var social: SocialChannelSettingsModel
     @Bindable var email: EmailSettingsModel
+    @Bindable var voice: VoiceSettingsModel
 
     var body: some View {
         HStack(spacing: 0) {
@@ -72,7 +73,7 @@ struct SettingsView: View {
         case .skills:
             SkillsEditor(skills: $model.skills)
         case .content:
-            ContentAccountsEditor(accounts: $model.contentAccounts)
+            ContentAccountsEditor(accounts: $model.contentAccounts, networks: model.networks, voice: voice)
         case .templates:
             TemplatesEditor(templates: $model.contentTemplates)
         case .engine:

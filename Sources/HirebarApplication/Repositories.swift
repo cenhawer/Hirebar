@@ -35,12 +35,15 @@ public protocol ContentAccountRepository: Sendable {
     func takeChangeRequest(_ account: ContentAccount) -> String
     func requestChange(_ account: ContentAccount, _ note: String)
     func discardDraft(_ account: ContentAccount, at date: Date)
+    func restoreLastPublished(_ account: ContentAccount, adding sections: [String]) -> Bool
     func draftText(_ account: ContentAccount) -> String?
     func videoDescription(_ account: ContentAccount) -> String?
     func hasVideoScript(_ account: ContentAccount) -> Bool
     func latestRecording(_ account: ContentAccount) -> URL?
+    func latestRecordings(_ account: ContentAccount) -> [URL]
     func slideImages(_ account: ContentAccount) -> [URL]
     func videoPreview(_ account: ContentAccount) -> URL?
+    func finalVideo(_ account: ContentAccount) -> URL?
 }
 
 public protocol ContentTemplateRepository: Sendable {

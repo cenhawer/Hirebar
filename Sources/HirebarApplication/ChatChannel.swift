@@ -84,13 +84,15 @@ public struct EngineAdapters {
     public let clock: Clock
     public let aiRunner: AIRunner
     public let media: MediaRenderer
+    public let voice: VoiceSynthesizer?
     public let email: EmailSender
     public let googleOAuth: GoogleOAuthFlow
     public let resources: EngineResources
 
     public init(
         chat: ChatChannel, socialChat: ChatChannel? = nil, desktop: DesktopNotifications, clock: Clock, aiRunner: AIRunner,
-        media: MediaRenderer, email: EmailSender, googleOAuth: GoogleOAuthFlow, resources: EngineResources
+        media: MediaRenderer, voice: VoiceSynthesizer? = nil, email: EmailSender, googleOAuth: GoogleOAuthFlow,
+        resources: EngineResources
     ) {
         self.chat = chat
         self.socialChat = socialChat
@@ -98,6 +100,7 @@ public struct EngineAdapters {
         self.clock = clock
         self.aiRunner = aiRunner
         self.media = media
+        self.voice = voice
         self.email = email
         self.googleOAuth = googleOAuth
         self.resources = resources

@@ -17,20 +17,24 @@ public enum WorkspaceMigration {
     }
 
     public static func run(
-        defaults: UserDefaults = .standard, runState: FileRunStateRepository, upgrades: WorkspaceUpgrades?, at date: Date = Date()
+        defaults: UserDefaults = .standard, runState: FileRunStateRepository, upgrades: WorkspaceUpgrades?,
+        networks: NetworkCatalog? = nil, at date: Date = Date()
     ) {
         Paths.ensure()
-        for file in versionedFiles(upgrades: upgrades) { upgrade(file, at: date) }
+        for file in versionedFiles(upgrades: upgrades, networks: networks) { upgrade(file, at: date) }
         moveDefaults(defaults, into: runState)
     }
 
-    static func versionedFiles(upgrades: WorkspaceUpgrades?) -> [VersionedFile] {
+    static func versionedFiles(upgrades: WorkspaceUpgrades?, networks: NetworkCatalog? = nil) -> [VersionedFile] {
         let agents = (try? FileManager.default.contentsOfDirectory(at: AgentStore.folder, includingPropertiesForKeys: nil)) ?? []
         let loosening = upgrades?.freelanceMasAbierto
         let schedule = upgrades?.seguimientoCada2Horas
         return [
             VersionedFile(url: Paths.config), VersionedFile(url: Profile.url),
-            VersionedFile(url: ContentAccountStore.url, listKey: ContentAccountStore.listKey),
+            VersionedFile(url: ContentAccountStore.url, listKey: ContentAccountStore.listKey) { root, version in
+                guard version < WorkspaceSchema.contentNetworks else { return root }
+                return ContentAccountsUpgrade.networks(root, catalog: networks)
+            },
             VersionedFile(url: Paths.searchProfile) { root, version in
                 guard let loosening, version < WorkspaceSchema.freelanceLoosening else { return root }
                 return FreelanceLoosening.searchProfile(root, with: loosening)

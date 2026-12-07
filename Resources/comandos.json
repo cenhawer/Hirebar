@@ -19,6 +19,7 @@
     "post": ["post"],
     "video": ["video"],
     "remake": ["rearmar", "rehacer"],
+    "unpublish": ["borra", "borrar"],
     "achievement": ["logro", "logros"],
     "jobChange": ["trabajo"],
     "skill": ["habilidad", "skill"],

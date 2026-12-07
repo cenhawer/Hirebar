@@ -56,9 +56,10 @@ final class AutoPublishTests: XCTestCase {
         return (request, approved)
     }
 
-    func testWithPublishOnItsOwnTheNarratedVideoAndPostGoToEveryNetworkWithoutAskingSC001() async throws {
+    func testWithPublishOnItsOwnTheNarratedVideoGoesFirstToEveryNetworkWithoutAskingSC001() async throws {
         let (request, approved) = try await preparedAndPublished()
-        XCTAssertEqual(approved.count, 8)
+        XCTAssertEqual(approved.count, 4)
+        XCTAssertTrue(approved.allSatisfy { $0.id.hasSuffix(".video") })
         XCTAssertEqual(Set(approved.map(\.target)).count, 4)
         XCTAssertTrue(request.prompt.contains("Publicar solo"))
         XCTAssertFalse(harness.replies.contains { $0.contains("¿Lo subo a") })
@@ -73,7 +74,7 @@ final class AutoPublishTests: XCTestCase {
         harness.runner.finish(AIRunResult(code: 0, output: "Listo", authFailed: false, restoredFiles: []))
         let notice = try XCTUnwrap(harness.replies.last { $0.contains("Publicado en TikTok") })
         XCTAssertTrue(notice.contains("https://red.example/empresa.tiktok.video"))
-        XCTAssertTrue(notice.contains("Publicado en Instagram: https://red.example/empresa.instagram.post"))
+        XCTAssertTrue(notice.contains("Publicado en Instagram: https://red.example/empresa.instagram.video"))
         XCTAssertFalse(harness.replies.contains("Listo"))
         XCTAssertTrue(harness.controller.executionGuard.pauses().isEmpty)
     }
@@ -122,7 +123,7 @@ final class AutoPublishTests: XCTestCase {
         harness.controller.sendSlides(account.id)
         await fulfillment(of: [simulated], timeout: 2)
         XCTAssertNil(publishRequest())
-        XCTAssertTrue(harness.replies.contains { $0.contains("Habría hecho 8") })
+        XCTAssertTrue(harness.replies.contains { $0.contains("Habría hecho 4") })
     }
 
     func testANetworkWithoutHandleIsSkippedWithANotice() async throws {
@@ -142,5 +143,38 @@ final class AutoPublishTests: XCTestCase {
         XCTAssertTrue(AutoPublish.newlyEnabled(saved: [edited], edited: [edited]).isEmpty)
         let text = AutoPublish.explanation(for: [edited], networks: harness.controller.networks)
         XCTAssertTrue(text.contains("Instagram, LinkedIn, YouTube, TikTok"))
+    }
+
+    func testTheCarouselWaitsAndGoesOutAloneWhenItsTimeComes() async throws {
+        let (request, approved) = try await preparedAndPublished()
+        XCTAssertTrue(harness.replies.contains { $0.contains("Subo primero el video") })
+        let now = harness.clock.now()
+        try ContentFixtures.writeLog(
+            approved.map { ContentFixtures.record($0, .done, at: now, url: "https://red.example/\($0.id)") }, batch: request.runId)
+        harness.runner.finish(AIRunResult(code: 0, output: "Listo", authFailed: false, restoredFiles: []))
+        harness.controller.publishDeferredPosts(at: now.addingTimeInterval(60))
+        XCTAssertEqual(publishRequest()?.runId, request.runId)
+        harness.controller.publishDeferredPosts(at: now.addingTimeInterval(2 * 86_400))
+        let later = try XCTUnwrap(publishRequest())
+        XCTAssertNotEqual(later.runId, request.runId)
+        let posts = harness.controller.executionGuard.approvedItems(batch: later.runId).map(\.proposal)
+        XCTAssertEqual(posts.count, 4)
+        XCTAssertTrue(posts.allSatisfy { $0.id.hasSuffix(".post") })
+    }
+
+    func testTheCarouselNeverLandsAtNight() throws {
+        let policy = harness.controller.policy.programador
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/Bogota"))
+        let afternoon = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 14)))
+        XCTAssertEqual(calendar.component(.hour, from: StaggeredPublish.postTime(after: afternoon, policy: policy, calendar: calendar)), 18)
+        let evening = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 19)))
+        let next = StaggeredPublish.postTime(after: evening, policy: policy, calendar: calendar)
+        XCTAssertEqual(calendar.component(.hour, from: next), 12)
+        XCTAssertEqual(calendar.component(.day, from: next), 3)
+        let lateNight = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 3, hour: 0)))
+        let sameDay = StaggeredPublish.postTime(after: lateNight, policy: policy, calendar: calendar)
+        XCTAssertEqual(calendar.component(.hour, from: sameDay), 12)
+        XCTAssertEqual(calendar.component(.day, from: sameDay), 3)
     }
 }

@@ -29,6 +29,10 @@
     "toleranciaSegundos": 10,
     "primeraRevisionSegundos": 120,
     "horaLimpiezaDomingo": 19,
+    "carruselDespuesHoras": 4,
+    "carruselSilencioDesde": 22,
+    "carruselSilencioHasta": 7,
+    "carruselHoraAlterna": 12,
     "horaPostulaTu": 19,
     "horaResumenDiario": 20,
     "horaSombra": 19

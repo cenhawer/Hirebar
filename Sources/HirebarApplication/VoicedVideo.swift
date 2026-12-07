@@ -58,7 +58,7 @@ extension Controller {
         }
         if !notes.isEmpty { reply(to: .social, notes.joined(separator: " ")) }
         reply(to: .social, String(localized: "\(account.title) tiene \"Publicar solo\": lo publico ya y te mando los enlaces."))
-        publishOnly[account.id] = nil
+        publishVideoFirst(account)
         runScheduled(.linkedInPublish, manual: false, account: account.id)
     }
 

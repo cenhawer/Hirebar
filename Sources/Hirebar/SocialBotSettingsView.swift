@@ -65,6 +65,20 @@ final class SocialChannelSettingsModel {
     }
 }
 
+enum SocialChannelStatusText {
+    static func describe(_ state: SocialChannelState) -> String {
+        switch state {
+        case .misconfigured: return String(localized: "Falta reinstalar la app")
+        case .workUnlinked: return String(localized: "Ancla primero el bot de trabajo")
+        case .notConfigured: return String(localized: "Sin conectar")
+        case .tokenRejected: return String(localized: "El token ya no sirve")
+        case .unlinked, .expired: return String(localized: "Falta vincular")
+        case .waitingForHello: return String(localized: "Esperando tu mensaje")
+        case .connected(let bot): return String(localized: "Conectado (@\(bot))")
+        }
+    }
+}
+
 struct SocialChannelSettingsView: View {
     @Bindable var model: SocialChannelSettingsModel
     @State private var confirmingRemoveBot = false

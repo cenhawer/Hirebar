@@ -19,6 +19,7 @@ extension Paths {
             "ae157e9663adc871fa26b00ac26c288e1bef5179337958a8f040f9bc0220bae1",
         ],
         "instrucciones-contenido.md": [
+            "927f6b8cdc372a904aedd28620f9f149f654e9a33539e9ea4c3f81ecffafd8e6",
             "1618456f47c450daf4142541104ae2ec9087dbb78875d2d2088e47c4ad008356",
             "814c1ce046b4f1d0b1c3f53bbd8683bc62ae0ec73340232c4fc0ad6c632ffb18",
             "7d0570183da32781761a75b9ababc55aeaa9984431225a254c776db5ee110bc5",

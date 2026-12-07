@@ -148,13 +148,17 @@ public enum ReelRenderer {
         let timings = ScriptAligner.align(texts, heard: heard, pauses: AudioTools.pauses(in: voice), duration: duration)
         let cuts = timings.map { String(format: "%.1f", $0.start) }.joined(separator: ", ")
         log.write("Contenido (\(account.id)): cortes de escena en \(cuts) s")
-        let clips = zip(script.scenes, timings).map { scene, timing in
+        let clips = zip(script.scenes, timings).enumerated().map { index, pair in
             Clip(
-                page: account.videoFolder.appendingPathComponent(scene.archivo), seconds: timing.end - timing.start,
-                words: account.captions ? timing.words : [])
+                page: account.videoFolder.appendingPathComponent(pair.0.archivo), seconds: pair.1.end - pair.1.start,
+                words: showsCaptions(account, scene: index) ? pair.1.words : [])
         }
         log.write("Contenido (\(account.id)): tu voz dura \(Int(duration)) s")
         return try await finish(account, clips: clips, voice: voice, to: output(account))
+    }
+
+    static func showsCaptions(_ account: ContentAccount, scene index: Int) -> Bool {
+        account.captions && index > 0
     }
 
     static func finish(_ account: ContentAccount, clips: [Clip], voice: URL?, to target: URL) async throws -> URL {

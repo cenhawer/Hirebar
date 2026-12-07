@@ -32,7 +32,10 @@ extension AgentPrompts {
 
     static func videoLine(_ account: ContentAccount) -> String {
         guard account.video else { return "no" }
-        let captions = account.captions ? "sí (deja libre su franja)" : "no (el texto clave va animado dentro de cada escena)"
+        let captions =
+            account.captions
+            ? "sí desde la escena 2 (deja libre su franja); la escena 1 no lleva subtítulos"
+            : "no (el texto clave va animado dentro de cada escena)"
         return "SÍ. Además del carrusel, prepara un Short narrado con la voz de la persona (sección 5 de tus instrucciones) en "
             + "\(account.relativeFolder)/video/. Es un video ANIMADO e independiente, pensado para ganar audiencia, NO una copia "
             + "del carrusel. Subtítulos de Hirebar: \(captions)."

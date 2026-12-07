@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import HirebarDomain
 import XCTest
 
 @testable import HirebarMedia
@@ -37,5 +38,12 @@ final class ReelRendererTests: XCTestCase {
         let first = try XCTUnwrap(track.segments.first { !$0.isEmpty })
         XCTAssertEqual(first.timeMapping.target.start, .zero)
         XCTAssertEqual(track.segments.filter(\.isEmpty).count, 0)
+    }
+
+    func testTheFirstSceneHasNoCaptionsBecauseItIsTheCover() {
+        let account = ContentAccount(id: "empresa", video: true, captions: true)
+        XCTAssertFalse(ReelRenderer.showsCaptions(account, scene: 0))
+        XCTAssertTrue(ReelRenderer.showsCaptions(account, scene: 1))
+        XCTAssertFalse(ReelRenderer.showsCaptions(ContentAccount(id: "empresa", video: true, captions: false), scene: 1))
     }
 }

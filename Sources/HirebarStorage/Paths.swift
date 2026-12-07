@@ -64,7 +64,10 @@ extension Paths {
             "9a5dc251512b4b013106efa329352c2e53e40b6e11b0896c087a352c7112d231",
             "16f1bee44aa871b0cfbda6d5bc9a6937bf5c4431fa3f8ac4a45a1258088bf445",
         ],
-        "instrucciones-seguimiento-envio.md": ["ce5c95c927cb0572f3f3681bcb7b67f2f03821de76c23763487775a73650e11d"],
+        "instrucciones-seguimiento-envio.md": [
+            "e64b7d3f3242749faff356463741cf88ac68ebcfc8bbf8204e2718790e52fab7",
+            "ce5c95c927cb0572f3f3681bcb7b67f2f03821de76c23763487775a73650e11d",
+        ],
         "instrucciones-linkedin-publicar.md": ["b6604d2d7866712fa468e70de3d81595d8672a14a078a9753e171061d2d73a44"],
     ]
 

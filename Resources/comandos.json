@@ -27,7 +27,8 @@
     "search": ["buscar"],
     "practice": ["practica", "practicar"],
     "interviewPrep": ["entrevista"],
-    "postulaTuDone": ["hecho", "postulatu"]
+    "postulaTuDone": ["hecho", "postulatu"],
+    "shadowRules": ["sombra"]
   },
   "emailNouns": ["correos", "correo"]
 }

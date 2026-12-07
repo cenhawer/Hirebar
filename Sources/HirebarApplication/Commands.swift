@@ -72,7 +72,7 @@ extension Controller {
         case .approve, .discard, .status, .agents, .resume, .keepPaused, .autoSend, .autoSendConfirm, .autoSendCancel:
             performControl(command)
         case .followUps, .weeklyReport, .regenerateCV, .note, .agentSwitch, .runAgent, .search, .practice, .interviewPrep,
-            .postulaTuDone:
+            .postulaTuDone, .shadowRules:
             performRoutine(command)
         case .publish, .post, .video, .remake: performContent(command)
         case .achievement, .jobChange, .skill, .skills: performProfile(command)
@@ -107,6 +107,7 @@ extension Controller {
         case .practice: handlePractice(command.words)
         case .interviewPrep: runInterviewPrep(command.rest)
         case .postulaTuDone: markPostulaTuDone(command.argument ?? command.rest)
+        case .shadowRules: chooseShadow(command.argument ?? command.rest)
         default: reply(Self.help)
         }
     }

@@ -58,6 +58,7 @@ public final class Scheduler {
         cleanUpWeekly(now)
         sendPostulaTuDigest(now)
         sendDailySummary(now)
+        if stores.agents.load(.jobs).enabled { controller?.sendShadowSummaryIfDue(hour: policy.horaSombra) }
         onChange?()
     }
 

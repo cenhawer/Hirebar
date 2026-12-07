@@ -233,12 +233,14 @@ public struct ScannerMiss: Codable, Equatable, Sendable {
     public let title: String
     public let url: String
     public let rule: String
+    public let reason: String
 
     public static let unknownRule = "?"
 
-    public init(title: String, url: String, rule: JobRule?) {
+    public init(title: String, url: String, rule: JobRule?, reason: String = "") {
         self.title = title
         self.url = url
         self.rule = rule?.rawValue ?? Self.unknownRule
+        self.reason = reason
     }
 }

@@ -59,6 +59,7 @@ public struct EnginePolicy: Decodable, Sendable {
         public let horaLimpiezaDomingo: Int
         public let horaPostulaTu: Int
         public let horaResumenDiario: Int
+        public let horaSombra: Int
 
         public var tick: TimeInterval { TimeInterval(revisionSegundos) }
         public var tolerance: TimeInterval { TimeInterval(toleranciaSegundos) }
@@ -82,7 +83,8 @@ public struct EnginePolicy: Decodable, Sendable {
         let policy = try JSONDecoder().decode(EnginePolicy.self, from: data)
         guard policy.schemaVersion == supportedSchemaVersion else { throw ResourceFailure.unsupportedVersion(policy.schemaVersion) }
         guard policy.positiveValues.allSatisfy({ $0 > 0 }), (0...23).contains(policy.programador.horaLimpiezaDomingo),
-            (0...23).contains(policy.programador.horaPostulaTu), (0...23).contains(policy.programador.horaResumenDiario)
+            (0...23).contains(policy.programador.horaPostulaTu), (0...23).contains(policy.programador.horaResumenDiario),
+            (0...23).contains(policy.programador.horaSombra)
         else {
             throw ResourceFailure.invalidValues
         }

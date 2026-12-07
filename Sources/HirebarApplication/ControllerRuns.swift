@@ -136,7 +136,10 @@ extension Controller {
                 stores.batches.upsert(batch)
             }
             let startedReview = report(batchId, mode: mode, code: code, output: output)
-            if acts { verify(batchId, mode: mode) }
+            if acts {
+                let verification = verify(batchId, mode: mode)
+                if mode == .jobs { recordAgentDiscards(batch: batchId, verification: verification) }
+            }
             guard !startedReview else { return }
         }
         advanceQueue()

@@ -31,6 +31,7 @@ extension Repositories {
             contentTemplates: files.contentTemplates,
             metrics: files.metrics, profile: files.profile, quotas: files.quotas, portals: files.portals,
             prospecting: files.prospecting, runState: runState, workspace: workspace, practice: files.practice,
-            executionState: files.executionState, postulaTu: files.postulaTu, dailySummary: files.dailySummary)
+            executionState: files.executionState, postulaTu: files.postulaTu, dailySummary: files.dailySummary,
+            shadow: files.shadow)
     }
 }

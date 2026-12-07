@@ -31,6 +31,7 @@ public enum CommandKind: String, CaseIterable, Codable, Sendable {
     case help
     case interviewPrep
     case postulaTuDone
+    case shadowRules
 }
 
 public enum ListTarget: Equatable, Sendable {

@@ -57,6 +57,7 @@ public struct FileMetricsRepository: MetricsRepository {
     public init() {}
     public func bump(_ mode: Mode, _ key: String, _ amount: Int) { Metrics.bump(mode, key, amount) }
     public func event(_ text: String) { Metrics.event(text) }
+    public func recordScannerMisses(_ misses: [ScannerMiss], week: String) { Metrics.recordScannerMisses(misses, week: week) }
 }
 
 public struct FileProfileRepository: ProfileRepository {
@@ -133,6 +134,6 @@ extension Repositories {
             runState: FileRunStateRepository(claimRetention: retention.claims),
             workspace: FileWorkspaceRepository(retention: retention), practice: FilePracticeLogRepository(),
             executionState: FileExecutionStateStore.standard, postulaTu: FilePostulaTuRepository(),
-            dailySummary: FileDailySummaryRepository())
+            dailySummary: FileDailySummaryRepository(), shadow: FileShadowRepository())
     }
 }

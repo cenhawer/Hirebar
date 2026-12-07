@@ -112,6 +112,7 @@ public struct AgentSettings: Codable, Sendable {
     public var autoApprove: Bool
     public var practice = false
     public var reviewEnabled = false
+    public var englishChat = true
     public var searchEveryMinutes: Int?
     public var dailyLimit: Int?
     public var tasks: [AgentTask]
@@ -131,7 +132,7 @@ public struct AgentSettings: Codable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, purpose, enabled, autoApprove, practice, reviewEnabled, searchEveryMinutes, dailyLimit, tasks
+        case id, name, purpose, enabled, autoApprove, practice, reviewEnabled, englishChat, searchEveryMinutes, dailyLimit, tasks
     }
 
     public init(from decoder: Decoder) throws {
@@ -145,6 +146,7 @@ public struct AgentSettings: Codable, Sendable {
         autoApprove = try c.decodeIfPresent(Bool.self, forKey: .autoApprove) ?? base.autoApprove
         practice = try c.decodeIfPresent(Bool.self, forKey: .practice) ?? false
         reviewEnabled = try c.decodeIfPresent(Bool.self, forKey: .reviewEnabled) ?? false
+        englishChat = try c.decodeIfPresent(Bool.self, forKey: .englishChat) ?? true
         searchEveryMinutes = try c.decodeIfPresent(Int.self, forKey: .searchEveryMinutes) ?? base.searchEveryMinutes
         dailyLimit = try c.decodeIfPresent(Int.self, forKey: .dailyLimit) ?? base.dailyLimit
         tasks = try c.decodeIfPresent([AgentTask].self, forKey: .tasks) ?? base.tasks
@@ -188,7 +190,7 @@ public struct AgentSettings: Codable, Sendable {
                 enabled: config.freelanceOn, autoApprove: config.autoFreelance,
                 searchEveryMinutes: config.freelanceMinutes, dailyLimit: 12,
                 tasks: [
-                    AgentTask(mode: .followUp, hours: [10, 16], windowHours: 3),
+                    AgentTask(mode: .followUp, hours: [8, 10, 12, 14, 16, 18, 20], windowHours: 2),
                     AgentTask(mode: .portalScanFreelance, hours: [9, 13, 17]),
                 ])
         case .clients:

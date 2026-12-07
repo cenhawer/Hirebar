@@ -7,13 +7,16 @@ private let log = Log(.telegram)
 public final class Telegram: @unchecked Sendable {
     let secrets: SecretStore
     let offsets: ChatOffsetStore
+    let keychainAccount: String
 
-    public init(secrets: SecretStore, offsets: ChatOffsetStore) {
+    public init(secrets: SecretStore, offsets: ChatOffsetStore, keychainAccount: String = Telegram.workKeychainAccount) {
         self.secrets = secrets
         self.offsets = offsets
+        self.keychainAccount = keychainAccount
     }
 
-    static let keychainAccount = "telegram-bot"
+    public static let workKeychainAccount = "telegram-bot"
+    public static let socialKeychainAccount = "telegram-bot-redes"
     static let tokenPattern = "^\\d{5,}:[A-Za-z0-9_-]{30,}$"
     static let unauthorizedCode = 401
     static let notFoundCode = 404
@@ -65,7 +68,7 @@ public final class Telegram: @unchecked Sendable {
 
     @discardableResult
     public func removeToken() -> Bool {
-        guard secrets.delete(Self.keychainAccount) else { return false }
+        guard secrets.delete(keychainAccount) else { return false }
         offsets.saveChatOffset(0)
         markRejected(false)
         reloadToken()
@@ -90,7 +93,7 @@ public final class Telegram: @unchecked Sendable {
     }
 
     public func reloadToken() {
-        let value = secrets.secret(for: Self.keychainAccount)
+        let value = secrets.secret(for: keychainAccount)
         lock.lock()
         cachedToken = value
         lock.unlock()
@@ -98,7 +101,7 @@ public final class Telegram: @unchecked Sendable {
 
     @discardableResult
     public func saveToken(_ token: String) -> Bool {
-        guard secrets.save(token, for: Self.keychainAccount) else { return false }
+        guard secrets.save(token, for: keychainAccount) else { return false }
         offsets.saveChatOffset(0)
         markRejected(false)
         reloadToken()

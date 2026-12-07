@@ -35,12 +35,15 @@ public protocol ContentAccountRepository: Sendable {
     func takeChangeRequest(_ account: ContentAccount) -> String
     func requestChange(_ account: ContentAccount, _ note: String)
     func discardDraft(_ account: ContentAccount, at date: Date)
+    func restoreLastPublished(_ account: ContentAccount, adding sections: [String]) -> Bool
     func draftText(_ account: ContentAccount) -> String?
     func videoDescription(_ account: ContentAccount) -> String?
     func hasVideoScript(_ account: ContentAccount) -> Bool
     func latestRecording(_ account: ContentAccount) -> URL?
+    func latestRecordings(_ account: ContentAccount) -> [URL]
     func slideImages(_ account: ContentAccount) -> [URL]
     func videoPreview(_ account: ContentAccount) -> URL?
+    func finalVideo(_ account: ContentAccount) -> URL?
 }
 
 public protocol ContentTemplateRepository: Sendable {
@@ -52,6 +55,12 @@ public protocol ContentTemplateRepository: Sendable {
 public protocol MetricsRepository: Sendable {
     func bump(_ mode: Mode, _ key: String, _ amount: Int)
     func event(_ text: String)
+    func recordScannerMisses(_ misses: [ScannerMiss], week: String)
+}
+
+public protocol ShadowRepository: Sendable {
+    func load() -> ShadowState?
+    func save(_ state: ShadowState) throws
 }
 
 public protocol ProfileRepository: Sendable {
@@ -61,6 +70,7 @@ public protocol ProfileRepository: Sendable {
     func effectiveSearch() -> SearchProfile
     func pastEmployers() -> [String]
     func achievements() -> [String]
+    func clientSignature() -> ClientSignature
     func appendChangeRequest(_ kind: String, _ text: String, at date: Date)
     func changeRequests() -> String
     func clearChangeRequests()
@@ -109,6 +119,34 @@ public protocol PortalRepository: Sendable {
     func active(for agent: AgentKind) -> [CustomPortal]
 }
 
+public protocol PostulaTuRepository: Sendable {
+    func load() -> [PostulaTuEntry]
+    func add(_ entries: [PostulaTuEntry])
+    func markSent(_ id: String, at date: Date) -> PostulaTuEntry?
+}
+
+public struct DailySummarySnapshot: Sendable, Equatable {
+    public let jobsByPortal: [String: Int]
+    public let freelanceByPortal: [String: Int]
+    public let replies: Int
+
+    public init(jobsByPortal: [String: Int], freelanceByPortal: [String: Int], replies: Int) {
+        self.jobsByPortal = jobsByPortal
+        self.freelanceByPortal = freelanceByPortal
+        self.replies = replies
+    }
+
+    public var jobsTotal: Int { jobsByPortal.values.reduce(0, +) }
+    public var freelanceTotal: Int { freelanceByPortal.values.reduce(0, +) }
+}
+
+public protocol DailySummaryRepository: Sendable {
+    func recordSent(mode: Mode, platform: String, batch: String, itemId: String, at date: Date)
+    func recordReplies(_ count: Int, at date: Date)
+    func today(at date: Date) -> DailySummarySnapshot
+    func week(at date: Date) -> DailySummarySnapshot
+}
+
 public struct Repositories: Sendable {
     public let config: ConfigRepository
     public let batches: BatchRepository
@@ -124,6 +162,9 @@ public struct Repositories: Sendable {
     public let workspace: WorkspaceRepository
     public let practice: PracticeLogRepository
     public let executionState: ExecutionStateStore
+    public let postulaTu: PostulaTuRepository
+    public let dailySummary: DailySummaryRepository
+    public let shadow: ShadowRepository
 
     public init(
         config: ConfigRepository,
@@ -139,7 +180,10 @@ public struct Repositories: Sendable {
         runState: RunStateRepository,
         workspace: WorkspaceRepository,
         practice: PracticeLogRepository,
-        executionState: ExecutionStateStore
+        executionState: ExecutionStateStore,
+        postulaTu: PostulaTuRepository,
+        dailySummary: DailySummaryRepository,
+        shadow: ShadowRepository
     ) {
         self.config = config
         self.batches = batches
@@ -155,5 +199,8 @@ public struct Repositories: Sendable {
         self.workspace = workspace
         self.practice = practice
         self.executionState = executionState
+        self.postulaTu = postulaTu
+        self.dailySummary = dailySummary
+        self.shadow = shadow
     }
 }

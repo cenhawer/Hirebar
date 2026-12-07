@@ -1,5 +1,6 @@
 {
   "freelance": {
+    "acceptsEnglishChat": true,
     "aiWords": [
       "ia",
       "inteligencia artificial",
@@ -11,6 +12,55 @@
       "agentes de ia",
       "agente ia"
     ],
+    "englishChat": {
+      "voiceWords": [
+        "phone call",
+        "video call",
+        "videocall",
+        "voice call",
+        "quick call",
+        "short call",
+        "on a call",
+        "call with me",
+        "call with you",
+        "call with us",
+        "zoom call",
+        "zoom calls",
+        "zoom meeting",
+        "zoom meetings",
+        "on zoom",
+        "via zoom",
+        "over zoom",
+        "google meet",
+        "meet call",
+        "skype",
+        "interview",
+        "interviews",
+        "meeting with",
+        "weekly meeting",
+        "weekly meetings",
+        "daily meeting",
+        "daily meetings",
+        "team meeting",
+        "team meetings",
+        "online meeting",
+        "video meeting",
+        "daily standup",
+        "daily standups",
+        "standup",
+        "standups",
+        "fluent english",
+        "native english",
+        "native speaker",
+        "spoken english",
+        "speak english",
+        "verbal communication",
+        "voice communication",
+        "talk on the phone"
+      ]
+    },
+    "freelancerPageSize": 100,
+    "freelancerPages": 5,
     "frontendOnly": [
       "react",
       "next.js",
@@ -317,11 +367,6 @@
       "rpa",
       "mainframe",
       "ruby",
-      "staff",
-      "principal",
-      "arquitecto",
-      "arquitecta",
-      "architect",
       "hibrido",
       "hybrid",
       "presencial",
@@ -468,7 +513,7 @@
       "ingeniero-desarrollo-software",
       "desarrollador-web"
     ],
-    "maxYearsRequired": 5,
+    "maxYearsRequired": 6,
     "minSalaryCOP": 5000000,
     "minSalaryUSD": 1200,
     "otherStack": [
@@ -501,9 +546,92 @@
       "gradle"
     ],
     "portals": {
+      "computrabajoPages": 3,
       "elempleoMaxAgeMinutes": 4320,
+      "elempleoPages": 3,
       "getOnBoardMaxAgeMinutes": 4320,
-      "magnetoMaxAgeDays": 7
+      "getOnBoardPages": 2,
+      "linkedInContractWindowHours": 24,
+      "linkedInJobWindowHours": 24,
+      "linkedInPages": 5,
+      "magnetoMaxAgeDays": 7,
+      "magnetoPages": 3
+    },
+    "rules": {
+      "companyTenure": [
+        " empresa ",
+        " compania ",
+        " trayectoria ",
+        " somos ",
+        " llevamos "
+      ],
+      "englishMentions": [
+        " ingles ",
+        " english ",
+        " bilingue ",
+        " bilingual "
+      ],
+      "englishWaivers": [
+        " no se requiere ingles ",
+        " no requiere ingles ",
+        " no requerimos ingles ",
+        " sin ingles ",
+        " ingles no es necesario ",
+        " ingles no es requisito ",
+        " no es necesario el ingles ",
+        " no necesitas ingles ",
+        " clases de ingles ",
+        " cursos de ingles ",
+        " ingles no requerido ",
+        " ingles opcional "
+      ],
+      "infraOnly": [
+        "vmware",
+        "vsphere",
+        "vcloud",
+        "vcenter",
+        "esxi",
+        "cableado estructurado",
+        "redes y seguridad",
+        "administrador de redes",
+        "mesa de ayuda",
+        "soporte en sitio"
+      ],
+      "maxAgeDays": 7,
+      "maxApplicants": 200,
+      "negations": [
+        " no",
+        " sin",
+        " ni"
+      ],
+      "presenceRequired": [
+        " hibrido ",
+        " hibrida ",
+        " hybrid ",
+        " on site ",
+        " onsite ",
+        " modalidad presencial ",
+        " trabajo presencial ",
+        " 100 presencial ",
+        " presencial obligatori",
+        " presencialidad ",
+        " dias en oficina ",
+        " dias en la oficina ",
+        " dias a la semana en oficina ",
+        " dias a la semana en la oficina ",
+        " dias presenciales ",
+        " asistir a la oficina ",
+        " asistencia a la oficina "
+      ],
+      "shadowDays": 7,
+      "shadowSample": 20,
+      "tenureWindow": 40
+    },
+    "scoringWeights": {
+      "careerFit": 25,
+      "experience": 25,
+      "location": 25,
+      "skills": 25
     },
     "screening": {
       "backendRoles": [
@@ -663,12 +791,6 @@
         "experiencia",
         "que"
       ]
-    },
-    "scoringWeights": {
-      "careerFit": 25,
-      "experience": 25,
-      "location": 25,
-      "skills": 25
     },
     "strong": [
       "node",

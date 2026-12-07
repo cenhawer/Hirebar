@@ -48,12 +48,14 @@ public struct ExecutionGuard: Sendable {
         batch: String,
         approvedBy: Approver,
         agent: AgentID,
-        dailyLimit: Int?
+        dailyLimit: Int?,
+        consented: Set<ActionKind> = []
     ) throws -> ExecutionPlan {
         let moment = now()
         let items = proposals.map { ApprovedItem(proposal: $0, batch: batch, approvedAt: moment, approvedBy: approvedBy) }
         let contacted = Set(store.contactedTargets(agent: agent).map { $0.normalized(using: rules) })
-        let held = approvedBy == .autoSend ? items.filter { needsPerson($0.proposal, contacted: contacted) } : []
+        let held =
+            approvedBy == .autoSend ? items.filter { needsPerson($0.proposal, contacted: contacted, consented: consented) } : []
         let eligible = items.filter { !held.contains($0) }
         let plan = ExecutionPlanner.plan(eligible, remainingQuota: remainingQuota(of: agent, dailyLimit: dailyLimit))
         if plan.now.isEmpty {
@@ -98,8 +100,9 @@ public struct ExecutionGuard: Sendable {
         return verification
     }
 
-    func needsPerson(_ proposal: Proposal, contacted: Set<Target>) -> Bool {
+    func needsPerson(_ proposal: Proposal, contacted: Set<Target>, consented: Set<ActionKind> = []) -> Bool {
         if proposal.action.alwaysNeedsApproval { return true }
+        if proposal.action.needsStandingConsent { return !consented.contains(proposal.action) }
         return proposal.action.requiresPriorContact && !contacted.contains(proposal.target.normalized(using: rules))
     }
 }

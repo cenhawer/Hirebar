@@ -25,12 +25,14 @@ extension Repositories {
         runState: RunStateRepository = MemoryRunState(), workspace: WorkspaceRepository = RecordingWorkspace()
     ) -> Repositories {
         let files = Repositories.files(
-            searchDefaults: Controller.repositorySearchDefaults, retention: Controller.repositoryRetention)
+            searchDefaults: Controller.repositorySearchDefaults, retention: Controller.repositoryRetention,
+            networks: Controller.repositoryNetworks)
         return Repositories(
             config: files.config, batches: files.batches, agents: files.agents, contentAccounts: files.contentAccounts,
             contentTemplates: files.contentTemplates,
             metrics: files.metrics, profile: files.profile, quotas: files.quotas, portals: files.portals,
             prospecting: files.prospecting, runState: runState, workspace: workspace, practice: files.practice,
-            executionState: files.executionState)
+            executionState: files.executionState, postulaTu: files.postulaTu, dailySummary: files.dailySummary,
+            shadow: files.shadow)
     }
 }

@@ -17,19 +17,24 @@ public enum WorkspaceMigration {
     }
 
     public static func run(
-        defaults: UserDefaults = .standard, runState: FileRunStateRepository, upgrades: WorkspaceUpgrades?, at date: Date = Date()
+        defaults: UserDefaults = .standard, runState: FileRunStateRepository, upgrades: WorkspaceUpgrades?,
+        networks: NetworkCatalog? = nil, at date: Date = Date()
     ) {
         Paths.ensure()
-        for file in versionedFiles(upgrades: upgrades) { upgrade(file, at: date) }
+        for file in versionedFiles(upgrades: upgrades, networks: networks) { upgrade(file, at: date) }
         moveDefaults(defaults, into: runState)
     }
 
-    static func versionedFiles(upgrades: WorkspaceUpgrades?) -> [VersionedFile] {
+    static func versionedFiles(upgrades: WorkspaceUpgrades?, networks: NetworkCatalog? = nil) -> [VersionedFile] {
         let agents = (try? FileManager.default.contentsOfDirectory(at: AgentStore.folder, includingPropertiesForKeys: nil)) ?? []
         let loosening = upgrades?.freelanceMasAbierto
+        let schedule = upgrades?.seguimientoCada2Horas
         return [
             VersionedFile(url: Paths.config), VersionedFile(url: Profile.url),
-            VersionedFile(url: ContentAccountStore.url, listKey: ContentAccountStore.listKey),
+            VersionedFile(url: ContentAccountStore.url, listKey: ContentAccountStore.listKey) { root, version in
+                guard version < WorkspaceSchema.contentNetworks else { return root }
+                return ContentAccountsUpgrade.networks(root, catalog: networks)
+            },
             VersionedFile(url: Paths.searchProfile) { root, version in
                 guard let loosening, version < WorkspaceSchema.freelanceLoosening else { return root }
                 return FreelanceLoosening.searchProfile(root, with: loosening)
@@ -37,8 +42,14 @@ public enum WorkspaceMigration {
         ]
             + agents.filter { $0.pathExtension == "json" }.map { url in
                 VersionedFile(url: url) { root, version in
-                    guard let loosening, version < WorkspaceSchema.freelanceLoosening else { return root }
-                    return FreelanceLoosening.agent(root, with: loosening)
+                    var root = root
+                    if let loosening, version < WorkspaceSchema.freelanceLoosening {
+                        root = FreelanceLoosening.agent(root, with: loosening)
+                    }
+                    if let schedule, version < WorkspaceSchema.followUpSchedule {
+                        root = FollowUpSchedule.agent(root, with: schedule)
+                    }
+                    return root
                 }
             }
     }

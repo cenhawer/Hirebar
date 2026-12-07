@@ -9,15 +9,23 @@ public struct Notifier: Sendable {
     let desktop: DesktopNotifications
     let config: ConfigRepository
     let batches: BatchRepository
+    let destination: ChatDestination
 
-    public init(chat: ChatChannel, desktop: DesktopNotifications, config: ConfigRepository, batches: BatchRepository) {
+    public init(
+        chat: ChatChannel, desktop: DesktopNotifications, config: ConfigRepository, batches: BatchRepository,
+        destination: ChatDestination = .work
+    ) {
         self.chat = chat
         self.desktop = desktop
         self.config = config
         self.batches = batches
+        self.destination = destination
     }
 
-    public var chatId: Int64 { config.load().chatId }
+    public var chatId: Int64 {
+        let current = config.load()
+        return destination == .work ? current.chatId : current.socialChatId
+    }
 
     public var canUseTelegram: Bool {
         chat.isConfigured && !chat.tokenRejected && chatId != 0
@@ -25,7 +33,7 @@ public struct Notifier: Sendable {
 
     nonisolated static let messageLimit = 3800
 
-    public func announce(_ batch: Batch, title: String, footer: String) {
+    public func announce(_ batch: Batch, title: String, footer: String, urgent: Bool = false, urgentBody: String = "") {
         var blocks = [title]
         for (index, item) in batch.items.enumerated() {
             let lines = ["\(index + 1). [\(item.kind)] \(item.title)", item.detail] + (item.url.isEmpty ? [] : [item.url])
@@ -42,6 +50,7 @@ public struct Notifier: Sendable {
                         """))
             return
         }
+        if urgent { desktop.show(title: title, body: urgentBody.isEmpty ? footer : urgentBody) }
         let label = batch.mode == .jobs ? String(localized: "Sí, postular a todas") : String(localized: "Sí, enviar todas")
         let chatId = chatId
         sendInOrder(messages, chatId: chatId, buttons: [[(label, "si:\(batch.id)"), ("No", "no:\(batch.id)")]]) { id in

@@ -12,6 +12,7 @@ public struct Config: Codable, Sendable {
     public var sources: [String: Bool] = [:]
     public var channelOwner: ChannelOwner?
     public var botUsername = ""
+    public var socialChannel: SocialChannel?
     public var autoFreelance = false
     public var autoJobs = false
     public var autoEmails = false
@@ -26,7 +27,7 @@ public struct Config: Codable, Sendable {
     public init() {}
 
     enum CodingKeys: String, CodingKey {
-        case ownerName, sources, channelOwner, botUsername, autoFreelance, autoJobs, autoEmails
+        case ownerName, sources, channelOwner, botUsername, socialChannel, autoFreelance, autoJobs, autoEmails
         case freelanceMinutes, jobMinutes, aiEngine, updated, verifiedEngine, setupDismissed, gmailAddress
     }
 
@@ -43,10 +44,11 @@ public struct Config: Codable, Sendable {
         sources = try container.decodeIfPresent([String: Bool].self, forKey: .sources) ?? [:]
         channelOwner = (try? container.decodeIfPresent(ChannelOwner.self, forKey: .channelOwner)) ?? nil
         botUsername = try container.decodeIfPresent(String.self, forKey: .botUsername) ?? ""
+        socialChannel = (try? container.decodeIfPresent(SocialChannel.self, forKey: .socialChannel)) ?? nil
         autoFreelance = try container.decodeIfPresent(Bool.self, forKey: .autoFreelance) ?? false
         autoJobs = try container.decodeIfPresent(Bool.self, forKey: .autoJobs) ?? false
         autoEmails = try container.decodeIfPresent(Bool.self, forKey: .autoEmails) ?? false
-        freelanceMinutes = max(15, try container.decodeIfPresent(Int.self, forKey: .freelanceMinutes) ?? 20)
+        freelanceMinutes = max(10, try container.decodeIfPresent(Int.self, forKey: .freelanceMinutes) ?? 20)
         jobMinutes = max(20, try container.decodeIfPresent(Int.self, forKey: .jobMinutes) ?? 30)
         aiEngine = try container.decodeIfPresent(AIEngineSettings.self, forKey: .aiEngine) ?? AIEngineSettings()
         updated = try container.decodeIfPresent(String.self, forKey: .updated) ?? ""
@@ -70,6 +72,8 @@ public struct Config: Codable, Sendable {
     }
 
     public var chatId: Int64 { channelOwner?.chatId ?? 0 }
+
+    public var socialChatId: Int64 { channelOwner == nil ? 0 : socialChannel?.chatId ?? 0 }
 
     public func isEnabled(_ source: String) -> Bool { sources[source] ?? true }
 

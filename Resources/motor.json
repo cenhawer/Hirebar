@@ -14,7 +14,7 @@
     "empleo": {
       "primeraBusquedaSegundos": 300,
       "vistosDias": 21,
-      "revisadasPorBusqueda": 15,
+      "revisadasPorBusqueda": 40,
       "fuertesPorLista": 6,
       "retoPorLista": 2
     },
@@ -28,6 +28,13 @@
     "revisionSegundos": 60,
     "toleranciaSegundos": 10,
     "primeraRevisionSegundos": 120,
-    "horaLimpiezaDomingo": 19
+    "horaLimpiezaDomingo": 19,
+    "carruselDespuesHoras": 4,
+    "carruselSilencioDesde": 22,
+    "carruselSilencioHasta": 7,
+    "carruselHoraAlterna": 12,
+    "horaPostulaTu": 19,
+    "horaResumenDiario": 20,
+    "horaSombra": 19
   }
 }

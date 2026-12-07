@@ -26,13 +26,29 @@ extension CommandVocabularyFile {
 }
 
 extension TargetRulesFile {
-    public static func load(from url: URL) throws -> TargetRules { try decode(Data(contentsOf: url)) }
-    public static func bundled(in bundle: Bundle = .main) -> TargetRules {
-        guard let rules = try? decode(BundledResource.data(fileName, in: bundle)) else {
+    public static func load(from url: URL, networks: [ContentNetwork]) throws -> TargetRules {
+        try decode(Data(contentsOf: url), networks: networks)
+    }
+    public static func bundled(in bundle: Bundle = .main, networks: [ContentNetwork]) -> TargetRules {
+        guard let rules = try? decode(BundledResource.data(fileName, in: bundle), networks: networks) else {
             log.write("Destinos: no encontré \(fileName).json en la app; comparo los enlaces completos")
-            return fallback
+            return fallback(networks: networks)
         }
         return rules
+    }
+}
+
+extension NetworkCatalog {
+    public static func load(from url: URL) throws -> NetworkCatalog { try decode(Data(contentsOf: url)) }
+    public static func bundled(in bundle: Bundle = .main) throws -> NetworkCatalog {
+        try decode(BundledResource.data(fileName, in: bundle))
+    }
+}
+
+extension VoiceSettings {
+    public static func load(from url: URL) throws -> VoiceSettings { try decode(Data(contentsOf: url)) }
+    public static func bundled(in bundle: Bundle = .main) throws -> VoiceSettings {
+        try decode(BundledResource.data(fileName, in: bundle))
     }
 }
 
@@ -66,10 +82,13 @@ extension WorkspaceUpgrades {
 
 extension EngineResources {
     public static func bundled(in bundle: Bundle = .main) throws -> EngineResources {
-        EngineResources(
-            targetRules: TargetRulesFile.bundled(in: bundle), commands: try? CommandVocabularyFile.bundled(in: bundle),
+        let networks = try NetworkCatalog.bundled(in: bundle)
+        return EngineResources(
+            targetRules: TargetRulesFile.bundled(in: bundle, networks: networks.networks),
+            commands: try? CommandVocabularyFile.bundled(in: bundle),
             channel: try? ChannelSettings.bundled(in: bundle), policy: try EnginePolicy.bundled(in: bundle),
             searchDefaults: try SearchProfile.bundledDefaults(in: bundle), retention: try RetentionPolicy.bundled(in: bundle),
+            networks: networks, voice: try VoiceSettings.bundled(in: bundle),
             release: try? GitHubReleaseSettings.bundled(in: bundle), upgrades: try WorkspaceUpgrades.bundled(in: bundle))
     }
 }

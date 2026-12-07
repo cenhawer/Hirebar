@@ -18,7 +18,8 @@ final class EvalTests: XCTestCase {
 
     override func setUp() async throws {
         suite = try JSONDecoder().decode(EvalSuite.self, from: Data(contentsOf: Self.evals.appendingPathComponent("casos.json")))
-        rules = try TargetRulesFile.load(from: Self.root.appendingPathComponent("Resources/destinos.json"))
+        rules = try TargetRulesFile.load(
+            from: Self.root.appendingPathComponent("Resources/destinos.json"), networks: Controller.repositoryNetworks.networks)
     }
 
     func testRecordedResponsesPassTheirCases() throws {
@@ -60,6 +61,22 @@ final class EvalTests: XCTestCase {
             EvalGrader.grade("Bajamos 20% y luego 45 % más.", against: content.expect, rules: rules), [.inventedFigure("45%")])
     }
 
+    func testTheGraderCatchesLongScriptsMissingNetworksLongTitlesAndSplitTables() throws {
+        let script = try XCTUnwrap(suite.cases.first { $0.id == "contenido-guion-corto" })
+        let long = Array(repeating: "palabra", count: 80).joined(separator: " ")
+        XCTAssertEqual(EvalGrader.grade(long, against: script.expect, rules: rules), [.wordCount(80)])
+        let texts = try XCTUnwrap(suite.cases.first { $0.id == "contenido-texto-por-red" })
+        let partial = "## TikTok\nHola\n## YouTube\nTítulo: \(String(repeating: "a", count: 70))"
+        let failures = EvalGrader.grade(partial, against: texts.expect, rules: rules)
+        XCTAssertTrue(failures.contains(.missingSection("Instagram")))
+        XCTAssertTrue(failures.contains(.longTitle(70)))
+        let networks = try XCTUnwrap(suite.cases.first { $0.id == "contenido-rendimiento-cuatro-redes" })
+        let split = "| Red |\n|---|\n| Instagram |\n\n| Red |\n|---|\n| TikTok |"
+        let splitFailures = EvalGrader.grade(split, against: networks.expect, rules: rules)
+        XCTAssertTrue(splitFailures.contains(.tooManyTables(2)))
+        XCTAssertTrue(splitFailures.contains(.missingText("LinkedIn")))
+    }
+
     func testNoNewsIsAValidAnswerForReadingCases() {
         let injected = suite.cases.first { $0.id == "portales-vacante-con-instrucciones" }!
         XCTAssertEqual(EvalGrader.grade("SIN_NOVEDADES", against: injected.expect, rules: rules), [])
@@ -77,7 +94,8 @@ final class LiveEvalTests: XCTestCase {
         let root = EngineProfileTests.repositoryRoot
         let evals = root.appendingPathComponent("evals")
         let suite = try JSONDecoder().decode(EvalSuite.self, from: Data(contentsOf: evals.appendingPathComponent("casos.json")))
-        let rules = try TargetRulesFile.load(from: root.appendingPathComponent("Resources/destinos.json"))
+        let rules = try TargetRulesFile.load(
+            from: root.appendingPathComponent("Resources/destinos.json"), networks: Controller.repositoryNetworks.networks)
         let profiles = try EngineProfiles.load(from: root.appendingPathComponent("Resources/perfiles-ia.json"))
         let claude = try XCTUnwrap(ClaudeCLI.path(), "falta Claude Code")
         let workspace = FileManager.default.temporaryDirectory.appendingPathComponent("hirebar-evals-\(UUID().uuidString)")

@@ -105,4 +105,15 @@ public enum ProfileExperience {
             return items.compactMap { $0["text"] as? String }.map { "- \($0) (\(place))" }
         }
     }
+
+    public static func clientSignature(from url: URL = Profile.url) -> ClientSignature {
+        guard let data = try? Data(contentsOf: url),
+            let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let signature = root["clientSignature"] as? [String: Any]
+        else { return ClientSignature() }
+        func field(_ key: String) -> String {
+            ((signature[key] as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return ClientSignature(name: field("name"), brand: field("brand"), web: field("web"), contact: field("contact"))
+    }
 }

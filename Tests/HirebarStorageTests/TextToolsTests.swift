@@ -21,6 +21,11 @@ final class TextToolsTests: XCTestCase {
         XCTAssertEqual(TextTools.decodeEntities("Dise&ntilde;o &amp; API &#233;"), "Diseño & API é")
     }
 
+    func testDecodeEntitiesHandlesHexadecimalEntities() {
+        XCTAssertEqual(TextTools.decodeEntities("Automatizaci&#xF3;n"), "Automatización")
+        XCTAssertEqual(TextTools.decodeEntities("Automatizaci&#xf3;n"), "Automatización")
+    }
+
     func testBatchIsManual() {
         XCTAssertTrue(Batch(mode: .followUp, status: .running, manual: true).isManual)
         XCTAssertFalse(Batch(mode: .freelance, status: .pending).isManual)

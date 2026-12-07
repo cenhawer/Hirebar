@@ -1,4 +1,5 @@
 import AppKit
+import HirebarApplication
 import HirebarDomain
 import HirebarMedia
 import HirebarNotifications
@@ -9,27 +10,32 @@ import SwiftUI
 
 struct ContentAccountsEditor: View {
     @Binding var accounts: [EditableAccount]
+    let networks: NetworkCatalog
+    let voice: VoiceSettingsModel
 
     var body: some View {
         Form {
+            VoiceSettingsSection(model: voice)
             Section {
                 Text(
                     """
-                    Cada cuenta recibe sus propias publicaciones con imágenes, con su nombre y sus colores. Por \
-                    ejemplo, una para tu empresa en Instagram y otra para ti en LinkedIn. En Telegram: \"post \
-                    <identificador>\" y \"publica <identificador>\".
+                    Cada cuenta recibe sus propias publicaciones con imágenes, con su nombre y sus colores, y se \
+                    publica en las redes que marques. En Telegram: \"post <identificador>\" y \"publica \
+                    <identificador>\".
                     """
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 Button {
-                    accounts.append(EditableAccount(account: ContentAccount(id: "cuenta-\(accounts.count + 1)")))
+                    let newNetworks = networks.networks.map { NetworkAccount(network: $0) }
+                    accounts.append(
+                        EditableAccount(account: ContentAccount(id: "cuenta-\(accounts.count + 1)", networks: newNetworks)))
                 } label: {
                     Label("Agregar cuenta", systemImage: "plus")
                 }
             }
             ForEach($accounts) { $item in
-                ContentAccountSection(account: $item.account, canRemove: accounts.count > 1) {
+                ContentAccountSection(account: $item.account, networks: networks, canRemove: accounts.count > 1) {
                     accounts.removeAll { $0.id == item.id }
                 }
             }
@@ -40,19 +46,24 @@ struct ContentAccountsEditor: View {
 
 struct ContentAccountSection: View {
     @Binding var account: ContentAccount
+    let networks: NetworkCatalog
     let canRemove: Bool
     let onRemove: () -> Void
 
     var body: some View {
         Section {
             Toggle("Prendida", isOn: $account.enabled)
-            Picker("Red", selection: $account.network) {
-                ForEach(ContentNetwork.allCases, id: \.self) { Text($0.title).tag($0) }
-            }
             TextField("Identificador (para Telegram)", text: $account.id, prompt: Text("empresa"))
             TextField("Nombre en las imágenes", text: $account.name, prompt: Text("Mi Empresa"))
             TextField("Línea bajo el nombre", text: $account.tagline, prompt: Text("Software a medida · Backend y nube"))
-            TextField("Usuario", text: $account.handle, prompt: Text("@mi_empresa"))
+            ForEach(networks.redes, id: \.id) { entry in
+                NetworkAccountRow(title: entry.titulo, entry: networkBinding(entry.network))
+            }
+            Toggle("Publicar solo, sin esperar \"publica\"", isOn: $account.autoPublish)
+            if account.autoPublish && !account.networksWithoutHandle.isEmpty {
+                Label("Las redes marcadas sin usuario no se publican.", systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+            }
             TextField("De qué habla y para quién", text: $account.focus, axis: .vertical)
                 .lineLimit(2...5)
             LabeledContent("Días") { DaysPicker(days: $account.days) }
@@ -61,12 +72,18 @@ struct ContentAccountSection: View {
                 FfmpegRequirement()
                 Toggle("Subtítulos palabra por palabra", isOn: $account.captions)
                 Text(
-                    """
-                    Te llega una vista previa sin voz y el guion. Respondes en Telegram con una nota de voz \
-                    leyéndolo y Hirebar te devuelve el video con tu voz, cuadrado escena por escena. Música de \
-                    fondo (opcional): pon un archivo musica.mp3 en la carpeta de la cuenta \
-                    (workspace/contenido/\(account.id)/).
-                    """
+                    account.hasVoice
+                        ? """
+                        Hirebar narra el guion con tu voz clonada (Ajustes → Contenido → Voz) y cuadra el video escena \
+                        por escena. Si la voz falla, te llega el guion para que lo grabes. Música de fondo (opcional): \
+                        pon un archivo musica.mp3 en la carpeta de la cuenta (workspace/contenido/\(account.id)/).
+                        """
+                        : """
+                        Te llega una vista previa sin voz y el guion. Respondes en Telegram con una nota de voz \
+                        leyéndolo y Hirebar te devuelve el video con tu voz, cuadrado escena por escena. Música de \
+                        fondo (opcional): pon un archivo musica.mp3 en la carpeta de la cuenta \
+                        (workspace/contenido/\(account.id)/).
+                        """
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -89,7 +106,7 @@ struct ContentAccountSection: View {
                 Button("Quitar esta cuenta", role: .destructive, action: onRemove)
             }
         } header: {
-            Label(account.title, systemImage: account.network == .instagram ? "camera" : "person.crop.rectangle")
+            Label(account.title, systemImage: "megaphone")
         } footer: {
             Text(
                 """
@@ -103,6 +120,18 @@ struct ContentAccountSection: View {
         }
     }
 
+    private func networkBinding(_ network: ContentNetwork) -> Binding<NetworkAccount> {
+        Binding(
+            get: { account.networks.first { $0.network == network } ?? NetworkAccount(network: network, enabled: false) },
+            set: { value in
+                if let index = account.networks.firstIndex(where: { $0.network == network }) {
+                    account.networks[index] = value
+                } else {
+                    account.networks.append(value)
+                }
+            })
+    }
+
     private var preset: Binding<String> {
         Binding(
             get: { PalettePreset.all.first { $0.palette == account.palette }?.id ?? "" },
@@ -110,37 +139,6 @@ struct ContentAccountSection: View {
                 guard let chosen = PalettePreset.all.first(where: { $0.id == id }) else { return }
                 account.palette = chosen.palette
                 account.style = chosen.style
-            })
-    }
-}
-
-struct DaysPicker: View {
-    @Binding var days: [String]
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(TaskEditor.days) { day in
-                Toggle(day.title, isOn: binding(day.id))
-                    .toggleStyle(.button)
-                    .controlSize(.small)
-            }
-        }
-    }
-
-    private var selected: Set<String> {
-        let names = Set(days.map { TextTools.normalize($0).trimmingCharacters(in: .whitespaces) })
-        if names.contains("todos") { return Set(TaskEditor.days.map(\.id)) }
-        if names.contains("habiles") { return TaskEditor.workdays.union(names.subtracting(["habiles"])) }
-        return names
-    }
-
-    private func binding(_ key: String) -> Binding<Bool> {
-        Binding(
-            get: { selected.contains(key) },
-            set: { on in
-                var chosen = selected
-                if on { chosen.insert(key) } else { chosen.remove(key) }
-                days = chosen.count == 7 ? ["todos"] : TaskEditor.days.map(\.id).filter { chosen.contains($0) }
             })
     }
 }

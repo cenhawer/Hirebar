@@ -7,7 +7,7 @@ import XCTest
 @MainActor
 final class PendingInboxTests: XCTestCase {
     nonisolated static let home = FileManager.default.temporaryDirectory.appendingPathComponent("hirebar-inbox-\(UUID().uuidString)")
-    let account = ContentAccount(id: "empresa")
+    let account = ContentAccount(id: "empresa", networks: ContentFixtures.everyNetwork())
     var harness: EngineHarness!
 
     override static func setUp() {

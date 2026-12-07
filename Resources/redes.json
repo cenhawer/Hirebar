@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "cuentaPorDefecto": "empresa",
+  "ventanaBorrarHoras": 2,
+  "motivosSesion": ["sesion", "login", "inicia", "iniciar", "captcha", "cerrada"],
+  "redes": [
+    {
+      "id": "instagram",
+      "titulo": "Instagram",
+      "formatos": ["post", "video"],
+      "formatosOpcionales": [],
+      "perfil": "https://www.instagram.com/{usuario}",
+      "ayudaBorrar": "En Instagram abre la publicación, toca ⋯ y elige Eliminar."
+    },
+    {
+      "id": "linkedin",
+      "titulo": "LinkedIn",
+      "formatos": ["post", "video"],
+      "formatosOpcionales": [],
+      "perfil": "https://www.linkedin.com/company/{usuario}",
+      "ayudaBorrar": "En LinkedIn abre la publicación como administrador de la página, toca ⋯ y elige Eliminar publicación."
+    },
+    {
+      "id": "youtube",
+      "titulo": "YouTube",
+      "formatos": ["video"],
+      "formatosOpcionales": ["post"],
+      "perfil": "https://www.youtube.com/@{usuario}",
+      "ayudaBorrar": "En YouTube Studio ve a Contenido, pasa el cursor sobre el Short o la publicación, toca ⋮ y elige Borrar definitivamente."
+    },
+    {
+      "id": "tiktok",
+      "titulo": "TikTok",
+      "formatos": ["video"],
+      "formatosOpcionales": ["post"],
+      "perfil": "https://www.tiktok.com/@{usuario}",
+      "ayudaBorrar": "En TikTok abre el video, toca ⋯ y elige Eliminar."
+    }
+  ]
+}

@@ -33,30 +33,43 @@ public struct FileAgentRepository: AgentRepository {
 }
 
 public struct FileContentAccountRepository: ContentAccountRepository {
-    public init() {}
-    public func load() -> [ContentAccount] { ContentAccountStore.load() }
+    let catalog: NetworkCatalog
+
+    public init(catalog: NetworkCatalog) {
+        self.catalog = catalog
+    }
+
+    public func load() -> [ContentAccount] { ContentAccountStore.load(catalog: catalog) }
     public func save(_ accounts: [ContentAccount]) throws { try ContentAccountStore.save(accounts) }
-    public func defaultAccount() -> ContentAccount { ContentAccountStore.defaultAccount() }
-    public func enabled() -> [ContentAccount] { ContentAccountStore.enabled() }
-    public func find(_ id: String?) -> ContentAccount? { ContentAccountStore.find(id) }
-    public func match(_ word: String) -> ContentAccount? { ContentAccountStore.match(word) }
+    public func defaultAccount() -> ContentAccount { ContentAccountStore.defaultAccount(catalog: catalog) }
+    public func enabled() -> [ContentAccount] { ContentAccountStore.enabled(catalog: catalog) }
+    public func find(_ id: String?) -> ContentAccount? { ContentAccountStore.find(id, catalog: catalog) }
+    public func match(_ word: String) -> ContentAccount? { ContentAccountStore.match(word, catalog: catalog) }
     public func hasDraft(_ account: ContentAccount) -> Bool { account.hasDraft }
     public func needsPerformanceCheck(_ account: ContentAccount) -> Bool { account.needsPerformanceCheck }
     public func takeChangeRequest(_ account: ContentAccount) -> String { ContentAccountFiles.takeChangeRequest(account) }
     public func requestChange(_ account: ContentAccount, _ note: String) { ContentAccountFiles.requestChange(account, note) }
     public func discardDraft(_ account: ContentAccount, at date: Date) { ContentAccountFiles.discardDraft(account, at: date) }
+    public func restoreLastPublished(_ account: ContentAccount, adding sections: [String]) -> Bool {
+        ContentAccountFiles.restoreLastPublished(account, adding: sections)
+    }
     public func draftText(_ account: ContentAccount) -> String? { ContentAccountFiles.copyableText(account.draft) }
     public func videoDescription(_ account: ContentAccount) -> String? { ContentAccountFiles.copyableText(account.videoDescription) }
     public func hasVideoScript(_ account: ContentAccount) -> Bool { ContentAccountFiles.hasVideoScript(account) }
     public func latestRecording(_ account: ContentAccount) -> URL? { ContentAccountFiles.latestRecording(account) }
+    public func latestRecordings(_ account: ContentAccount) -> [URL] { ContentAccountFiles.latestRecordings(account) }
     public func slideImages(_ account: ContentAccount) -> [URL] { ContentAccountFiles.slideImages(account) }
     public func videoPreview(_ account: ContentAccount) -> URL? { ContentAccountFiles.videoPreview(account) }
+    public func finalVideo(_ account: ContentAccount) -> URL? {
+        FileManager.default.fileExists(atPath: account.finalVideo.path) ? account.finalVideo : nil
+    }
 }
 
 public struct FileMetricsRepository: MetricsRepository {
     public init() {}
     public func bump(_ mode: Mode, _ key: String, _ amount: Int) { Metrics.bump(mode, key, amount) }
     public func event(_ text: String) { Metrics.event(text) }
+    public func recordScannerMisses(_ misses: [ScannerMiss], week: String) { Metrics.recordScannerMisses(misses, week: week) }
 }
 
 public struct FileProfileRepository: ProfileRepository {
@@ -70,6 +83,7 @@ public struct FileProfileRepository: ProfileRepository {
 
     public func pastEmployers() -> [String] { ProfileExperience.pastEmployers(from: url) }
     public func achievements() -> [String] { ProfileExperience.achievements(from: url) }
+    public func clientSignature() -> ClientSignature { ProfileExperience.clientSignature(from: url) }
     public func load() -> Profile { Profile.load() }
     public func saveSkills(_ skills: [Skill]) throws { try ProfileEditor.saveSkills(skills) }
     public func setSkill(_ name: String, level: SkillLevel) -> SkillChange { ProfileEditor.setSkill(name, level: level) }
@@ -122,15 +136,16 @@ public struct FilePracticeLogRepository: PracticeLogRepository {
 }
 
 extension Repositories {
-    public static func files(searchDefaults: SearchProfile, retention: RetentionPolicy) -> Repositories {
+    public static func files(searchDefaults: SearchProfile, retention: RetentionPolicy, networks: NetworkCatalog) -> Repositories {
         Repositories(
             config: FileConfigRepository(), batches: FileBatchRepository(retention: retention.batches), agents: FileAgentRepository(),
-            contentAccounts: FileContentAccountRepository(), contentTemplates: FileContentTemplateRepository(),
+            contentAccounts: FileContentAccountRepository(catalog: networks), contentTemplates: FileContentTemplateRepository(),
             metrics: FileMetricsRepository(),
             profile: FileProfileRepository(searchDefaults: searchDefaults),
             quotas: FileQuotaRepository(), portals: FilePortalRepository(), prospecting: FileProspectingRepository(),
             runState: FileRunStateRepository(claimRetention: retention.claims),
             workspace: FileWorkspaceRepository(retention: retention), practice: FilePracticeLogRepository(),
-            executionState: FileExecutionStateStore.standard)
+            executionState: FileExecutionStateStore.standard, postulaTu: FilePostulaTuRepository(),
+            dailySummary: FileDailySummaryRepository(), shadow: FileShadowRepository())
     }
 }

@@ -20,6 +20,7 @@ public enum CommandKind: String, CaseIterable, Codable, Sendable {
     case post
     case video
     case remake
+    case unpublish
     case achievement
     case jobChange
     case skill
@@ -30,6 +31,8 @@ public enum CommandKind: String, CaseIterable, Codable, Sendable {
     case voiceNote
     case help
     case interviewPrep
+    case postulaTuDone
+    case shadowRules
 }
 
 public enum ListTarget: Equatable, Sendable {

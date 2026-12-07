@@ -32,25 +32,78 @@ public final class JobRadar: Radar {
         let skip = Set(seen().keys)
         let profile = stores.profile.effectiveSearch()
         let active = portals.jobs.filter { config.isEnabled($0.id) }
+        let shadow = shadowState(at: clock.now())
         Task {
             var found: [Hit] = []
+            var titleBlocked = 0
             for source in active {
-                found += await source.search(skip: skip, profile: profile).hits
+                let result = await source.search(skip: skip, profile: profile)
+                found += result.hits
+                titleBlocked += result.titleBlocked
             }
-            let refined = await Self.refine(found, profile: profile.jobs, portals: self.portals, reviewed: self.limits.revisadasPorBusqueda)
-            await MainActor.run { self.finish(refined.kept, examined: refined.examined) }
+            let refined = await Self.refine(
+                found, profile: profile.jobs, portals: self.portals, reviewed: self.limits.revisadasPorBusqueda, mode: shadow.mode)
+            await MainActor.run {
+                self.record(refined, titleBlocked: titleBlocked)
+                self.finish(refined.kept, examined: refined.examined)
+            }
         }
     }
 
-    static func refine(_ hits: [Hit], profile: JobProfile, portals: PortalAccess, reviewed: Int) async -> (kept: [Hit], examined: [Hit]) {
+    func shadowState(at date: Date) -> ShadowState {
+        if let state = stores.shadow.load() { return state }
+        let state = ShadowState(startedAt: date)
+        do {
+            try stores.shadow.save(state)
+            log.write("Empleo: modo sombra iniciado")
+        } catch {
+            log.write("Empleo: no pude guardar sombra.json: \(error.localizedDescription)")
+        }
+        return state
+    }
+
+    func record(_ refined: Refined, titleBlocked: Int) {
+        stores.metrics.bump(.jobs, JobRule.e5.metricKey, titleBlocked)
+        for (rule, count) in refined.ruleRejections { stores.metrics.bump(.jobs, rule.metricKey, count) }
+        guard var state = stores.shadow.load(), state.isShadow, !refined.comparisons.isEmpty else { return }
+        state.record(refined.comparisons, at: clock.now())
+        do {
+            try stores.shadow.save(state)
+        } catch {
+            log.write("Empleo: no pude guardar sombra.json: \(error.localizedDescription)")
+        }
+    }
+
+    struct Refined {
+        var kept: [Hit] = []
+        var examined: [Hit] = []
+        var comparisons: [ShadowComparison] = []
+        var ruleRejections: [JobRule: Int] = [:]
+    }
+
+    static func refine(
+        _ hits: [Hit], profile: JobProfile, portals: PortalAccess, reviewed: Int, mode: ShadowMode = .active
+    ) async -> Refined {
         var unique: [String: Hit] = [:]
         for hit in hits where unique[hit.id] == nil { unique[hit.id] = hit }
         let examined = Array(unique.values.sorted(by: Hit.ranked).prefix(reviewed))
-        var kept: [Hit] = []
+        var refined = Refined(examined: examined)
+        let context = Context(mode: mode, profile: profile)
         for hit in examined {
             guard let source = portals.jobs.first(where: { $0.owns(hit) }) else { continue }
+            if let listing = JobRules.listing(hit.facts, profile: profile) {
+                let described = Described(text: hit.title, location: hit.facts?.location ?? "")
+                keepIfNeeded(hit, described: described, new: listing, context: context, upgrade: false, into: &refined)
+                continue
+            }
+            if let body = hit.facts?.description {
+                decide(hit, described: Described(text: body, location: hit.facts?.location ?? ""), context: context, into: &refined)
+                continue
+            }
             guard case .read(let address) = source.descriptionCheck(for: hit) else {
-                kept.append(scored(hit, text: hit.title, location: "", profile: profile, titleOnly: true))
+                let titleVerdict = JobRules.title(hit.title, company: hit.facts?.company ?? "", profile: profile)
+                let described = Described(text: hit.title, location: "")
+                keepIfNeeded(hit, described: described, new: titleVerdict, context: context, upgrade: false, into: &refined)
                 continue
             }
             guard let page = await portals.fetcher.text(address), let text = source.descriptionText(from: page) else {
@@ -63,18 +116,58 @@ public final class JobRadar: Radar {
                 continue
             }
             let location = source.location(from: page)
-            let verdict = JobScreener.screen(text, location: location, requireRemote: source.requiresRemoteInDescription, profile: profile)
-            switch verdict {
-            case .reject(let reason):
-                log.write("Empleo: descartada \(hit.platform) · \(hit.title): \(reason)")
-            case .keep(let fit):
-                let final: Fit = (hit.fit == .stretch || fit == .stretch) ? .stretch : .strong
-                let reviewed = hit.with(fit: final, detail: hit.detail + String(localized: " · descripción revisada"))
-                kept.append(scored(reviewed, text: text, location: location, profile: profile))
-            }
+            decide(hit, described: Described(text: text, location: location), context: context, into: &refined)
             await portals.fetcher.pause(1.2)
         }
-        return (kept, examined)
+        return refined
+    }
+
+    struct Context {
+        let mode: ShadowMode
+        let profile: JobProfile
+    }
+
+    struct Described {
+        let text: String
+        let location: String
+    }
+
+    private static func decide(_ hit: Hit, described: Described, context: Context, into refined: inout Refined) {
+        var facts = hit.facts ?? OfferFacts()
+        facts.location = described.location
+        let verdict = JobRules.evaluate(JobOffer(title: hit.title, description: described.text, facts: facts), profile: context.profile)
+        keepIfNeeded(hit, described: described, new: verdict, context: context, into: &refined)
+    }
+
+    private static func keepIfNeeded(
+        _ hit: Hit, described: Described, new: RuleVerdict, context: Context, upgrade: Bool = true, into refined: inout Refined
+    ) {
+        settle(hit, new: new, context: context, into: &refined)
+        guard case .pass(let fit) = new else {
+            if case .fail(let rule, let reason) = new {
+                log.write("Empleo: descartada \(hit.platform) · \(hit.title): \(rule.rawValue) \(reason)")
+            }
+            return
+        }
+        if upgrade {
+            let final: Fit = (hit.fit == .stretch || fit == .stretch) ? .stretch : .strong
+            let reviewed = hit.with(fit: final, detail: hit.detail + String(localized: " · descripción revisada"))
+            refined.kept.append(scored(reviewed, text: described.text, location: described.location, profile: context.profile))
+        } else {
+            let titleOnly = described.text == hit.title
+            let found = scored(
+                hit, text: described.text, location: described.location, profile: context.profile, titleOnly: titleOnly)
+            refined.kept.append(found)
+        }
+    }
+
+    private static func settle(_ hit: Hit, new: RuleVerdict, context: Context, into refined: inout Refined) {
+        if case .fail(let rule, _) = new { refined.ruleRejections[rule, default: 0] += 1 }
+        guard context.mode == .shadow else { return }
+        let legacy = hit.facts?.legacyBlock
+        let current: RuleVerdictSummary = legacy.map(RuleVerdictSummary.fail) ?? .pass
+        refined.comparisons.append(
+            ShadowComparison(hit: ShadowHit(id: hit.id, title: hit.title, url: hit.url, portal: hit.platform), current: current, new: new))
     }
 
     static func scored(_ hit: Hit, text: String, location: String, profile: JobProfile, titleOnly: Bool = false) -> Hit {

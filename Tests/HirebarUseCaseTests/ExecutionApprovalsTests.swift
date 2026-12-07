@@ -16,7 +16,9 @@ final class ExecutionApprovalsTests: XCTestCase {
     override func setUp() async throws {
         folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        rules = try TargetRulesFile.load(from: EngineProfileTests.repositoryRoot.appendingPathComponent("Resources/destinos.json"))
+        rules = try TargetRulesFile.load(
+            from: EngineProfileTests.repositoryRoot.appendingPathComponent("Resources/destinos.json"),
+            networks: Controller.repositoryNetworks.networks)
     }
 
     override func tearDown() async throws {

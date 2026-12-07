@@ -55,7 +55,11 @@ public final class Scheduler {
                 }
             }
         }
+        controller?.publishDeferredPosts(at: now)
         cleanUpWeekly(now)
+        sendPostulaTuDigest(now)
+        sendDailySummary(now)
+        if stores.agents.load(.jobs).enabled { controller?.sendShadowSummaryIfDue(hour: policy.horaSombra) }
         onChange?()
     }
 
@@ -75,6 +79,22 @@ public final class Scheduler {
         guard due, controller?.isIdle ?? false else { return }
         let sunday = weekday == 2 ? now.addingTimeInterval(-86400) : now
         once("sched.limpieza.\(WeekKey.of(sunday))") { stores.workspace.cleanUp() }
+    }
+
+    private func sendPostulaTuDigest(_ now: Date) {
+        let calendar = Calendar.current
+        guard calendar.component(.hour, from: now) >= policy.horaPostulaTu, controller?.isIdle ?? false else { return }
+        once("sched.postulatu.\(Self.dayKey(now))") {
+            let pending = PostulaTu.pending(stores.postulaTu.load(), at: now)
+            guard let digest = PostulaTu.digest(pending) else { return }
+            controller?.askPerson(digest.text, buttons: digest.buttons)
+        }
+    }
+
+    private func sendDailySummary(_ now: Date) {
+        let calendar = Calendar.current
+        guard calendar.component(.hour, from: now) >= policy.horaResumenDiario, controller?.isIdle ?? false else { return }
+        once("sched.resumendiario.\(Self.dayKey(now))") { controller?.sendDailySummary() }
     }
 
     public func nextRun(of kind: AgentKind) -> Date? {

@@ -21,4 +21,11 @@ enum RepositoryDefaults {
         }
         return profile
     }()
+
+    static let networks: NetworkCatalog = {
+        guard let catalog = try? NetworkCatalog.decode(Data(contentsOf: resources.appendingPathComponent("redes.json"))) else {
+            fatalError("Resources/redes.json no se pudo leer")
+        }
+        return catalog
+    }()
 }

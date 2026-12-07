@@ -29,14 +29,16 @@ public enum TextTools {
             }
         }
         result = result.replacingOccurrences(of: "&amp;", with: "&")
-        guard numeric, let regex = try? NSRegularExpression(pattern: "&#(\\d+);") else { return result }
+        guard numeric, let regex = try? NSRegularExpression(pattern: "&#(x)?([0-9A-Fa-f]+);") else { return result }
         let ns = result as NSString
         var output = ""
         var last = 0
         for match in regex.matches(in: result, range: NSRange(location: 0, length: ns.length)) {
             output += ns.substring(with: NSRange(location: last, length: match.range.location - last))
-            let code = Int(ns.substring(with: match.range(at: 1))) ?? 32
-            output += String(UnicodeScalar(UInt32(max(0, code))).map { Character($0) } ?? " ")
+            let raw = ns.substring(with: match.range(at: 2))
+            let isHex = match.range(at: 1).location != NSNotFound
+            let code = (isHex ? Int(raw, radix: 16) : Int(raw)) ?? 32
+            output += UInt32(exactly: code).flatMap(UnicodeScalar.init).map { String(Character($0)) } ?? " "
             last = match.range.location + match.range.length
         }
         output += ns.substring(from: last)

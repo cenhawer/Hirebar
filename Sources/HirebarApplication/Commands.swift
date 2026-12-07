@@ -18,6 +18,7 @@ extension Controller {
             post: arma ya una publicación con imágenes para cada cuenta de contenido (te llega aquí antes de subirla)
             post <cuenta>: solo para esa cuenta (ej: post empresa)
             publica <cuenta>: sube la publicación que te mandé (con una sola cuenta basta "publica")
+            publica <red> [post|video]: vuelve a subir la última publicación solo en esas redes (ej: publica tiktok video youtube post)
             post <cuenta> cambia <qué>: la rehace con tu cambio · post <cuenta> salta: la descarta
             video <cuenta>: vuelve a mandar la vista previa sin voz y el guion para grabar
             (nota de voz): leyendo el guion; te devuelvo el video con tu voz, listo para subir
@@ -41,21 +42,26 @@ extension Controller {
     nonisolated static let missingVocabulary =
         String(localized: "Faltan los comandos dentro de la app (comandos.json). Vuelve a instalarla con scripts/bundle.sh --install.")
 
-    func handle(_ message: ChatMessage) {
-        guard admits(message) else { return }
-        if let callback = message.callbackId { chat.answerCallback(callback, text: Self.callbackAnswer) }
+    func handle(_ message: ChatMessage, from destination: ChatDestination = .work) {
+        guard admits(message, from: destination) else { return }
+        if let callback = message.callbackId { chat(for: destination).answerCallback(callback, text: Self.callbackAnswer) }
         guard let parser = commandParser else {
-            reply(Self.missingVocabulary)
+            reply(to: destination, Self.missingVocabulary)
             return
         }
         let command = parser.parse(
             CommandInput(
                 text: message.text, isButton: message.callbackId != nil, replyTo: message.replyTo, hasAudio: message.audioFileId != nil))
-        if command.kind == .voiceNote, let fileId = message.audioFileId {
-            handleRecording(fileId: fileId, ext: message.audioExtension, size: (message.audioBytes, message.audioSeconds))
-            return
+        switch destination {
+        case .social:
+            performSocial(command, audio: message)
+        case .work:
+            if command.kind == .voiceNote, let fileId = message.audioFileId {
+                handleRecording(fileId: fileId, ext: message.audioExtension, size: (message.audioBytes, message.audioSeconds))
+                return
+            }
+            perform(command)
         }
-        perform(command)
     }
 
     func list(for target: ListTarget) -> Batch? {
@@ -67,13 +73,20 @@ extension Controller {
         }
     }
 
+    nonisolated static let contentOnlyKinds: Set<CommandKind> = [.publish, .post, .video, .remake, .unpublish, .voiceNote]
+
     func perform(_ command: ParsedCommand) {
+        if socialChannel.isConnected, Self.contentOnlyKinds.contains(command.kind) {
+            reply(goTo(.social))
+            return
+        }
         switch command.kind {
         case .approve, .discard, .status, .agents, .resume, .keepPaused, .autoSend, .autoSendConfirm, .autoSendCancel:
             performControl(command)
-        case .followUps, .weeklyReport, .regenerateCV, .note, .agentSwitch, .runAgent, .search, .practice, .interviewPrep:
+        case .followUps, .weeklyReport, .regenerateCV, .note, .agentSwitch, .runAgent, .search, .practice, .interviewPrep,
+            .postulaTuDone, .shadowRules:
             performRoutine(command)
-        case .publish, .post, .video, .remake: performContent(command)
+        case .publish, .post, .video, .remake, .unpublish: performContent(command)
         case .achievement, .jobChange, .skill, .skills: performProfile(command)
         case .voiceNote, .help: reply(Self.help)
         }
@@ -105,21 +118,30 @@ extension Controller {
         case .search: searchNow(command.words.first ?? "")
         case .practice: handlePractice(command.words)
         case .interviewPrep: runInterviewPrep(command.rest)
+        case .postulaTuDone: markPostulaTuDone(command.argument ?? command.rest)
+        case .shadowRules: chooseShadow(command.argument ?? command.rest)
         default: reply(Self.help)
         }
     }
 
-    func performContent(_ command: ParsedCommand) {
+    func performContent(_ command: ParsedCommand, to destination: ChatDestination = .work) {
         switch command.kind {
         case .publish:
-            switch draftAccount(named: command.words.first, verb: "publica") {
-            case .found(let account): runScheduled(.linkedInPublish, manual: true, account: account.id)
-            case .problem(let text): reply(text)
+            if command.words.contains(where: { networks.network(named: $0) != nil }) {
+                retryPublish(command.words)
+                return
             }
-        case .post: handlePost(command.rest)
-        case .video: rebuildVideo(command.words.first)
-        case .remake: remakeWithLastRecording(command.words.first)
-        default: reply(Self.help)
+            switch draftAccount(named: command.words.first, verb: "publica") {
+            case .found(let account):
+                publishOnly[account.id] = nil
+                runScheduled(.linkedInPublish, manual: true, account: account.id)
+            case .problem(let text): reply(to: destination, text)
+            }
+        case .post: handlePost(command.rest, to: destination)
+        case .video: rebuildVideo(command.words.first, to: destination)
+        case .remake: remakeWithLastRecording(command.words.first, to: destination)
+        case .unpublish: reply(to: destination, unpublishHelp(command.words.first))
+        default: reply(to: destination, Self.help)
         }
     }
 
@@ -166,5 +188,31 @@ extension Controller {
         if scope != "empleo" { freelanceRadar?.checkNow() }
         if scope != "freelance" { jobRadar?.checkNow() }
         reply(String(localized: "Buscando ahora; si encuentro algo te aviso."))
+    }
+
+    func sendDailySummary() {
+        let now = clock.now()
+        let today = stores.dailySummary.today(at: now)
+        let week = stores.dailySummary.week(at: now)
+        let pending = PostulaTu.pending(stores.postulaTu.load(), at: now).count
+        let relevant: Set<String> = [AgentKind.jobs.rawValue, AgentKind.freelance.rawValue]
+        let pausedAgents = executionGuard.pauses().map { $0.agent.rawValue }.filter { relevant.contains($0) }
+        let since = Calendar.current.startOfDay(for: now)
+        let failedToday = stores.batches.load().filter { $0.created >= since && $0.status == .failed }.count
+        let text = DailySummaryMessage.build(
+            today: today, week: week, postulaTuPending: pending, pausedAgents: pausedAgents, claudeFailedToday: failedToday)
+        reply(text)
+    }
+
+    func markPostulaTuDone(_ id: String) {
+        guard !id.isEmpty else {
+            reply(String(localized: "Toca el botón \"Hecho\" de la vacante, o escribe \"hecho\" seguido de su identificador."))
+            return
+        }
+        guard let entry = stores.postulaTu.markSent(id, at: clock.now()) else {
+            reply(String(localized: "Esa vacante ya no está en la lista de Postula tú."))
+            return
+        }
+        reply(String(localized: "Anotado: \(entry.title) · \(entry.company) queda como enviada."))
     }
 }

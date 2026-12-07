@@ -10,14 +10,17 @@ public final class FileRunStateRepository: RunStateRepository, ChatOffsetStore, 
         var claimed: [String: Date] = [:]
         var waitingVoiceAccount: String?
         var chatOffset = 0
+        var socialChatOffset: Int?
     }
+
+    public static var standardFile: URL { Paths.state.appendingPathComponent("corrida.json") }
 
     let file: URL
     let now: @Sendable () -> Date
     let claimRetention: TimeInterval
 
     public init(
-        file: URL = Paths.state.appendingPathComponent("corrida.json"), now: @escaping @Sendable () -> Date = Date.init,
+        file: URL = FileRunStateRepository.standardFile, now: @escaping @Sendable () -> Date = Date.init,
         claimRetention: TimeInterval
     ) {
         self.file = file
@@ -80,6 +83,14 @@ public final class FileRunStateRepository: RunStateRepository, ChatOffsetStore, 
         change { $0.chatOffset = offset }
     }
 
+    public func socialChatOffset() -> Int { snapshot().socialChatOffset ?? 0 }
+
+    public func saveSocialChatOffset(_ offset: Int) {
+        change { $0.socialChatOffset = offset }
+    }
+
+    public var socialOffsets: ChatOffsetStore { SocialChatOffsets(repository: self) }
+
     func absorb(seen: [String: [String: Date]], claimed: [String], waitingVoiceAccount: String?, chatOffset: Int) {
         let moment = now()
         change { snapshot in
@@ -89,4 +100,12 @@ public final class FileRunStateRepository: RunStateRepository, ChatOffsetStore, 
             snapshot.chatOffset = max(snapshot.chatOffset, chatOffset)
         }
     }
+}
+
+struct SocialChatOffsets: ChatOffsetStore {
+    let repository: FileRunStateRepository
+
+    func chatOffset() -> Int { repository.socialChatOffset() }
+
+    func saveChatOffset(_ offset: Int) { repository.saveSocialChatOffset(offset) }
 }

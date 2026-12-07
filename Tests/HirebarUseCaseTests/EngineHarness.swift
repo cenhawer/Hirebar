@@ -10,6 +10,7 @@ final class EngineHarness {
     let clock: TestClock
     let runner = TestAIRunner()
     let media = TestMediaRenderer()
+    let voice = TestVoiceSynthesizer()
     let chat: TestChatChannel
     let runState = MemoryRunState()
     let workspace = RecordingWorkspace()
@@ -22,7 +23,7 @@ final class EngineHarness {
         clock = TestClock(moment)
         chat = TestChatChannel(isConfigured: { chatConfigured })
         stores = .forTests(runState: runState, workspace: workspace)
-        controller = .forTests(stores: stores, chat: chat, clock: clock, aiRunner: runner, media: media)
+        controller = .forTests(stores: stores, chat: chat, clock: clock, aiRunner: runner, media: media, voice: voice)
         controller.replies = { [unowned self] text in
             self.replies.append(text)
             self.onReply?(text)

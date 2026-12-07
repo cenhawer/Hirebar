@@ -29,6 +29,10 @@ public struct SystemMediaRenderer: MediaRenderer {
         ReelRenderer.readingScript(account)
     }
 
+    public func narrationText(for account: ContentAccount) -> String? {
+        ReelRenderer.narrationText(account)
+    }
+
     public func renderCVs(for profile: Profile, completion: @escaping CVCompletion) {
         CVRenderer.renderAll(profile, completion: completion)
     }

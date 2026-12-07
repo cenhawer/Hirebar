@@ -5,6 +5,7 @@ import SwiftUI
 struct SetupAssistantView: View {
     @Bindable var model: SetupAssistantModel
     @Bindable var channel: ChannelSettingsModel
+    @Bindable var social: SocialChannelSettingsModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -46,7 +47,7 @@ struct SetupAssistantView: View {
         switch model.page {
         case .welcome: welcome
         case .engine: engineStep
-        case .channel: ChannelSettingsView(model: channel)
+        case .channel: ChannelSettingsView(model: channel, social: social)
         case .agents: agentsStep
         case .permissions: permissionsStep
         case .done:

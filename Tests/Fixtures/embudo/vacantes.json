@@ -1,0 +1,75 @@
+{
+  "origen": "Textos armados con lo que postulaciones.md anotó de cada aviso (el portal ya no los muestra completos).",
+  "pasan": [
+    {
+      "nombre": "Zercano App",
+      "titulo": "Programador full stack",
+      "ubicacion": "Colombia",
+      "portalRemoto": true,
+      "descripcion": "Zercano App busca programador full stack para trabajar en remoto desde Colombia, jornada completa. Bloques indispensables: Node.js con Fastify y TypeScript, Prisma, SQL Server, Azure, Vue.js 3, Flutter y Dart, UML y BPMN. Valoramos pruebas, rendimiento y uso de IA en el desarrollo. Preferiblemente un perfil que quiera crecer con nosotros."
+    },
+    {
+      "nombre": "Consultec-TI",
+      "titulo": "Desarrollador Backend – Node.js / NestJS",
+      "ubicacion": "Colombia",
+      "portalRemoto": true,
+      "descripcion": "Completamente remoto desde Colombia. Buscamos desarrollador backend con 4+ años de experiencia en Node.js, NestJS y TypeScript. Construirás APIs REST y GraphQL y microservicios con arquitectura hexagonal, SOLID y DDD, sobre PostgreSQL y MongoDB con TypeORM o Prisma, Redis, Kafka o RabbitMQ. Pruebas con Jest y Supertest, Docker, Git y CI/CD. Contrato por servicios profesionales con pago mensual en USD."
+    },
+    {
+      "nombre": "Alegra",
+      "titulo": "Backend Developer Nodejs",
+      "ubicacion": "Colombia",
+      "portalRemoto": true,
+      "descripcion": "En Alegra buscamos una persona desarrolladora backend para trabajar en remoto desde Colombia, jornada completa. Construirás servicios con Node.js y Serverless Framework en AWS (Lambda, SQS, SNS, EventBridge y Kinesis), con idempotencia y reintentos, DynamoDB y la migración de servicios legados. Fuerte en Node y TypeScript, REST, CI/CD y Scrum."
+    },
+    {
+      "nombre": "CM SoftLutions",
+      "titulo": "Desarrollador Backend Senior",
+      "ubicacion": "Cali, Valle del Cauca, Colombia",
+      "portalRemoto": null,
+      "descripcion": "CM SoftLutions (Vloki) busca desarrollador backend senior para su equipo de producto. Trabajo remoto desde Colombia. Desarrollo de APIs REST con .NET y C#, bases de datos SQL Server e integración de servicios en AWS. Envía tu hoja de vida al correo de la empresa."
+    }
+  ],
+  "salen": [
+    {
+      "nombre": "ACT Telemática",
+      "regla": "E6",
+      "titulo": "Administrador Cloud Senior",
+      "ubicacion": "Bogotá, D.C., Colombia",
+      "portalRemoto": false,
+      "descripcion": "ACT Telemática busca ingeniero VMware residente para administrar la infraestructura vSphere y vCloud del cliente: redes y seguridad, respaldo y monitoreo de servidores. Requisitos: 5 años de experiencia y carrera profesional. Contrato por obra o labor, presencial y remoto en Bogotá."
+    },
+    {
+      "nombre": "Koin Montevideo",
+      "regla": "E4",
+      "titulo": "Software Engineer Semi Senior",
+      "ubicacion": "Montevideo, Uruguay",
+      "portalRemoto": true,
+      "descripcion": "Koin, fintech de pagos en cuotas y antifraude, busca software engineer semi senior. Posición 100 % remota desde Montevideo, Uruguay. Trabajarás con Java y Kotlin sobre Spring y bases de datos NoSQL en un equipo de producto con mucha autonomía."
+    },
+    {
+      "nombre": "Descripción en inglés con título en español",
+      "regla": "E1",
+      "titulo": "Desarrollador Backend",
+      "ubicacion": "Colombia",
+      "portalRemoto": true,
+      "descripcion": "We are looking for a backend developer to join our team. You will build and maintain services with Node.js and NestJS, and work with our product team to ship features for our customers. We offer a remote position and the experience you need to grow with us."
+    },
+    {
+      "nombre": "Inglés intermedio deseable",
+      "regla": "E2",
+      "titulo": "Desarrollador Backend Node.js",
+      "ubicacion": "Colombia",
+      "portalRemoto": true,
+      "descripcion": "Buscamos desarrollador backend para construir APIs con Node.js, NestJS y PostgreSQL. Trabajo 100 % remoto desde Colombia. Deseable: inglés intermedio para leer documentación."
+    },
+    {
+      "nombre": "Dos días en oficina",
+      "regla": "E3",
+      "titulo": "Desarrollador .NET",
+      "ubicacion": "Bogotá, Colombia",
+      "portalRemoto": true,
+      "descripcion": "Buscamos desarrollador .NET con C# y SQL Server para el equipo de pagos. Modalidad híbrida, 2 días en oficina en Bogotá y el resto desde casa."
+    }
+  ]
+}

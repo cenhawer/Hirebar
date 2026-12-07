@@ -34,7 +34,7 @@ final class ConfigTests: XCTestCase {
 
     func testMinimumIntervals() throws {
         let config = try JSONDecoder().decode(Config.self, from: Data(#"{"freelanceMinutes": 1, "jobMinutes": 5}"#.utf8))
-        XCTAssertEqual(config.freelanceMinutes, 15)
+        XCTAssertEqual(config.freelanceMinutes, 10)
         XCTAssertEqual(config.jobMinutes, 20)
     }
 

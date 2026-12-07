@@ -38,6 +38,26 @@ final class JobScreenerTests: XCTestCase {
         XCTAssertNil(JobScreener.classify("Frontend React Developer", profile: profile))
     }
 
+    func testTitleGateDistinguishesHardBlocksFromSimplyUnmatchedTitles() {
+        XCTAssertEqual(JobScreener.titleGate("Desarrollador PHP Laravel", profile: profile), .blocked("php"))
+        XCTAssertEqual(JobScreener.titleGate("Practicante backend", profile: profile), .blocked("practicante"))
+        XCTAssertEqual(JobScreener.titleGate("Desarrollador Semi Senior", profile: profile), .open(.stretch))
+        XCTAssertEqual(JobScreener.titleGate("Programador", profile: profile), .open(.stretch))
+    }
+
+    func testTitleGateCoversFrontendOnlyAndBlockedCompanies() throws {
+        XCTAssertEqual(JobScreener.titleGate("Desarrollador React Frontend", profile: profile), .open(.stretch))
+        XCTAssertNotEqual(JobScreener.titleGate("Desarrollador React y Node.js Full Stack", profile: profile), .open(.stretch))
+        let company = try XCTUnwrap(profile.blockedCompanies.first)
+        XCTAssertEqual(JobScreener.titleGate("Desarrollador Backend", company: company, profile: profile), .blocked(company))
+    }
+
+    func testClassifyIsNilForFrontendOnlyAndBlockedCompanies() throws {
+        XCTAssertNil(JobScreener.classify("Desarrollador React Frontend", profile: profile))
+        let company = try XCTUnwrap(profile.blockedCompanies.first)
+        XCTAssertNil(JobScreener.classify("Desarrollador Backend", company: company, profile: profile))
+    }
+
     func testSalary() {
         XCTAssertEqual(JobScreener.salaryCOP("$ 5.000.000,00"), 5_000_000)
         XCTAssertEqual(JobScreener.salaryCOP("$6 a $8 millones"), 8_000_000)

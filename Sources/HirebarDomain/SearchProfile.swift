@@ -15,7 +15,18 @@ public struct FreelanceProfile: Codable, Sendable {
     public var minFixedUSD: Double
     public var minHourlyUSD: Double
     public var portals: FreelancePortalRules
+    public var freelancerPages: Int
+    public var freelancerPageSize: Int
+    public var englishChat: FreelanceEnglishChat
+    public var acceptsEnglishChat = false
+}
 
+public struct FreelanceEnglishChat: Codable, Sendable {
+    public var voiceWords: [String]
+
+    public init(voiceWords: [String]) {
+        self.voiceWords = voiceWords
+    }
 }
 
 public struct JobProfile: Codable, Sendable {
@@ -44,7 +55,7 @@ public struct JobProfile: Codable, Sendable {
     public var screening: JobScreeningWords
     public var portals: JobPortalRules
     public var scoringWeights: ScoringWeights
-
+    public var rules: JobRuleSettings
 }
 
 public struct SearchProfile: Codable, Sendable {
@@ -80,6 +91,7 @@ extension FreelanceProfile {
     enum CodingKeys: String, CodingKey {
         case workanaQueries, strong, stretch, hardBlocked, stackBlocked, titleBlocked, titleNever
         case whatsappBotWords, offProfile, frontendOnly, aiWords, minFixedUSD, minHourlyUSD, portals
+        case freelancerPages, freelancerPageSize, englishChat
     }
 
     public init(from decoder: Decoder) throws {
@@ -98,6 +110,9 @@ extension FreelanceProfile {
         aiWords = try c.decode(.aiWords, fallback: base?.aiWords)
         minFixedUSD = try c.decode(.minFixedUSD, fallback: base?.minFixedUSD)
         minHourlyUSD = try c.decode(.minHourlyUSD, fallback: base?.minHourlyUSD)
+        freelancerPages = try c.decode(.freelancerPages, fallback: base?.freelancerPages)
+        freelancerPageSize = try c.decode(.freelancerPageSize, fallback: base?.freelancerPageSize)
+        englishChat = try c.decode(.englishChat, fallback: base?.englishChat)
         portals = try c.decode(.portals, fallback: base?.portals)
     }
 }
@@ -107,7 +122,7 @@ extension JobProfile {
         case country, homeCity, linkedInQueries, linkedInRegionalQueries, linkedInContractQueries
         case getOnBoardQueries, computrabajoSlugs, elempleoQueries, magnetoRoles
         case strong, generic, weak, blocked, blockedCompanies, blockedTitleWords, frontendOnly, ownStack, otherStack
-        case minSalaryCOP, minSalaryUSD, maxYearsRequired, hasProfessionalCard, screening, portals, scoringWeights
+        case minSalaryCOP, minSalaryUSD, maxYearsRequired, hasProfessionalCard, screening, portals, scoringWeights, rules
     }
 
     public init(from decoder: Decoder) throws {
@@ -138,6 +153,7 @@ extension JobProfile {
         screening = try c.decode(.screening, fallback: base?.screening)
         portals = try c.decode(.portals, fallback: base?.portals)
         scoringWeights = try c.decode(.scoringWeights, fallback: base?.scoringWeights ?? .equal).normalized()
+        rules = try c.decode(.rules, fallback: base?.rules)
     }
 }
 
@@ -172,6 +188,36 @@ public struct JobPortalRules: Codable, Sendable {
     public var getOnBoardMaxAgeMinutes: Int
     public var elempleoMaxAgeMinutes: Int
     public var magnetoMaxAgeDays: Int
+    public var linkedInPages: Int
+    public var linkedInJobWindowHours: Int
+    public var linkedInContractWindowHours: Int
+    public var computrabajoPages: Int
+    public var elempleoPages: Int
+    public var magnetoPages: Int
+    public var getOnBoardPages: Int
+}
+
+extension JobPortalRules {
+    enum CodingKeys: String, CodingKey {
+        case getOnBoardMaxAgeMinutes, elempleoMaxAgeMinutes, magnetoMaxAgeDays
+        case linkedInPages, linkedInJobWindowHours, linkedInContractWindowHours
+        case computrabajoPages, elempleoPages, magnetoPages, getOnBoardPages
+    }
+
+    public init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        let base = SearchProfile.base(of: decoder)?.jobs.portals
+        getOnBoardMaxAgeMinutes = try fields.decode(.getOnBoardMaxAgeMinutes, fallback: base?.getOnBoardMaxAgeMinutes)
+        elempleoMaxAgeMinutes = try fields.decode(.elempleoMaxAgeMinutes, fallback: base?.elempleoMaxAgeMinutes)
+        magnetoMaxAgeDays = try fields.decode(.magnetoMaxAgeDays, fallback: base?.magnetoMaxAgeDays)
+        linkedInPages = try fields.decode(.linkedInPages, fallback: base?.linkedInPages)
+        linkedInJobWindowHours = try fields.decode(.linkedInJobWindowHours, fallback: base?.linkedInJobWindowHours)
+        linkedInContractWindowHours = try fields.decode(.linkedInContractWindowHours, fallback: base?.linkedInContractWindowHours)
+        computrabajoPages = try fields.decode(.computrabajoPages, fallback: base?.computrabajoPages)
+        elempleoPages = try fields.decode(.elempleoPages, fallback: base?.elempleoPages)
+        magnetoPages = try fields.decode(.magnetoPages, fallback: base?.magnetoPages)
+        getOnBoardPages = try fields.decode(.getOnBoardPages, fallback: base?.getOnBoardPages)
+    }
 }
 
 public struct JobScreeningWords: Codable, Sendable {

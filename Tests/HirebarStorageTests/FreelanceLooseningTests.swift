@@ -98,6 +98,28 @@ final class FreelanceLooseningTests: XCTestCase {
         XCTAssertEqual(AgentStore.load(.freelance).dailyLimit, 3)
     }
 
+    func testTheFollowUpScheduleMovesToEvery2HoursOnlyWhenUntouched() throws {
+        let untouched = #"""
+            {"id": "freelance", "schemaVersion": 1,
+             "tasks": [{"mode": "seguimiento", "hours": [10, 16], "days": ["todos"], "windowHours": 3}]}
+            """#
+        try Data(untouched.utf8).write(to: AgentStore.url(for: .freelance))
+        try migrate()
+        let task = try XCTUnwrap(AgentStore.load(.freelance).tasks.first { $0.mode == .followUp })
+        XCTAssertEqual(task.hours, try upgrades.seguimientoCada2Horas.horas)
+        XCTAssertEqual(task.windowHours, try upgrades.seguimientoCada2Horas.ventanaHoras)
+
+        let edited = #"""
+            {"id": "freelance", "schemaVersion": 1,
+             "tasks": [{"mode": "seguimiento", "hours": [11], "days": ["todos"], "windowHours": 1}]}
+            """#
+        try Data(edited.utf8).write(to: AgentStore.url(for: .freelance))
+        try migrate()
+        let keptTask = try XCTUnwrap(AgentStore.load(.freelance).tasks.first { $0.mode == .followUp })
+        XCTAssertEqual(keptTask.hours, [11])
+        XCTAssertEqual(keptTask.windowHours, 1)
+    }
+
     func testANewInstallStartsLoosenedAndIsNotMigratedAgain() throws {
         let template = RepositoryDefaults.resources.appendingPathComponent("inicial/search-profile.json")
         XCTAssertEqual(VersionedJSON.version(of: try Data(contentsOf: template)), WorkspaceSchema.current)

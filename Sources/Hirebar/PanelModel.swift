@@ -72,6 +72,8 @@ final class PanelModel {
     var claudeBusy = false
     var telegram = ""
     var telegramReady = false
+    var telegramSocial = ""
+    var telegramSocialConnected = false
     var opensAtLogin = false
     var pendingSetup: [SetupStep] = []
     var onOpenSetup: (() -> Void)?
@@ -94,6 +96,9 @@ final class PanelModel {
         let channel = engine.controller.channel.state
         telegram = ChannelStatusText.describe(channel)
         telegramReady = ChannelStatusText.isReady(channel)
+        let social = engine.controller.socialChannel.state
+        telegramSocial = SocialChannelStatusText.describe(social)
+        telegramSocialConnected = engine.controller.socialChannel.isConnected
         opensAtLogin = SMAppService.mainApp.status == .enabled
         update = engine.controller.availableUpdate
         Task { @MainActor [weak self] in

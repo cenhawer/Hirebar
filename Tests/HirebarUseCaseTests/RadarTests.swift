@@ -14,6 +14,18 @@ struct FakeListingSource: ListingSource {
     }
 }
 
+struct FakeListingSourceWithBackup: ListingSource {
+    let id: String
+    let name: String
+    let hits: [Hit]
+    let backup: [Hit]
+    let announcesBackup = true
+
+    func search(skip: Set<String>, profile: SearchProfile) async -> SourceResult {
+        SourceResult(hits: hits.filter { !skip.contains($0.id) }, backup: backup.filter { !skip.contains($0.id) })
+    }
+}
+
 struct FakeJobSource: JobSource {
     let id = "fake-empleo"
     let name = "Portal de prueba"
@@ -46,6 +58,15 @@ struct FixedTextFetcher: WebPageFetcher {
 
 struct SilentFetcher: WebPageFetcher {
     func data(_ url: URL) async -> Data? { nil }
+    func pause(_ seconds: Double) async {}
+}
+
+struct KeyedTextFetcher: WebPageFetcher {
+    let texts: [String: String]
+    func data(_ url: URL) async -> Data? {
+        guard let text = texts.first(where: { url.absoluteString.contains($0.key) })?.value else { return nil }
+        return Data(text.utf8)
+    }
     func pause(_ seconds: Double) async {}
 }
 
@@ -106,6 +127,29 @@ final class RadarTests: XCTestCase {
         XCTAssertNotNil(harness.runState.seen("radar.seen")["p1"])
     }
 
+    func testFreelanceBackupFillsTheListWhenThereAreNotEnoughMainHits() async throws {
+        let source = FakeListingSourceWithBackup(
+            id: "fake-freelance", name: "Portal", hits: [hit("p1", platform: "Portal")],
+            backup: [hit("p2", platform: "Portal", fit: .stretch)])
+        let radar = FreelanceRadar(
+            stores: harness.stores, clock: harness.clock, portals: portals(freelance: [source]), policy: Controller.repositoryPolicy)
+        radar.controller = harness.controller
+        await waitForResult(of: radar)
+        let batch = try XCTUnwrap(pendingList(.freelance))
+        XCTAssertEqual(Set(batch.items.map(\.id)), ["p1", "p2"])
+    }
+
+    func testFreelanceBackupIsIgnoredWhenTheSourceDoesNotAnnounceIt() async throws {
+        let source = FakeListingSource(id: "fake-freelance", name: "Portal", hits: [hit("p1", platform: "Portal")])
+        XCTAssertFalse(source.announcesBackup)
+        let radar = FreelanceRadar(
+            stores: harness.stores, clock: harness.clock, portals: portals(freelance: [source]), policy: Controller.repositoryPolicy)
+        radar.controller = harness.controller
+        await waitForResult(of: radar)
+        let batch = try XCTUnwrap(pendingList(.freelance))
+        XCTAssertEqual(batch.items.map(\.id), ["p1"])
+    }
+
     func testAlreadySeenProjectsAreNotAnnouncedAgain() async {
         harness.runState.saveSeen(["p1": harness.clock.now()], key: "radar.seen")
         let before = harness.stores.batches.load().count
@@ -124,6 +168,7 @@ final class RadarTests: XCTestCase {
         let radar = JobRadar(
             stores: harness.stores, clock: harness.clock, portals: portals(jobs: [source]), policy: Controller.repositoryPolicy)
         radar.controller = harness.controller
+        try harness.stores.shadow.save(ShadowState(mode: .active, startedAt: harness.clock.now()))
         await waitForResult(of: radar)
         let batch = try XCTUnwrap(pendingList(.jobs))
         XCTAssertEqual(batch.items.map(\.id), ["fake:1"])
@@ -138,9 +183,46 @@ final class RadarTests: XCTestCase {
         let portals = PortalAccess(jobs: [source], freelance: [], fetcher: FixedTextFetcher(text: rejectableText))
         let radar = JobRadar(stores: harness.stores, clock: harness.clock, portals: portals, policy: Controller.repositoryPolicy)
         radar.controller = harness.controller
+        try harness.stores.shadow.save(ShadowState(mode: .active, startedAt: harness.clock.now()))
         await waitForResult(of: radar)
         let itemIds = pendingList(.jobs)?.items.map(\.id) ?? []
         XCTAssertFalse(itemIds.contains("faker:1"))
+    }
+
+    func testAmbiguousTitlesAreDecidedByDescriptionNotJustTitle() async throws {
+        let semiSenior = Hit(
+            id: "faker:1", platform: "Portal de prueba con descripción", fit: .strong, title: "Desarrollador Semi Senior",
+            url: "https://example.com/1", detail: "", score: 10)
+        let web = Hit(
+            id: "faker:2", platform: "Portal de prueba con descripción", fit: .strong, title: "Desarrollador Web",
+            url: "https://example.com/2", detail: "", score: 10)
+        let source = FakeReadJobSource(hits: [semiSenior, web])
+        let fetcher = KeyedTextFetcher(texts: [
+            "/1": "Buscamos desarrollador con experiencia en NestJS y TypeScript, 100% remoto desde Colombia.",
+            "/2": "Buscamos desarrollador en Go y PHP, con WordPress para mantenimiento, 100% remoto desde Colombia.",
+        ])
+        let portals = PortalAccess(jobs: [source], freelance: [], fetcher: fetcher)
+        let radar = JobRadar(stores: harness.stores, clock: harness.clock, portals: portals, policy: Controller.repositoryPolicy)
+        radar.controller = harness.controller
+        try harness.stores.shadow.save(ShadowState(mode: .active, startedAt: harness.clock.now()))
+        await waitForResult(of: radar)
+        let itemIds = pendingList(.jobs)?.items.map(\.id) ?? []
+        XCTAssertEqual(itemIds, ["faker:1"])
+    }
+
+    func testOnlyUpToTheConfiguredCapOfDescriptionsAreReadPerRun() async {
+        let hits = (0..<60).map { hit("fake:\($0)", platform: "Portal de prueba") }
+            .enumerated().map { index, hit in
+                Hit(
+                    id: hit.id, platform: hit.platform, fit: hit.fit, title: hit.title, url: hit.url, detail: hit.detail,
+                    score: index)
+            }
+        let source = FakeJobSource(hits: hits)
+        let profile = harness.stores.profile.effectiveSearch().jobs
+        let refined = await JobRadar.refine(hits, profile: profile, portals: portals(jobs: [source]), reviewed: 40)
+        XCTAssertEqual(refined.examined.count, 40)
+        let examinedIds: [String] = refined.examined.map { $0.id }
+        XCTAssertEqual(examinedIds, hits.prefix(40).map { $0.id })
     }
 
     func testATurnedOffRadarDoesNotSearch() {

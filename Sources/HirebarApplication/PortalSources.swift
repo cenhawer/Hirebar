@@ -5,18 +5,25 @@ public struct SourceResult: Sendable {
     public var hits: [Hit]
     public var backup: [Hit]
     public var discarded: [FreelanceDiscardNote]
+    public var titleBlocked: Int
 
-    public init(hits: [Hit] = [], backup: [Hit] = [], discarded: [FreelanceDiscardNote] = []) {
+    public init(hits: [Hit] = [], backup: [Hit] = [], discarded: [FreelanceDiscardNote] = [], titleBlocked: Int = 0) {
         self.hits = hits
         self.backup = backup
         self.discarded = discarded
+        self.titleBlocked = titleBlocked
     }
 }
 
 public protocol ListingSource: Sendable {
     var id: String { get }
     var name: String { get }
+    var announcesBackup: Bool { get }
     func search(skip: Set<String>, profile: SearchProfile) async -> SourceResult
+}
+
+extension ListingSource {
+    public var announcesBackup: Bool { false }
 }
 
 public enum DescriptionCheck: Sendable {
@@ -41,6 +48,33 @@ extension JobSource {
     public func staleReason(page: String, profile: JobProfile) -> String? { nil }
 
     public func owns(_ hit: Hit) -> Bool { hit.id.hasPrefix(hitPrefix + ":") }
+}
+
+public struct TitleBlockLog: Sendable {
+    private let portal: String
+    private let write: @Sendable (String) -> Void
+    public private(set) var count = 0
+
+    public init(portal: String, write: @escaping @Sendable (String) -> Void) {
+        self.portal = portal
+        self.write = write
+    }
+
+    public mutating func open(_ title: String, company: String = "", profile: JobProfile) -> Fit? {
+        switch JobRules.title(title, company: company, profile: profile) {
+        case .pass(let fit):
+            return fit
+        case .fail(let rule, let word):
+            count += 1
+            write("Empleo: descartada \(portal) · \(title): \(rule.rawValue) título: \(word)")
+            return nil
+        }
+    }
+
+    public static func legacyBlock(title: String, company: String, profile: JobProfile) -> String? {
+        guard case .blocked(let word) = JobScreener.titleGate(title, company: company, profile: profile) else { return nil }
+        return String(localized: "título o empresa bloqueada: \(word)")
+    }
 }
 
 public protocol WebPageFetcher: Sendable {

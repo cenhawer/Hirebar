@@ -27,6 +27,7 @@ public final class ChannelSetup {
     private var pairing: ChannelPairing?
     private var guardian: ChannelGuard
     public var onChange: ((ChannelState) -> Void)?
+    var onOwnerDropped: (() -> Void)?
 
     let configs: ConfigRepository
 
@@ -60,6 +61,7 @@ public final class ChannelSetup {
         config.channelOwner = nil
         config.botUsername = username
         configs.save(config)
+        onOwnerDropped?()
         chat.start()
         startPairing()
         return check
@@ -92,8 +94,10 @@ public final class ChannelSetup {
     public func confirm(welcome: String) {
         guard let candidate = pairing?.current else { return }
         var config = configs.load()
+        let previous = config.channelOwner?.userId
         config.channelOwner = candidate.owner
         configs.save(config)
+        if previous != candidate.owner.userId { onOwnerDropped?() }
         pairing = nil
         log.write("Telegram: bot anclado a la cuenta confirmada")
         chat.send(welcome, chatId: candidate.owner.chatId)
@@ -109,6 +113,7 @@ public final class ChannelSetup {
         var config = configs.load()
         config.channelOwner = nil
         configs.save(config)
+        onOwnerDropped?()
         startPairing()
     }
 
@@ -118,6 +123,7 @@ public final class ChannelSetup {
         config.channelOwner = nil
         config.botUsername = ""
         configs.save(config)
+        onOwnerDropped?()
         pairing = nil
         notify()
         return .done

@@ -19,6 +19,7 @@
     "post": ["post"],
     "video": ["video"],
     "remake": ["rearmar", "rehacer"],
+    "unpublish": ["borra", "borrar"],
     "achievement": ["logro", "logros"],
     "jobChange": ["trabajo"],
     "skill": ["habilidad", "skill"],
@@ -26,7 +27,9 @@
     "regenerateCV": ["hv"],
     "search": ["buscar"],
     "practice": ["practica", "practicar"],
-    "interviewPrep": ["entrevista"]
+    "interviewPrep": ["entrevista"],
+    "postulaTuDone": ["hecho", "postulatu"],
+    "shadowRules": ["sombra"]
   },
   "emailNouns": ["correos", "correo"]
 }

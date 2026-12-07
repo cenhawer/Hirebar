@@ -11,8 +11,8 @@ public struct LinkedInSource: JobSource {
     static let searchURL = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
     static let postingURL = "https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/"
     static let regionName = "Latin America"
-    static let recentWindow = "r10800"
-    static let contractWindow = "r86400"
+    static let pageSize = 10
+    static let secondsPerHour = 3600
 
     let fetcher: WebPageFetcher
 
@@ -29,53 +29,74 @@ public struct LinkedInSource: JobSource {
             + jobs.linkedInContractQueries.map { ($0, home, "C,T") }
             + jobs.linkedInContractQueries.map { ($0, Self.regionName, "C,T") }
         var hits: [Hit] = []
+        var seenAcrossSearches = Set<String>()
         var pages = 0
         var cards = 0
+        var limited = false
+        var titles = TitleBlockLog(portal: name) { log.write($0) }
         for (query, place, jobType) in searches {
-            guard var components = URLComponents(string: Self.searchURL) else { continue }
-            components.queryItems = [
-                URLQueryItem(name: "keywords", value: query),
-                URLQueryItem(name: "location", value: place),
-                URLQueryItem(name: "f_WT", value: "2"),
-                URLQueryItem(name: "f_TPR", value: jobType.isEmpty ? Self.recentWindow : Self.contractWindow),
-                URLQueryItem(name: "start", value: "0"),
-            ]
-            if !jobType.isEmpty { components.queryItems?.append(URLQueryItem(name: "f_JT", value: jobType)) }
-            guard let url = components.url, let data = await fetcher.data(url) else {
-                await fetcher.pause(2)
-                continue
+            var seenHere = Set<String>()
+            let maxPages = max(1, jobs.portals.linkedInPages)
+            for page in 0..<maxPages {
+                guard var components = URLComponents(string: Self.searchURL) else { break }
+                let hours = jobType.isEmpty ? jobs.portals.linkedInJobWindowHours : jobs.portals.linkedInContractWindowHours
+                components.queryItems = [
+                    URLQueryItem(name: "keywords", value: query),
+                    URLQueryItem(name: "location", value: place),
+                    URLQueryItem(name: "f_WT", value: "2"),
+                    URLQueryItem(name: "f_TPR", value: "r\(hours * Self.secondsPerHour)"),
+                    URLQueryItem(name: "start", value: "\(page * Self.pageSize)"),
+                ]
+                if !jobType.isEmpty { components.queryItems?.append(URLQueryItem(name: "f_JT", value: jobType)) }
+                guard let url = components.url, let data = await fetcher.data(url) else {
+                    if page == 0 { limited = true }
+                    break
+                }
+                let html = String(bytes: data, encoding: .utf8) ?? ""
+                pages += 1
+                var newOnThisPage = 0
+                for card in html.components(separatedBy: "<li>").dropFirst() {
+                    cards += 1
+                    guard let jobId = TextTools.first(card, "urn:li:jobPosting:(\\d+)") else { continue }
+                    let id = "li:" + jobId
+                    guard !seenHere.contains(id) else { continue }
+                    seenHere.insert(id)
+                    guard !skip.contains(id) else { continue }
+                    newOnThisPage += 1
+                    guard let rawTitle = TextTools.first(card, "base-search-card__title\">([^<]+)<") else { continue }
+                    let title = TextTools.clean(rawTitle)
+                    let company = TextTools.clean(TextTools.first(card, "base-search-card__subtitle\">\\s*(?:<a[^>]*>)?([^<]+)<") ?? "")
+                    guard let fit = titles.open(title, company: company, profile: jobs) else { continue }
+                    let salary = TextTools.clean(TextTools.first(card, "job-search-card__salary-info\">([^<]+)<") ?? "")
+                    let when = TextTools.clean(TextTools.first(card, "<time[^>]*>([\\s\\S]*?)</time>") ?? "")
+                    let published = TextTools.ageMinutes(when)
+                    let age = published ?? 600
+                    let cardPlace = TextTools.clean(TextTools.first(card, "job-search-card__location\">\\s*([^<]+)<") ?? "")
+                    var legacy = TitleBlockLog.legacyBlock(title: title, company: company, profile: jobs)
+                    if JobScreener.lowPay(salary, profile: jobs) { legacy = legacy ?? String(localized: "salario bajo el mínimo") }
+                    if TextTools.normalize(cardPlace).contains(" brasil ") { legacy = legacy ?? String(localized: "es de Brasil") }
+                    var detail =
+                        String(localized: "LinkedIn · \(company) · \(TextTools.ageText(age)) · remoto")
+                        + (jobType.isEmpty ? "" : String(localized: " · CONTRATO FREELANCE"))
+                    if !cardPlace.isEmpty && !cardPlace.contains(home) { detail += " · \(cardPlace)" }
+                    if !salary.isEmpty { detail += " · \(salary)" }
+                    guard seenAcrossSearches.insert(id).inserted else { continue }
+                    let facts = OfferFacts(
+                        company: company, location: cardPlace, portalRemote: true, salary: salary, ageMinutes: published,
+                        legacyBlock: legacy)
+                    hits.append(
+                        Hit(
+                            id: id, platform: name, fit: fit, title: title,
+                            url: "https://www.linkedin.com/jobs/view/\(jobId)/", detail: detail, score: age, facts: facts))
+                }
+                await fetcher.pause(1.5)
+                guard newOnThisPage > 0 else { break }
             }
-            let html = String(decoding: data, as: UTF8.self)
-            pages += 1
-            for card in html.components(separatedBy: "<li>").dropFirst() {
-                cards += 1
-                guard let jobId = TextTools.first(card, "urn:li:jobPosting:(\\d+)"), !skip.contains("li:" + jobId),
-                    let rawTitle = TextTools.first(card, "base-search-card__title\">([^<]+)<")
-                else { continue }
-                let title = TextTools.clean(rawTitle)
-                let company = TextTools.clean(TextTools.first(card, "base-search-card__subtitle\">\\s*(?:<a[^>]*>)?([^<]+)<") ?? "")
-                guard let fit = JobScreener.classify(title, company: company, profile: jobs) else { continue }
-                let salary = TextTools.clean(TextTools.first(card, "job-search-card__salary-info\">([^<]+)<") ?? "")
-                if JobScreener.lowPay(salary, profile: jobs) { continue }
-                let when = TextTools.clean(TextTools.first(card, "<time[^>]*>([\\s\\S]*?)</time>") ?? "")
-                let age = TextTools.ageMinutes(when) ?? 600
-                let cardPlace = TextTools.clean(TextTools.first(card, "job-search-card__location\">\\s*([^<]+)<") ?? "")
-                if TextTools.normalize(cardPlace).contains(" brasil ") { continue }
-                var detail =
-                    String(localized: "LinkedIn · \(company) · \(TextTools.ageText(age)) · remoto")
-                    + (jobType.isEmpty ? "" : String(localized: " · CONTRATO FREELANCE"))
-                if !cardPlace.isEmpty && !cardPlace.contains(home) { detail += " · \(cardPlace)" }
-                if !salary.isEmpty { detail += " · \(salary)" }
-                if hits.contains(where: { $0.id == "li:" + jobId }) { continue }
-                hits.append(
-                    Hit(
-                        id: "li:" + jobId, platform: name, fit: fit, title: title,
-                        url: "https://www.linkedin.com/jobs/view/\(jobId)/", detail: detail, score: age))
-            }
-            await fetcher.pause(1.5)
         }
-        log.write("Empleo · LinkedIn: \(pages) páginas leídas, \(cards) ofertas vistas, \(hits.count) pasan el filtro de título")
-        return SourceResult(hits: hits)
+        let note = limited ? String(localized: " (límite de LinkedIn alcanzado)") : ""
+        log.write(
+            "Empleo · LinkedIn: \(pages) páginas leídas, \(cards) ofertas vistas, \(hits.count) pasan el filtro de título\(note)")
+        return SourceResult(hits: hits, titleBlocked: titles.count)
     }
 
     public func descriptionCheck(for hit: Hit) -> DescriptionCheck {

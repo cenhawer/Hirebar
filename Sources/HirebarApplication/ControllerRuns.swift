@@ -14,7 +14,9 @@ extension Controller {
         if batch.mode == .linkedInDraft, let account = stores.contentAccounts.find(batch.account) {
             media.prepareSlides(for: account)
         }
-        let account = stores.contentAccounts.find(batch.account)
+        let account =
+            stores.contentAccounts.find(batch.account)
+            ?? (AgentKind.owner(of: batch.mode) == .content ? stores.contentAccounts.defaultAccount() : nil)
         let profile = TaskProfiles.profile(for: batch.mode, account: account)
         guard readyToLaunch(batch, profile: profile) else {
             runNext()
@@ -136,7 +138,14 @@ extension Controller {
                 stores.batches.upsert(batch)
             }
             let startedReview = report(batchId, mode: mode, code: code, output: output)
-            if acts { verify(batchId, mode: mode) }
+            if acts {
+                let verification = verify(batchId, mode: mode)
+                if mode == .jobs { recordAgentDiscards(batch: batchId, verification: verification) }
+            }
+            if mode == .linkedInPublish {
+                announcePublications(batchId)
+                publishOnly.removeAll()
+            }
             guard !startedReview else { return }
         }
         advanceQueue()
@@ -150,19 +159,36 @@ extension Controller {
     @discardableResult
     func verify(_ batchId: String, mode: Mode) -> ExecutionVerification? {
         let agent = ExecutionApprovals.agent(of: mode)
+        let verification: ExecutionVerification?
         do {
-            return try executionGuard.verify(batch: batchId, agent: agent)
-        } catch ExecutionGuardFailure.pauseNotSaved(let pause, let verification) {
+            verification = try executionGuard.verify(batch: batchId, agent: agent)
+        } catch ExecutionGuardFailure.pauseNotSaved(let pause, let found) {
             unsavedPauses[agent] = pause
             log.write("Verificación: no pude guardar la pausa de \(agent.rawValue); queda en pausa mientras la app siga abierta")
-            return verification
-        } catch ExecutionGuardFailure.verificationNotSaved(let verification) {
+            verification = found
+        } catch ExecutionGuardFailure.verificationNotSaved(let found) {
             log.write("Verificación: no pude guardar la verificación de \(batchId); su cupo queda reservado")
-            return verification
+            verification = found
         } catch {
             log.write("Verificación: \(batchId) falló: \(error.localizedDescription)")
-            return nil
+            verification = nil
         }
+        if let verification, let batch = stores.batches.find(id: batchId) {
+            if mode == .jobs {
+                let found = PostulaTu.detect(from: verification, items: batch.items, at: clock.now())
+                stores.postulaTu.add(found)
+            }
+            if mode == .jobs || mode == .freelance {
+                for verdict in verification.verdicts {
+                    guard let record = verdict.record, record.outcome == .done,
+                        let item = batch.items.first(where: { $0.id == record.itemId })
+                    else { continue }
+                    stores.dailySummary.recordSent(
+                        mode: mode, platform: item.platform, batch: batchId, itemId: item.id, at: clock.now())
+                }
+            }
+        }
+        return verification
     }
 
     func reportRestoredFiles(_ restored: [String], after batchId: String) {

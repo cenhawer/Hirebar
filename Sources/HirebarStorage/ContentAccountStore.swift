@@ -23,15 +23,15 @@ public enum ContentAccountStore {
     public static var url: URL { Paths.content.appendingPathComponent("cuentas.json") }
     static let listKey = "cuentas"
 
-    public static func load() -> [ContentAccount] {
-        guard let stored = try? Data(contentsOf: url) else { return [defaultAccount()] }
+    public static func load(catalog: NetworkCatalog) -> [ContentAccount] {
+        guard let stored = try? Data(contentsOf: url) else { return [defaultAccount(catalog: catalog)] }
         do {
             let data = VersionedJSON.list(from: stored, key: listKey) ?? stored
             let accounts = try JSONDecoder().decode([ContentAccount].self, from: data)
-            return accounts.isEmpty ? [defaultAccount()] : accounts
+            return accounts.isEmpty ? [defaultAccount(catalog: catalog)] : accounts
         } catch {
             log.write("contenido/cuentas.json tiene un error (\(error.localizedDescription)); se usa la cuenta por defecto")
-            return [defaultAccount()]
+            return [defaultAccount(catalog: catalog)]
         }
     }
 
@@ -40,22 +40,22 @@ public enum ContentAccountStore {
         try VersionedJSON.write(accounts, to: url, listKey: listKey)
     }
 
-    public static func defaultAccount() -> ContentAccount {
+    public static func defaultAccount(catalog: NetworkCatalog) -> ContentAccount {
         let owner = Config.load().ownerName
-        return ContentAccount(id: ContentAccount.defaultIdentifier, name: owner == Config.placeholderOwnerName ? "" : owner)
+        return catalog.defaultAccount(named: owner == Config.placeholderOwnerName ? "" : owner)
     }
 
-    public static func enabled() -> [ContentAccount] { load().filter(\.enabled) }
+    public static func enabled(catalog: NetworkCatalog) -> [ContentAccount] { load(catalog: catalog).filter(\.enabled) }
 
-    public static func find(_ id: String?) -> ContentAccount? {
+    public static func find(_ id: String?, catalog: NetworkCatalog) -> ContentAccount? {
         guard let id else { return nil }
-        return load().first { $0.id == id }
+        return load(catalog: catalog).first { $0.id == id }
     }
 
-    public static func match(_ word: String) -> ContentAccount? {
+    public static func match(_ word: String, catalog: NetworkCatalog) -> ContentAccount? {
         let key = slug(word)
         guard !key.isEmpty else { return nil }
-        return load().first { $0.id == key || slug($0.name.split(separator: " ").first.map(String.init) ?? "") == key }
+        return load(catalog: catalog).first { $0.id == key || slug($0.name.split(separator: " ").first.map(String.init) ?? "") == key }
     }
 
     public static func slug(_ text: String) -> String {

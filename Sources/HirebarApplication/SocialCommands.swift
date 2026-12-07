@@ -51,7 +51,7 @@ extension Controller {
         case .voiceNote:
             guard let fileId = message.audioFileId else { return }
             handleRecording(fileId: fileId, ext: message.audioExtension, size: (message.audioBytes, message.audioSeconds), to: .social)
-        default: performContent(command)
+        default: performContent(command, to: .social)
         }
     }
 

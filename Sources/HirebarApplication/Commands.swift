@@ -123,17 +123,17 @@ extension Controller {
         }
     }
 
-    func performContent(_ command: ParsedCommand) {
+    func performContent(_ command: ParsedCommand, to destination: ChatDestination = .work) {
         switch command.kind {
         case .publish:
             switch draftAccount(named: command.words.first, verb: "publica") {
             case .found(let account): runScheduled(.linkedInPublish, manual: true, account: account.id)
-            case .problem(let text): reply(text)
+            case .problem(let text): reply(to: destination, text)
             }
-        case .post: handlePost(command.rest)
-        case .video: rebuildVideo(command.words.first)
-        case .remake: remakeWithLastRecording(command.words.first)
-        default: reply(Self.help)
+        case .post: handlePost(command.rest, to: destination)
+        case .video: rebuildVideo(command.words.first, to: destination)
+        case .remake: remakeWithLastRecording(command.words.first, to: destination)
+        default: reply(to: destination, Self.help)
         }
     }
 

@@ -13,6 +13,7 @@ enum SettingsPage: Hashable {
     case profile
     case skills
     case search
+    case instructions
     case content
     case engine
     case channel
@@ -85,6 +86,7 @@ final class SettingsModel {
     var skills: [EditableSkill] = []
     var profileDocument = ProfileDocument()
     var searchProfileText = ""
+    var instructionFiles: [InstructionFile] = []
     var portals: [CustomPortal] = []
     var contentAccounts: [EditableAccount] = []
     var contentTemplates: [EditableTemplate] = []
@@ -104,6 +106,7 @@ final class SettingsModel {
         skills = Profile.load().skills.map { EditableSkill(skill: $0) }
         profileDocument = profileRepository.document()
         searchProfileText = String(data: profileRepository.effectiveSearch().encoded() ?? Data(), encoding: .utf8) ?? ""
+        instructionFiles = loadInstructionFiles()
         portals = PortalStore.load()
         contentAccounts = contentAccountRepository.load().map { EditableAccount(account: $0) }
         contentTemplates = ContentTemplateStore.load().map { EditableTemplate(template: $0) }
@@ -144,6 +147,7 @@ final class SettingsModel {
             try ContentTemplateStore.save(templates)
             try profileRepository.saveDocument(profileDocument)
             try profileRepository.saveSearchProfile(searchData)
+            try saveInstructionFiles()
             try ProfileEditor.saveSkills(skills.map(\.skill))
             result = String(localized: "Guardado. Aplica desde la próxima búsqueda.")
         } catch {
@@ -268,30 +272,4 @@ final class SettingsModel {
             set: { [weak self] value in self?.sources[source] = value })
     }
 
-    func revealFile() {
-        Paths.ensure()
-        AgentStore.writeMissingDefaults()
-        switch selection {
-        case .profile, .skills:
-            NSWorkspace.shared.activateFileViewerSelecting([Profile.url])
-        case .engine, .channel, .email:
-            NSWorkspace.shared.activateFileViewerSelecting([Paths.config])
-        case .templates:
-            if !FileManager.default.fileExists(atPath: ContentTemplateStore.url.path) {
-                try? ContentTemplateStore.save(ContentTemplateStore.load())
-            }
-            NSWorkspace.shared.activateFileViewerSelecting([ContentTemplateStore.url])
-        case .content:
-            if !FileManager.default.fileExists(atPath: ContentAccountStore.url.path) {
-                try? contentAccountRepository.save(contentAccountRepository.load())
-            }
-            NSWorkspace.shared.activateFileViewerSelecting([ContentAccountStore.url])
-        case .agent(let kind):
-            NSWorkspace.shared.activateFileViewerSelecting([AgentStore.url(for: kind)])
-        case .search:
-            NSWorkspace.shared.activateFileViewerSelecting([Paths.searchProfile])
-        case nil:
-            NSWorkspace.shared.open(Paths.workspace)
-        }
-    }
 }

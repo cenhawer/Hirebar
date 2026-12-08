@@ -100,8 +100,9 @@ struct EmailSettingsView: View {
         localized:
             """
             1. En Google Cloud Console crea un proyecto y habilita la Gmail API.
-            2. En la pantalla de consentimiento OAuth, agrega el permiso gmail.send, pon tu propia \
-            cuenta como usuario de prueba y deja la app en modo "Testing".
+            2. En la pantalla de consentimiento OAuth, agrega los permisos gmail.send y \
+            gmail.settings.basic (para traer tu firma real a los correos), pon tu propia cuenta \
+            como usuario de prueba y deja la app en modo "Testing".
             3. Crea credenciales de tipo OAuth client ID, para una app de escritorio ("Desktop app").
             4. Copia aquí el Client ID y el Client secret y presiona Conectar Gmail.
             """)

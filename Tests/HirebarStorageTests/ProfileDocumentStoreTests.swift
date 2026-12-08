@@ -63,6 +63,16 @@ final class ProfileDocumentStoreTests: XCTestCase {
         XCTAssertEqual(ProfileDocumentStore.load(from: file).experience.count, 2)
     }
 
+    func testClientSignatureRoundTrips() throws {
+        var document = ProfileDocumentStore.load(from: file)
+        XCTAssertTrue(document.clientSignature.isEmpty)
+        document.clientSignature = ClientSignature(
+            name: "Cenhawer Rodríguez", brand: "Tech Lead", web: "https://example.com", contact: "cenhawer@gmail.com")
+        try ProfileDocumentStore.save(document, to: file)
+        let reloaded = ProfileDocumentStore.load(from: file)
+        XCTAssertEqual(reloaded.clientSignature, document.clientSignature)
+    }
+
     func testAProfileFromANewerVersionIsNotOverwritten() throws {
         var object = try root()
         object[WorkspaceSchema.versionKey] = 99

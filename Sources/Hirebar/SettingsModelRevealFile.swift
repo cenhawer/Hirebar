@@ -28,6 +28,8 @@ extension SettingsModel {
             NSWorkspace.shared.activateFileViewerSelecting([Paths.searchProfile])
         case .instructions:
             NSWorkspace.shared.activateFileViewerSelecting([Paths.workspace.appendingPathComponent(SettingsModel.instructionFileNames[0])])
+        case .scheduleRetention:
+            NSWorkspace.shared.activateFileViewerSelecting([Paths.motorOverride])
         case nil:
             NSWorkspace.shared.open(Paths.workspace)
         }

@@ -1,23 +1,23 @@
 import Foundation
 
-public struct RetentionPolicy: Decodable, Sendable {
+public struct RetentionPolicy: Codable, Sendable {
     public static let fileName = "retencion"
     static let supportedSchemaVersion = 1
     static let secondsPerDay: TimeInterval = 86400
 
     public let schemaVersion: Int
-    public let ejecucionesDias: Int
-    public let listasDias: Int
-    public let turnosDias: Int
-    public let seguimientosTerminadosDias: Int
-    public let metricasSemanas: Int
-    public let eventosDias: Int
-    public let informesDias: Int
-    public let grabacionesDias: Int
-    public let videosDias: Int
-    public let descartadosDias: Int
-    public let historialMaximoBytes: Int
-    public let historialConservaBytes: Int
+    public var ejecucionesDias: Int
+    public var listasDias: Int
+    public var turnosDias: Int
+    public var seguimientosTerminadosDias: Int
+    public var metricasSemanas: Int
+    public var eventosDias: Int
+    public var informesDias: Int
+    public var grabacionesDias: Int
+    public var videosDias: Int
+    public var descartadosDias: Int
+    public var historialMaximoBytes: Int
+    public var historialConservaBytes: Int
 
     static func days(_ count: Int) -> TimeInterval { TimeInterval(count) * secondsPerDay }
 
@@ -45,5 +45,13 @@ public struct RetentionPolicy: Decodable, Sendable {
             throw ResourceFailure.invalidValues
         }
         return policy
+    }
+
+    public static func encoded(_ policy: RetentionPolicy) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        let data = try encoder.encode(policy)
+        _ = try decode(data)
+        return data
     }
 }

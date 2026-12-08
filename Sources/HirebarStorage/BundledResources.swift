@@ -57,12 +57,20 @@ extension EnginePolicy {
     public static func bundled(in bundle: Bundle = .main) throws -> EnginePolicy {
         try decode(BundledResource.data(fileName, in: bundle))
     }
+    public static func effective(defaults: EnginePolicy) -> EnginePolicy { (try? load(from: Paths.motorOverride)) ?? defaults }
+    public static func save(_ policy: EnginePolicy) throws { try encoded(policy).write(to: Paths.motorOverride, options: .atomic) }
 }
 
 extension RetentionPolicy {
     public static func load(from url: URL) throws -> RetentionPolicy { try decode(Data(contentsOf: url)) }
     public static func bundled(in bundle: Bundle = .main) throws -> RetentionPolicy {
         try decode(BundledResource.data(fileName, in: bundle))
+    }
+    public static func effective(defaults: RetentionPolicy) -> RetentionPolicy {
+        (try? load(from: Paths.retentionOverride)) ?? defaults
+    }
+    public static func save(_ policy: RetentionPolicy) throws {
+        try encoded(policy).write(to: Paths.retentionOverride, options: .atomic)
     }
 }
 
@@ -86,8 +94,10 @@ extension EngineResources {
         return EngineResources(
             targetRules: TargetRulesFile.bundled(in: bundle, networks: networks.networks),
             commands: try? CommandVocabularyFile.bundled(in: bundle),
-            channel: try? ChannelSettings.bundled(in: bundle), policy: try EnginePolicy.bundled(in: bundle),
-            searchDefaults: try SearchProfile.bundledDefaults(in: bundle), retention: try RetentionPolicy.bundled(in: bundle),
+            channel: try? ChannelSettings.bundled(in: bundle),
+            policy: EnginePolicy.effective(defaults: try EnginePolicy.bundled(in: bundle)),
+            searchDefaults: try SearchProfile.bundledDefaults(in: bundle),
+            retention: RetentionPolicy.effective(defaults: try RetentionPolicy.bundled(in: bundle)),
             networks: networks, voice: try VoiceSettings.bundled(in: bundle),
             release: try? GitHubReleaseSettings.bundled(in: bundle), upgrades: try WorkspaceUpgrades.bundled(in: bundle))
     }

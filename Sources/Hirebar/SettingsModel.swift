@@ -14,6 +14,7 @@ enum SettingsPage: Hashable {
     case skills
     case search
     case instructions
+    case scheduleRetention
     case content
     case engine
     case channel
@@ -87,6 +88,8 @@ final class SettingsModel {
     var profileDocument = ProfileDocument()
     var searchProfileText = ""
     var instructionFiles: [InstructionFile] = []
+    var schedule: EnginePolicy.Scheduler?
+    var retention: RetentionPolicy?
     var portals: [CustomPortal] = []
     var contentAccounts: [EditableAccount] = []
     var contentTemplates: [EditableTemplate] = []
@@ -107,6 +110,8 @@ final class SettingsModel {
         profileDocument = profileRepository.document()
         searchProfileText = String(data: profileRepository.effectiveSearch().encoded() ?? Data(), encoding: .utf8) ?? ""
         instructionFiles = loadInstructionFiles()
+        schedule = (try? EnginePolicy.bundled()).map { EnginePolicy.effective(defaults: $0) }?.programador
+        retention = (try? RetentionPolicy.bundled()).map { RetentionPolicy.effective(defaults: $0) }
         portals = PortalStore.load()
         contentAccounts = contentAccountRepository.load().map { EditableAccount(account: $0) }
         contentTemplates = ContentTemplateStore.load().map { EditableTemplate(template: $0) }
@@ -132,6 +137,11 @@ final class SettingsModel {
             selection = .search
             return
         }
+        if let retention, retention.historialMaximoBytes <= retention.historialConservaBytes {
+            message = String(localized: "El máximo de historial debe ser mayor que lo que se conserva.")
+            selection = .scheduleRetention
+            return
+        }
         guard let editedAccounts = validatedAccounts() else { return }
         let accounts = confirmedAutoPublish(editedAccounts)
         guard let templates = validatedTemplates() else { return }
@@ -148,6 +158,7 @@ final class SettingsModel {
             try profileRepository.saveDocument(profileDocument)
             try profileRepository.saveSearchProfile(searchData)
             try saveInstructionFiles()
+            try saveScheduleAndRetention()
             try ProfileEditor.saveSkills(skills.map(\.skill))
             result = String(localized: "Guardado. Aplica desde la próxima búsqueda.")
         } catch {

@@ -52,6 +52,8 @@ struct SettingsView: View {
                         .tag(SettingsPage.email)
                     Label("Horarios y retención", systemImage: "clock.arrow.circlepath")
                         .tag(SettingsPage.scheduleRetention)
+                    Label("Cupos de freelance", systemImage: "gauge.with.dots.needle.33percent")
+                        .tag(SettingsPage.quotas)
                 }
             }
             .listStyle(.sidebar)
@@ -84,6 +86,8 @@ struct SettingsView: View {
             InstructionsEditor(model: model)
         case .scheduleRetention:
             ScheduleRetentionEditor(model: model)
+        case .quotas:
+            QuotaEditor(model: model)
         case .content:
             ContentAccountsEditor(accounts: $model.contentAccounts, networks: model.networks, voice: voice)
         case .templates:

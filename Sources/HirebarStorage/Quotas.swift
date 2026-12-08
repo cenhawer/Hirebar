@@ -12,6 +12,12 @@ public enum Quotas {
         return quotas
     }
 
+    public static func save(_ quotas: [String: PlatformQuota]) throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        try encoder.encode(quotas).write(to: url, options: .atomic)
+    }
+
     public static func day(_ text: String) -> Date? {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")

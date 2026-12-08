@@ -59,7 +59,7 @@ public enum JobScreener {
         let saysRemote = saysFullyRemote || profile.screening.remoteHints.contains(where: { t.contains($0) })
         if requireRemote && !saysRemote { return .reject("no dice que sea remota") }
         if !loc.trimmingCharacters(in: .whitespaces).isEmpty {
-            switch locationAcceptance(t, loc: loc, rawLocation: location, saysFullyRemote: saysFullyRemote, profile: profile) {
+            switch locationAcceptance(t, loc: loc, rawLocation: location, saysRemote: saysRemote, profile: profile) {
             case .sameCityOrNoCity: break
             case .sameCountryWrongCity: return .reject("sede en \(location) y no dice 100% remoto")
             case .regionWideOnly: break
@@ -91,11 +91,11 @@ public enum JobScreener {
     }
 
     static func locationAcceptance(
-        _ normalizedText: String, loc: String, rawLocation: String, saysFullyRemote: Bool, profile: JobProfile
+        _ normalizedText: String, loc: String, rawLocation: String, saysRemote: Bool, profile: JobProfile
     ) -> LocationAcceptance {
         let country = profile.country.lowercased()
         if TextTools.containsWord(loc, country) {
-            let wrongCity = rawLocation.contains(",") && !TextTools.containsWord(loc, profile.homeCity) && !saysFullyRemote
+            let wrongCity = rawLocation.contains(",") && !TextTools.containsWord(loc, profile.homeCity) && !saysRemote
             return wrongCity ? .sameCountryWrongCity : .sameCityOrNoCity
         }
         let regional = profile.screening.regionWide.contains(where: { normalizedText.contains($0) })
@@ -157,8 +157,10 @@ public enum JobScreener {
         if loc.trimmingCharacters(in: .whitespaces).isEmpty {
             locationLevel = .sinDatos
         } else {
-            let saysFullyRemote = profile.screening.fullyRemote.contains(where: { t.contains($0) })
-            switch locationAcceptance(t, loc: loc, rawLocation: location, saysFullyRemote: saysFullyRemote, profile: profile) {
+            let saysRemote =
+                profile.screening.fullyRemote.contains(where: { t.contains($0) })
+                || profile.screening.remoteHints.contains(where: { t.contains($0) })
+            switch locationAcceptance(t, loc: loc, rawLocation: location, saysRemote: saysRemote, profile: profile) {
             case .sameCityOrNoCity: locationLevel = .alto
             case .regionWideOnly: locationLevel = .medio
             case .sameCountryWrongCity, .noMatch: locationLevel = .bajo

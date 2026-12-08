@@ -56,6 +56,7 @@ extension Paths {
             "a6c6ad9fcb07e3a7827594e1e75b75edecd750466e952323a299619fed7be8a2",
             "fccf9290a49de2dbc110609493713e01b8caae38e1b7b48a0863c5917b800a26",
             "4127ed9bcab55eec99e0df00aec35f912ba8e8b6173f9a3f6d37c218bb95abb5",
+            "5131f4fad284b221eb3ed6e04be03d583c0584b46eefa15f7ef6e99b0155f0ed",
         ],
         "instrucciones-redes.md": ["11ca75e85c7dd4ef18905b1cf168ff7687e470d4e3eb72c479cabbbd223a6990"],
         "instrucciones-semanal.md": ["512fc66c8cb749777d8ff5a1116273d64d4b57a4ee122b169612091427364e03"],

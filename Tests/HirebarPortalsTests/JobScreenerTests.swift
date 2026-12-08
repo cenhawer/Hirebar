@@ -31,6 +31,18 @@ final class JobScreenerTests: XCTestCase {
         XCTAssertEqual(JobScreener.screen(text, profile: profile), .reject("remoto solo para argentina"))
     }
 
+    func testKeepsPlainRemoteJobInAnotherCity() {
+        let text = "Desarrollador .NET remoto, 3 años de experiencia."
+        XCTAssertEqual(JobScreener.screen(text, location: "Bogotá, Colombia", profile: profile), .keep(.strong))
+    }
+
+    func testStillRejectsWrongCityWhenNotRemoteAtAll() {
+        let text = "Desarrollador .NET, 3 años de experiencia."
+        XCTAssertEqual(
+            JobScreener.screen(text, location: "Bogotá, Colombia", profile: profile),
+            .reject("sede en Bogotá, Colombia y no dice 100% remoto"))
+    }
+
     func testClassifyTitles() {
         XCTAssertEqual(JobScreener.classify("Desarrollador Backend NestJS Senior", profile: profile), .strong)
         XCTAssertEqual(JobScreener.classify("Ingeniero DevOps", profile: profile), .stretch)

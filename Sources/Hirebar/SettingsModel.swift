@@ -12,6 +12,7 @@ enum SettingsPage: Hashable {
     case agent(AgentKind)
     case profile
     case skills
+    case search
     case content
     case engine
     case channel
@@ -83,6 +84,7 @@ final class SettingsModel {
     var sources: [String: Bool] = [:]
     var skills: [EditableSkill] = []
     var profileDocument = ProfileDocument()
+    var searchProfileText = ""
     var portals: [CustomPortal] = []
     var contentAccounts: [EditableAccount] = []
     var contentTemplates: [EditableTemplate] = []
@@ -101,6 +103,7 @@ final class SettingsModel {
         sources = Dictionary(uniqueKeysWithValues: (Config.jobSources + Config.freelanceSources).map { ($0, config.isEnabled($0)) })
         skills = Profile.load().skills.map { EditableSkill(skill: $0) }
         profileDocument = profileRepository.document()
+        searchProfileText = String(data: profileRepository.effectiveSearch().encoded() ?? Data(), encoding: .utf8) ?? ""
         portals = PortalStore.load()
         contentAccounts = contentAccountRepository.load().map { EditableAccount(account: $0) }
         contentTemplates = ContentTemplateStore.load().map { EditableTemplate(template: $0) }
@@ -120,6 +123,12 @@ final class SettingsModel {
             selection = .profile
             return
         }
+        let searchData = Data(searchProfileText.utf8)
+        guard (try? SearchProfile.decode(searchData, over: profileRepository.defaultSearchProfile())) != nil else {
+            message = String(localized: "Revisa el perfil de búsqueda: no quedó como JSON válido.")
+            selection = .search
+            return
+        }
         guard let editedAccounts = validatedAccounts() else { return }
         let accounts = confirmedAutoPublish(editedAccounts)
         guard let templates = validatedTemplates() else { return }
@@ -134,6 +143,7 @@ final class SettingsModel {
             try contentAccountRepository.save(accounts)
             try ContentTemplateStore.save(templates)
             try profileRepository.saveDocument(profileDocument)
+            try profileRepository.saveSearchProfile(searchData)
             try ProfileEditor.saveSkills(skills.map(\.skill))
             result = String(localized: "Guardado. Aplica desde la próxima búsqueda.")
         } catch {
@@ -278,6 +288,8 @@ final class SettingsModel {
             NSWorkspace.shared.activateFileViewerSelecting([ContentAccountStore.url])
         case .agent(let kind):
             NSWorkspace.shared.activateFileViewerSelecting([AgentStore.url(for: kind)])
+        case .search:
+            NSWorkspace.shared.activateFileViewerSelecting([Paths.searchProfile])
         case nil:
             NSWorkspace.shared.open(Paths.workspace)
         }

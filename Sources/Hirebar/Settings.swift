@@ -32,6 +32,8 @@ struct SettingsView: View {
                         .tag(SettingsPage.profile)
                     Label("Habilidades", systemImage: "star.fill")
                         .tag(SettingsPage.skills)
+                    Label("Perfil de búsqueda", systemImage: "magnifyingglass")
+                        .tag(SettingsPage.search)
                 }
                 Section("Contenido") {
                     Label("Cuentas de contenido", systemImage: "photo.on.rectangle.angled")
@@ -72,6 +74,8 @@ struct SettingsView: View {
             ProfileEditorView(document: $model.profileDocument)
         case .skills:
             SkillsEditor(skills: $model.skills)
+        case .search:
+            SearchProfileEditor(text: $model.searchProfileText, restoreDefaults: model.restoreSearchDefaults)
         case .content:
             ContentAccountsEditor(accounts: $model.contentAccounts, networks: model.networks, voice: voice)
         case .templates:

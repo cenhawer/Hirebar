@@ -34,6 +34,21 @@ struct ProfileEditorView: View {
             } footer: {
                 Text("Los agentes usan estos datos al postular y al escribir propuestas. Separa los cargos con comas.")
             }
+            Section {
+                TextField("Nombre o firma", text: $document.clientSignature.name, prompt: Text("Cenhawer Rodríguez"))
+                TextField("Cargo o marca", text: $document.clientSignature.brand, prompt: Text("Tech Lead · Senior Software Developer"))
+                TextField("Web o portafolio", text: $document.clientSignature.web, prompt: Text("https://..."))
+                TextField("Contacto", text: $document.clientSignature.contact, prompt: Text("cenhawer@gmail.com · +57 ..."))
+            } header: {
+                Text("Firma para correos redactados por la IA")
+            } footer: {
+                Text(
+                    """
+                    Solo aplica a los correos que la IA redacta directo (Contenido/Redes). Los que manda por \
+                    Gmail (postulaciones y prospección) ya usan tu firma real de Gmail.
+                    """
+                )
+            }
             ExperienceSection(experience: $document.experience)
             ResumeVariantsSection(variants: $document.cvVariants)
         }

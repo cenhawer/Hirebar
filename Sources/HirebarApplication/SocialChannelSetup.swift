@@ -11,7 +11,7 @@ public enum SocialChannelState: Equatable, Sendable {
     case unlinked(bot: String, dropped: Bool)
     case waitingForHello(bot: String)
     case expired(bot: String)
-    case connected(bot: String)
+    case connected(owner: ChannelOwner, bot: String)
 }
 
 @MainActor
@@ -36,11 +36,11 @@ public final class SocialChannelSetup {
     public var state: SocialChannelState {
         guard let settings, let chat else { return .misconfigured }
         let config = configs.load()
-        guard config.channelOwner != nil else { return .workUnlinked }
+        guard let owner = config.channelOwner else { return .workUnlinked }
         guard chat.isConfigured else { return .notConfigured(dropped: dropped) }
         if chat.tokenRejected { return .tokenRejected }
         let bot = config.socialChannel?.botUsername ?? ""
-        if config.socialChannel?.isConnected == true { return .connected(bot: bot) }
+        if config.socialChannel?.isConnected == true { return .connected(owner: owner, bot: bot) }
         guard let started = pairingStartedAt else { return .unlinked(bot: bot, dropped: dropped) }
         if clock.now().timeIntervalSince(started) > settings.pairingWindow { return .expired(bot: bot) }
         return .waitingForHello(bot: bot)

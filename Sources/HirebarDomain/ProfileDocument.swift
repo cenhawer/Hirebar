@@ -111,6 +111,7 @@ public struct ProfileDocument: Equatable, Sendable {
     public var preferences = JobPreferences()
     public var experience: [WorkExperience] = []
     public var cvVariants: [CVVariantEntry] = []
+    public var clientSignature = ClientSignature()
 
     public init() {}
 

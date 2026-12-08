@@ -20,3 +20,9 @@ struct DayOption: Identifiable {
     let id: String
     let title: String
 }
+
+struct InstructionFile: Identifiable {
+    var id: String { name }
+    let name: String
+    var text: String
+}

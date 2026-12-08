@@ -15,6 +15,7 @@ enum SettingsPage: Hashable {
     case search
     case instructions
     case scheduleRetention
+    case quotas
     case content
     case engine
     case channel
@@ -90,6 +91,8 @@ final class SettingsModel {
     var instructionFiles: [InstructionFile] = []
     var schedule: EnginePolicy.Scheduler?
     var retention: RetentionPolicy?
+    var freelancerQuota = PlatformQuota()
+    var workanaQuota = PlatformQuota()
     var portals: [CustomPortal] = []
     var contentAccounts: [EditableAccount] = []
     var contentTemplates: [EditableTemplate] = []
@@ -112,6 +115,7 @@ final class SettingsModel {
         instructionFiles = loadInstructionFiles()
         schedule = (try? EnginePolicy.bundled()).map { EnginePolicy.effective(defaults: $0) }?.programador
         retention = (try? RetentionPolicy.bundled()).map { RetentionPolicy.effective(defaults: $0) }
+        (freelancerQuota, workanaQuota) = loadQuotas()
         portals = PortalStore.load()
         contentAccounts = contentAccountRepository.load().map { EditableAccount(account: $0) }
         contentTemplates = ContentTemplateStore.load().map { EditableTemplate(template: $0) }
@@ -159,6 +163,7 @@ final class SettingsModel {
             try profileRepository.saveSearchProfile(searchData)
             try saveInstructionFiles()
             try saveScheduleAndRetention()
+            try saveQuotas()
             try ProfileEditor.saveSkills(skills.map(\.skill))
             result = String(localized: "Guardado. Aplica desde la próxima búsqueda.")
         } catch {

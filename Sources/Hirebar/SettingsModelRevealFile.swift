@@ -28,6 +28,7 @@ extension SettingsModel {
         case .search: return Paths.searchProfile
         case .instructions: return Paths.workspace.appendingPathComponent(SettingsModel.instructionFileNames[0])
         case .scheduleRetention: return Paths.motorOverride
+        case .quotas: return Quotas.url
         case nil: return Paths.workspace
         }
     }

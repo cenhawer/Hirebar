@@ -151,7 +151,7 @@ extension Controller {
         let urgentBody = replies.map { $0.title }.joined(separator: ", ")
         notifier.announce(
             batch, title: heading + (auto ? String(localized: " (envío automático)") : ""), footer: footer,
-            urgent: !replies.isEmpty, urgentBody: urgentBody)
+            urgent: !replies.isEmpty, urgentBody: urgentBody, showButtons: !auto)
         if auto { autoApprove(batch) }
         return true
     }

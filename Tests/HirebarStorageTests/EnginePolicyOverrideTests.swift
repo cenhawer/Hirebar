@@ -7,11 +7,11 @@ import XCTest
 final class EnginePolicyOverrideTests: XCTestCase {
     static let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
 
-    override class func setUp() {
+    override static func setUp() {
         setenv("HIREBAR_HOME", home.path, 1)
     }
 
-    override class func tearDown() {
+    override static func tearDown() {
         try? FileManager.default.removeItem(at: home)
     }
 

@@ -209,7 +209,8 @@ public final class JobRadar: Radar {
             String(localized: "Responde \"si\" y \(ai.name) revisa cada vacante, llena el formulario y te postula. ")
             + String(localized: "\"si 1 3\" para elegir, \"no\" para descartar.")
         controller?.notifier.announce(
-            batch, title: auto ? title + String(localized: " (postulación automática)") : title, footer: auto ? automatic : manual)
+            batch, title: auto ? title + String(localized: " (postulación automática)") : title, footer: auto ? automatic : manual,
+            showButtons: !auto)
         if auto {
             Task { [weak self] in self?.controller?.autoApprove(self?.stores.batches.find(id: batch.id) ?? batch) }
         }

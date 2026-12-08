@@ -19,13 +19,15 @@ final class NotifierTests: XCTestCase {
     }
 
     var sent: [(String, Int64)] = []
+    var buttonsSeen: [ChatButtons] = []
     var configured = false
     let config = MemoryConfig()
     let desktop = RecordingDesktop()
 
     var notifier: Notifier {
         let chat = TestChatChannel(
-            isConfigured: { [unowned self] in self.configured }, send: { [unowned self] in self.sent.append(($0, $1)) })
+            isConfigured: { [unowned self] in self.configured }, send: { [unowned self] in self.sent.append(($0, $1)) },
+            sendButtons: { [unowned self] in self.buttonsSeen.append($0) })
         return Notifier(
             chat: chat, desktop: desktop, config: config, batches: FileBatchRepository(retention: Controller.repositoryRetention.batches))
     }
@@ -74,5 +76,26 @@ final class NotifierTests: XCTestCase {
         notifier.announce(batch, title: "Seguimientos", footer: "Responde si/no")
         XCTAssertTrue(desktop.shown.isEmpty)
         XCTAssertFalse(sent.isEmpty)
+    }
+
+    func testAManualAnnounceShowsTheConfirmButtons() {
+        configured = true
+        config.config.channelOwner = ChannelOwner(userId: 7, chatId: 42, name: "Ana")
+        let item = BatchItem(
+            id: "w:1", platform: "Workana", kind: "strong", title: "Nueva propuesta", url: "https://example.com", detail: "")
+        let batch = Batch(mode: .freelance, items: [item], status: .pending)
+        notifier.announce(batch, title: "Seguimientos", footer: "Responde si/no")
+        XCTAssertEqual(buttonsSeen.last?.count, 1)
+        XCTAssertEqual(buttonsSeen.last?.first?.count, 2)
+    }
+
+    func testAnAutomaticAnnounceHasNoConfirmButtons() {
+        configured = true
+        config.config.channelOwner = ChannelOwner(userId: 7, chatId: 42, name: "Ana")
+        let item = BatchItem(
+            id: "w:1", platform: "Workana", kind: "strong", title: "Nueva propuesta", url: "https://example.com", detail: "")
+        let batch = Batch(mode: .freelance, items: [item], status: .pending)
+        notifier.announce(batch, title: "Seguimientos", footer: "Ya se está procesando", showButtons: false)
+        XCTAssertEqual(buttonsSeen.last?.count, 0)
     }
 }

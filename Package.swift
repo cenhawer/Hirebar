@@ -31,6 +31,7 @@ let package = Package(
         .testTarget(name: "HirebarPortalsTests", dependencies: ["HirebarApplication", "HirebarDomain", "HirebarPortals"]),
         .testTarget(name: "HirebarGmailTests", dependencies: ["HirebarDomain", "HirebarApplication", "HirebarGmail"]),
         .testTarget(name: "HirebarVoiceTests", dependencies: ["HirebarApplication", "HirebarDomain", "HirebarVoice"]),
+        .testTarget(name: "HirebarAITests", dependencies: ["HirebarApplication", "HirebarDomain", "HirebarAI"]),
         .testTarget(name: "HirebarUseCaseTests", dependencies: adapters),
     ]
 )

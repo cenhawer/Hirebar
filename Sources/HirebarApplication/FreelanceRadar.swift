@@ -103,7 +103,7 @@ public final class FreelanceRadar: Radar {
             ? quotas + String(localized: "\(ai.capitalizedName) ya está analizando y enviando las propuestas; te aviso al terminar.")
             : quotas + String(localized: "Responde \"si\" y \(ai.name) analiza la competencia, redacta y envía las propuestas. ")
                 + String(localized: "\"si 1 3\" para elegir, \"no\" para descartar.")
-        controller?.notifier.announce(batch, title: title, footer: footer)
+        controller?.notifier.announce(batch, title: title, footer: footer, showButtons: !auto)
         if auto {
             Task { [weak self] in self?.controller?.autoApprove(self?.stores.batches.find(id: batch.id) ?? batch) }
         }

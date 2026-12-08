@@ -51,6 +51,7 @@ public struct ProcessAIRunner: AIRunner {
 
 final class ProcessRun: AIRun {
     let process: Process
+    private var killScheduled = false
 
     init(process: Process) {
         self.process = process
@@ -60,5 +61,12 @@ final class ProcessRun: AIRun {
 
     func stop() {
         process.terminate()
+        guard !killScheduled else { return }
+        killScheduled = true
+        let pid = process.processIdentifier
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak process] in
+            guard process?.isRunning == true else { return }
+            kill(pid, SIGKILL)
+        }
     }
 }

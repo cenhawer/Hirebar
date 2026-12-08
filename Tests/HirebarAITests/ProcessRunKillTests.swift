@@ -5,13 +5,13 @@ import XCTest
 
 @MainActor
 final class ProcessRunKillTests: XCTestCase {
-    func testStopEscalatesToKillWhenTheProcessIgnoresTerminate() {
+    func testStopEscalatesToKillWhenTheProcessIgnoresTerminate() throws {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
         process.arguments = ["-c", "trap '' TERM; sleep 60"]
         let exited = expectation(description: "process exits")
         process.terminationHandler = { _ in exited.fulfill() }
-        try! process.run()
+        try process.run()
 
         let run = ProcessRun(process: process)
         run.stop()
@@ -20,13 +20,13 @@ final class ProcessRunKillTests: XCTestCase {
         XCTAssertFalse(process.isRunning)
     }
 
-    func testStopTerminatesACooperativeProcessWithoutWaitingForTheKillTimer() {
+    func testStopTerminatesACooperativeProcessWithoutWaitingForTheKillTimer() throws {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
         process.arguments = ["-c", "sleep 60"]
         let exited = expectation(description: "process exits")
         process.terminationHandler = { _ in exited.fulfill() }
-        try! process.run()
+        try process.run()
 
         let run = ProcessRun(process: process)
         run.stop()

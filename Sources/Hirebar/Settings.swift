@@ -50,6 +50,8 @@ struct SettingsView: View {
                         .tag(SettingsPage.channel)
                     Label("Correo (Gmail)", systemImage: "envelope")
                         .tag(SettingsPage.email)
+                    Label("Horarios y retención", systemImage: "clock.arrow.circlepath")
+                        .tag(SettingsPage.scheduleRetention)
                 }
             }
             .listStyle(.sidebar)
@@ -80,6 +82,8 @@ struct SettingsView: View {
             SearchProfileEditor(text: $model.searchProfileText, restoreDefaults: model.restoreSearchDefaults)
         case .instructions:
             InstructionsEditor(model: model)
+        case .scheduleRetention:
+            ScheduleRetentionEditor(model: model)
         case .content:
             ContentAccountsEditor(accounts: $model.contentAccounts, networks: model.networks, voice: voice)
         case .templates:

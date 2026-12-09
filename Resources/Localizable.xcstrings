@@ -927,6 +927,8 @@
     "• %@ · %@ · %@": {},
     "• %@: %@": {},
     "… y %lld más.": {},
+    "⚠️ %@ no pudo conectar con Chrome en %lld intentos seguidos del lote %@. Dejé de reintentar: revisa la extensión Claude in Chrome y responde \"si\" cuando quede lista.": {},
+    "⚠️ %@ no pudo conectar con Chrome en el lote %@ (intento %lld de %lld). Reintento en %lld min.": {},
     "⚠️ Hoy no se envió ninguna postulación ni propuesta.": {},
     "🔔 Cliente respondió · ": {}
   },

@@ -71,8 +71,8 @@ final class EngineProfileTests: XCTestCase {
 
     func testDraftProfileWritesOnlyInItsDeclaredPaths() {
         let allowed = values(after: "--allowedTools", in: claudeArguments(.draft(writablePaths: ["informes/"])))
-        XCTAssertTrue(allowed.contains("Write(./informes/**)"))
         XCTAssertTrue(allowed.contains("Edit(./informes/**)"))
+        XCTAssertFalse(allowed.contains("Write(./informes/**)"))
         XCTAssertFalse(allowed.contains("Write"))
         XCTAssertFalse(allowed.contains("Edit"))
         XCTAssertFalse(allowed.contains("mcp__claude-in-chrome__computer"))
@@ -81,7 +81,7 @@ final class EngineProfileTests: XCTestCase {
     func testDraftProfileThatUpdatesTheProfileCanReadIt() {
         let arguments = claudeArguments(.draft(writablePaths: ["perfil.json", "perfil.md", "hv/"]), browser: false)
         XCTAssertFalse(arguments.contains("--disallowedTools"))
-        XCTAssertTrue(values(after: "--allowedTools", in: arguments).contains("Write(./perfil.json)"))
+        XCTAssertTrue(values(after: "--allowedTools", in: arguments).contains("Edit(./perfil.json)"))
     }
 
     func testActProfileCanUseTheBrowserAndWriteButNotBypassPermissions() {
@@ -92,8 +92,9 @@ final class EngineProfileTests: XCTestCase {
         XCTAssertTrue(arguments.contains("--restricted"))
         XCTAssertEqual(values(after: "--permission-mode", in: arguments), ["dontAsk"])
         let denied = values(after: "--disallowedTools", in: arguments)
-        XCTAssertTrue(denied.contains("Write(./instrucciones-*.md)"))
+        XCTAssertTrue(denied.contains("Edit(./instrucciones-*.md)"))
         XCTAssertTrue(denied.contains("Edit(./perfil.json)"))
+        XCTAssertFalse(denied.contains { $0.hasPrefix("Write(") })
         XCTAssertFalse(denied.contains { $0.hasPrefix("Read(") })
     }
 

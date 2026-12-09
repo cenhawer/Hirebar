@@ -3,6 +3,7 @@
 Busca publicaciones RECIENTES (últimas 2–4 horas, máximo 24 h) donde alguien ofrece una vacante o un proyecto que encaje con las habilidades que vienen en el mensaje, antes de que se llenen.
 
 - Dónde: publicaciones de LinkedIn y búsqueda web. Otras redes solo si ya hay sesión iniciada.
+- Si las herramientas de Chrome fallan o no responden desde el inicio —no porque pida login, sino porque la extensión no contesta—, no sigas: escribe `HIREBAR_BROWSER_UNAVAILABLE` como primera línea de tu respuesta final y después el resto de tu respuesta en el formato normal.
 - Mismos descartes que en `instrucciones-empleo.md`.
 - No postules, no escribas, no comentes y no dejes borradores: esta tarea solo propone. La persona aprueba la lista desde Telegram y otra tarea hace el envío.
 - No tienes acceso a `perfil.md`, `perfil.json` ni `hv/`, y no los necesitas.

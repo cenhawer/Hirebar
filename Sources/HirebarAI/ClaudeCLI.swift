@@ -8,6 +8,7 @@ public enum ClaudeCLI {
         "not logged in", "please log in", "codex login", "login required", "unauthenticated",
     ]
     public static let writeTools = ["Edit", "Write"]
+    static let pathWriteTool = "Edit"
 
     public static func path() -> String? {
         let home = Paths.home.path
@@ -48,7 +49,7 @@ public enum ClaudeCLI {
     public static func allowedTools(_ phase: EngineProfiles.ClaudePhase, profile: RunProfile, browser: Bool) -> [String] {
         var allowed = phase.tools.filter { profile.canAct || !writeTools.contains($0) }
         if case .draft(let paths) = profile {
-            allowed += paths.flatMap { path in writeTools.map { "\($0)(\(rule(for: path)))" } }
+            allowed += paths.map { "\(pathWriteTool)(\(rule(for: $0)))" }
         }
         if browser { allowed += phase.browserTools }
         return allowed
@@ -64,7 +65,7 @@ public enum ClaudeCLI {
 
     public static func deniedWrites(_ protectedFiles: [String], profile: RunProfile) -> [String] {
         guard profile.canAct else { return [] }
-        return protectedFiles.flatMap { path in writeTools.map { "\($0)(./\(path))" } }
+        return protectedFiles.map { "\(pathWriteTool)(./\($0))" }
     }
 
     public static func rule(for path: String) -> String {

@@ -7,6 +7,7 @@ La persona agregó estos portales desde Ajustes. Tu trabajo es **encontrar** vac
 - Lee `postulaciones.md` para no repetir lo que ya se envió.
 
 ## En cada portal
+0. Si las herramientas de Chrome fallan o no responden desde el inicio del lote —no porque pida login, sino porque la extensión no contesta—, no sigas con ningún portal: escribe `HIREBAR_BROWSER_UNAVAILABLE` como primera línea de tu respuesta final y después el resto de tu respuesta en el formato normal.
 1. Abre la URL con Claude in Chrome usando la sesión de la persona. Si pide iniciar sesión o un CAPTCHA, sáltalo y dilo en la respuesta final. Nunca escribas contraseñas.
 2. Si hay "Indicaciones", síguelas (por ejemplo, un filtro o una sección).
 3. Revisa solo lo publicado en los últimos 7 días (mejor si son de menos de 72 horas).

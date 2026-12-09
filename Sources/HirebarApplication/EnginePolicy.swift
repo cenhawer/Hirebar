@@ -14,6 +14,8 @@ public struct EnginePolicy: Codable, Sendable {
         let recuperacionSegundos: Int
         let propuestasVistasDias: Int
         let revisionMinutos: Int
+        public let reintentosNavegador: Int
+        let recuperacionNavegadorMinutos: Int
 
         public var maximum: TimeInterval { TimeInterval(maximoMinutos) * EnginePolicy.secondsPerMinute }
         public var expiredSessionAlert: TimeInterval { TimeInterval(avisoSesionVencidaMinutos) * EnginePolicy.secondsPerMinute }
@@ -21,6 +23,7 @@ public struct EnginePolicy: Codable, Sendable {
         public var recoveryDelay: TimeInterval { TimeInterval(recuperacionSegundos) }
         public var proposalSeenWindow: TimeInterval { TimeInterval(propuestasVistasDias) * EnginePolicy.secondsPerDay }
         public var reviewTimeout: TimeInterval { TimeInterval(revisionMinutos) * EnginePolicy.secondsPerMinute }
+        public var browserRetryDelay: TimeInterval { TimeInterval(recuperacionNavegadorMinutos) * EnginePolicy.secondsPerMinute }
     }
 
     public struct JobRadar: Codable, Sendable {
@@ -38,6 +41,7 @@ public struct EnginePolicy: Codable, Sendable {
         let primeraBusquedaSegundos: Int
         let vistosDias: Int
         public let proyectosPorLista: Int
+        public let limitePropuestas: Int
 
         public var firstDelay: TimeInterval { TimeInterval(primeraBusquedaSegundos) }
         public var seenWindow: TimeInterval { TimeInterval(vistosDias) * EnginePolicy.secondsPerDay }
@@ -80,8 +84,10 @@ public struct EnginePolicy: Codable, Sendable {
     var positiveValues: [Int] {
         [
             corridas.maximoMinutos, corridas.avisoSesionVencidaMinutos, corridas.vigilanciaSegundos, corridas.propuestasVistasDias,
+            corridas.reintentosNavegador, corridas.recuperacionNavegadorMinutos,
             radares.revisionSegundos, radares.empleo.vistosDias, radares.empleo.revisadasPorBusqueda, radares.empleo.fuertesPorLista,
-            radares.freelance.vistosDias, radares.freelance.proyectosPorLista, programador.revisionSegundos,
+            radares.freelance.vistosDias, radares.freelance.proyectosPorLista, radares.freelance.limitePropuestas,
+            programador.revisionSegundos,
             programador.carruselDespuesHoras,
         ]
     }

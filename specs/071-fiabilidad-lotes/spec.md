@@ -32,9 +32,12 @@ recurrentes de lotes que no llegan a enviar ni postular nada:
    `Controller.finished` detecta el marcador antes de procesar el resultado normal y llama a
    `handleBrowserUnavailable`:
    - Manda un aviso de Telegram aparte y explícito (⚠️), distinto del resumen normal.
-   - Si no superó `motor.json → corridas.reintentosNavegador` (3 por defecto), reencola el mismo
+   - Mientras no haya agotado `motor.json → corridas.reintentosNavegador` reintentos (3 por
+     defecto: el intento original más 3 reencolados, 4 ejecuciones en total), reencola el mismo
      lote (mismos `items`, misma aprobación si la tenía) tras
-     `corridas.recuperacionNavegadorMinutos` (5 por defecto) usando `Clock.after`.
+     `corridas.recuperacionNavegadorMinutos` (5 por defecto) usando `Clock.after`. Si el lote ya no
+     existe cuando el reintento se dispara (se borró o se canceló mientras esperaba), no reintenta y
+     limpia el contador.
    - Al superar el límite, avisa que dejó de reintentar y pide revisar la extensión manualmente.
    - Si el lote tenía aprobación de ejecución (`profile.canAct`), libera el cupo del
      `ExecutionGuard` antes de reintentar; nada se marcó como enviado porque el modelo nunca llegó a

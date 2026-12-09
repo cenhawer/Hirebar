@@ -14,7 +14,7 @@ public struct EnginePolicy: Codable, Sendable {
         let recuperacionSegundos: Int
         let propuestasVistasDias: Int
         let revisionMinutos: Int
-        public let reintentosNavegador: Int
+        let reintentosNavegador: Int
         let recuperacionNavegadorMinutos: Int
 
         public var maximum: TimeInterval { TimeInterval(maximoMinutos) * EnginePolicy.secondsPerMinute }

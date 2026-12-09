@@ -133,6 +133,7 @@ extension Controller {
             handleBrowserUnavailable(batchId, mode: mode, items: items, acts: acts)
             return
         }
+        browserRetries[batchId] = nil
         if result.authFailed {
             handleAuthFailure(batchId, mode: mode, items: acts ? settleInterruptedExecution(batchId, mode: mode, items: items) : items)
         } else {
@@ -166,7 +167,7 @@ extension Controller {
         if acts { releaseApproval(of: batchId) }
         Log(agent: AgentKind.owner(of: mode)).write(
             "IA: lote \(batchId) no pudo usar Chrome (intento \(attempts) de \(maxAttempts))")
-        guard attempts < maxAttempts else {
+        guard attempts <= maxAttempts else {
             browserRetries[batchId] = nil
             reply(
                 String(
@@ -189,7 +190,12 @@ extension Controller {
                     """
             ))
         clock.after(policy.corridas.browserRetryDelay) { [weak self] in
-            guard let self, let batch = self.stores.batches.find(id: batchId) else { return }
+            guard let self else { return }
+            guard let batch = self.stores.batches.find(id: batchId) else {
+                self.browserRetries[batchId] = nil
+                log.write("IA: no reintento el lote \(batchId) porque ya no existe")
+                return
+            }
             self.queue.insert((batch, items), at: 0)
             self.runNext()
         }

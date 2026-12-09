@@ -4,6 +4,7 @@ import HirebarDomain
 struct AgentPrompts {
     let stores: Repositories
     let ai: AI
+    let policy: EnginePolicy
     let networks: NetworkCatalog
     var publishOnly: [String: [ContentNetwork: Set<ContentFormat>]] = [:]
 
@@ -48,7 +49,12 @@ struct AgentPrompts {
         let list = items.enumerated().map { index, item in
             "\(index + 1). [\(item.kind)] \(item.platform): \(item.title)\n   \(item.url)\n   \(item.detail)"
         }.joined(separator: "\n")
-        let limit = stores.agents.load(AgentKind.owner(of: batch.mode)).dailyLimit.map { " Cupo diario de este agente: \($0)." } ?? ""
+        let limit =
+            (stores.agents.load(AgentKind.owner(of: batch.mode)).dailyLimit.map { " Cupo diario de este agente: \($0)." } ?? "")
+            + (batch.mode == .freelance
+                ? " Límite de propuestas por proyecto: más de \(policy.radares.freelance.limitePropuestas) propuestas, "
+                    + "descártalo (salvo encaje perfecto y menos de 1 hora de publicado)."
+                : "")
         let context = PromptContext(
             batch: batch, owner: owner, now: DateFormatter.localizedString(from: Date(), dateStyle: .medium, timeStyle: .short),
             week: WeekKey.of(), browser: ai.settings.kind.browserHint, list: list, limit: limit)

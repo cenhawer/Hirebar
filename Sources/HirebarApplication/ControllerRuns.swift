@@ -129,6 +129,10 @@ extension Controller {
 
         let acts = TaskProfiles.profile(for: mode, account: nil).canAct
         if acts { reportRestoredFiles(result.restoredFiles, after: batchId) }
+        if BrowserAvailability.isUnavailable(output) {
+            handleBrowserUnavailable(batchId, mode: mode, items: items, acts: acts)
+            return
+        }
         if result.authFailed {
             handleAuthFailure(batchId, mode: mode, items: acts ? settleInterruptedExecution(batchId, mode: mode, items: items) : items)
         } else {
@@ -147,6 +151,47 @@ extension Controller {
                 publishOnly.removeAll()
             }
             guard !startedReview else { return }
+        }
+        advanceQueue()
+    }
+
+    func handleBrowserUnavailable(_ batchId: String, mode: Mode, items: [BatchItem], acts: Bool) {
+        let attempts = (browserRetries[batchId] ?? 0) + 1
+        browserRetries[batchId] = attempts
+        let maxAttempts = max(policy.corridas.reintentosNavegador, 1)
+        if var batch = stores.batches.find(id: batchId) {
+            batch.status = .pending
+            stores.batches.upsert(batch)
+        }
+        if acts { releaseApproval(of: batchId) }
+        Log(agent: AgentKind.owner(of: mode)).write(
+            "IA: lote \(batchId) no pudo usar Chrome (intento \(attempts) de \(maxAttempts))")
+        guard attempts < maxAttempts else {
+            browserRetries[batchId] = nil
+            reply(
+                String(
+                    localized:
+                        """
+                        ⚠️ \(ai.capitalizedName) no pudo conectar con Chrome en \(attempts) intentos seguidos del lote \(batchId). \
+                        Dejé de reintentar: revisa la extensión Claude in Chrome y responde "si" cuando quede lista.
+                        """
+                ))
+            advanceQueue()
+            return
+        }
+        let minutes = max(Int(policy.corridas.browserRetryDelay / 60), 1)
+        reply(
+            String(
+                localized:
+                    """
+                    ⚠️ \(ai.capitalizedName) no pudo conectar con Chrome en el lote \(batchId) (intento \(attempts) de \(maxAttempts)). \
+                    Reintento en \(minutes) min.
+                    """
+            ))
+        clock.after(policy.corridas.browserRetryDelay) { [weak self] in
+            guard let self, let batch = self.stores.batches.find(id: batchId) else { return }
+            self.queue.insert((batch, items), at: 0)
+            self.runNext()
         }
         advanceQueue()
     }

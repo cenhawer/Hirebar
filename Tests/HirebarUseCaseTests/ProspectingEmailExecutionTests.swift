@@ -21,6 +21,8 @@ final class ProspectingEmailExecutionTests: XCTestCase {
     }
 
     override func setUp() async throws {
+        try? FileManager.default.removeItem(at: Self.home)
+        Paths.ensure()
         email = TestEmailSender()
         controller = Controller.forTests(email: email)
         replies = []
@@ -66,5 +68,16 @@ final class ProspectingEmailExecutionTests: XCTestCase {
         }
         XCTAssertEqual(log.actions.first?.outcome, .discarded)
         XCTAssertEqual(log.actions.first?.reason, "gmail-no-conectado")
+    }
+
+    func testAClientSignatureConfiguredInTheProfileDoesNotChangeHowTheProspectingEmailIsSent() async throws {
+        try #"{"clientSignature": {"name": "Ana", "brand": "", "web": "", "contact": "ana@ana.dev"}}"#.write(
+            to: Profile.url, atomically: true, encoding: .utf8)
+        let batch = Batch(mode: .prospectingSend, items: [], status: .running)
+        try approve([proposal(id: "p1", to: "cliente1@example.com")], batch: batch)
+        await controller.sendEmailBatch(batchId: batch.id)
+        XCTAssertEqual(email.sent.first?.to, "cliente1@example.com")
+        XCTAssertEqual(email.sent.first?.body, "Hola, te escribo...")
+        XCTAssertEqual(controller.stores.batches.find(id: batch.id)?.status, .done)
     }
 }

@@ -34,16 +34,17 @@ final class ClientSignaturePromptTests: XCTestCase {
         try json.write(to: Profile.url, atomically: true, encoding: .utf8)
     }
 
-    func testWithoutASignatureTheProspectingPromptSaysSo() {
-        XCTAssertTrue(prompt(.prospecting).contains("no hay"))
+    func testWithoutAClientSignatureTheProspectingPromptNeverAsksTheAIToWriteOne() {
+        let text = prompt(.prospecting)
+        XCTAssertFalse(text.contains("Firma para los correos"))
+        XCTAssertTrue(text.contains("Gmail la agrega sola al enviarlo"))
     }
 
-    func testWithASignatureTheProspectingPromptIncludesOnlyFilledFields() throws {
-        try saveSignature(#"{"clientSignature": {"name": "Ana", "brand": "", "web": "https://ana.dev", "contact": ""}}"#)
+    func testWithAClientSignatureConfiguredTheProspectingPromptStillNeverAsksTheAIToWriteOne() throws {
+        try saveSignature(#"{"clientSignature": {"name": "Pepito", "brand": "", "web": "https://pepito.dev", "contact": ""}}"#)
         let text = prompt(.prospecting)
-        XCTAssertTrue(text.contains("Nombre: Ana"))
-        XCTAssertTrue(text.contains("Web: https://ana.dev"))
-        XCTAssertFalse(text.contains("Marca:"))
-        XCTAssertFalse(text.contains("Contacto:"))
+        XCTAssertFalse(text.contains("Firma para los correos"))
+        XCTAssertFalse(text.contains("pepito.dev"))
+        XCTAssertTrue(text.contains("Gmail la agrega sola al enviarlo"))
     }
 }

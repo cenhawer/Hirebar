@@ -25,4 +25,5 @@ struct InstructionFile: Identifiable {
     var id: String { name }
     let name: String
     var text: String
+    var existedOnDisk: Bool
 }

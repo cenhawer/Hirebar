@@ -78,6 +78,18 @@ final class SchedulerTests: XCTestCase {
         XCTAssertEqual(Calendar.current.component(.hour, from: next), 15)
         XCTAssertEqual(Calendar.current.component(.day, from: next), 10)
     }
+
+    func testANewScheduleHourAppliesImmediatelyWithoutRecreatingTheScheduler() {
+        start(at: EngineHarness.date(day: 15, hour: 18))
+        harness.onlyEnable(analyst, tasks: [])
+        harness.clock.tick()
+        XCTAssertEqual(harness.workspace.cleanUps, 0, "con el horario original (19h) todavía no debe limpiar")
+        var policy = Controller.repositoryPolicy
+        policy.programador.horaLimpiezaDomingo = 17
+        scheduler.updatePolicy(policy)
+        harness.clock.tick()
+        XCTAssertEqual(harness.workspace.cleanUps, 1, "tras recargar la política, el horario nuevo debe aplicar sin reiniciar")
+    }
 }
 
 extension EngineHarness {

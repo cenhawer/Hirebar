@@ -177,4 +177,36 @@ final class AutoPublishTests: XCTestCase {
         XCTAssertEqual(calendar.component(.hour, from: sameDay), 12)
         XCTAssertEqual(calendar.component(.day, from: sameDay), 3)
     }
+
+    func testUpdatingThePolicyChangesTheCarouselScheduleWithoutRecreatingTheController() throws {
+        try prepare()
+        var policy = harness.controller.policy
+        policy.programador.carruselSilencioDesde = 0
+        policy.programador.carruselSilencioHasta = 24
+        policy.programador.carruselHoraAlterna = 9
+        harness.controller.updatePolicy(policy)
+        harness.controller.publishVideoFirst(account)
+        let firstScheduled = try XCTUnwrap(harness.stores.runState.seen(StaggeredPublish.key)[account.id])
+        XCTAssertEqual(Calendar.current.component(.hour, from: firstScheduled), 9)
+
+        policy.programador.carruselHoraAlterna = 14
+        harness.controller.updatePolicy(policy)
+        harness.controller.publishVideoFirst(account)
+        let secondScheduled = try XCTUnwrap(harness.stores.runState.seen(StaggeredPublish.key)[account.id])
+        XCTAssertEqual(
+            Calendar.current.component(.hour, from: secondScheduled), 14,
+            "un cambio de horario en Ajustes debe aplicarse de inmediato, sin reiniciar Hirebar")
+    }
+
+    func testFinishingOneAccountsBatchDoesNotEraseAnotherAccountsPublishOnlyRestriction() throws {
+        let batch = Batch(mode: .linkedInPublish, status: .running, account: "cuenta-b")
+        harness.stores.batches.upsert(batch)
+        harness.controller.publishOnly["cuenta-a"] = [ContentNetwork(rawValue: "linkedin"): [.video]]
+        harness.controller.publishOnly["cuenta-b"] = [ContentNetwork(rawValue: "tiktok"): [.post]]
+        harness.controller.finished(
+            batch.id, mode: .linkedInPublish, items: [],
+            result: AIRunResult(code: 0, output: "Listo", authFailed: false, restoredFiles: []))
+        XCTAssertEqual(harness.controller.publishOnly["cuenta-a"], [ContentNetwork(rawValue: "linkedin"): [.video]])
+        XCTAssertNil(harness.controller.publishOnly["cuenta-b"])
+    }
 }

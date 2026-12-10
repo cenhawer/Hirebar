@@ -93,4 +93,16 @@ final class BrowserAvailabilityRetryTests: XCTestCase {
         harness.clock.advance(by: harness.controller.policy.corridas.browserRetryDelay)
         XCTAssertEqual(harness.runner.requests.count, 1, "descartar durante la espera no debe dejar que el lote se ejecute de todos modos")
     }
+
+    func testAManualRetryWhileWaitingSurvivesTheStaleAutomaticTimer() throws {
+        let batchId = approveJobsBatch()
+        harness.runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
+        XCTAssertEqual(harness.stores.batches.find(id: batchId)?.status, .pending)
+        harness.controller.handle(harness.message("si"))
+        XCTAssertEqual(harness.stores.batches.find(id: batchId)?.status, .running)
+        harness.clock.advance(by: harness.controller.policy.corridas.browserRetryDelay)
+        XCTAssertFalse(
+            harness.controller.executionGuard.approvedItems(batch: batchId).isEmpty,
+            "el reintento manual en curso no debe perder lo aprobado cuando vence el timer automático del intento anterior")
+    }
 }

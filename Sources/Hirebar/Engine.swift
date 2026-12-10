@@ -73,7 +73,9 @@ public final class Engine {
 
     public func reloadSchedulerPolicy() {
         guard let defaults = try? EnginePolicy.bundled() else { return }
-        scheduler.updatePolicy(EnginePolicy.effective(defaults: defaults))
+        let effective = EnginePolicy.effective(defaults: defaults)
+        scheduler.updatePolicy(effective)
+        controller.updatePolicy(effective)
     }
 
     private static let updateCheckInterval: TimeInterval = 86_400

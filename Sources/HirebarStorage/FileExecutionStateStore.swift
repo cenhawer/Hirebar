@@ -90,8 +90,20 @@ public struct FileExecutionStateStore: ExecutionStateStore {
     }
 
     public func save(_ verification: ExecutionVerification, agent: AgentID) throws {
-        let stored = StoredVerification(agent: agent, verifiedAt: now(), verification: verification)
-        try write(stored, to: verificationsFolder.appendingPathComponent("\(verification.batch).json"))
+        let file = verificationsFolder.appendingPathComponent("\(verification.batch).json")
+        let previous = read(StoredVerification.self, from: file)?.verification
+        let merged = Self.merge(previous, with: verification)
+        let stored = StoredVerification(agent: agent, verifiedAt: now(), verification: merged)
+        try write(stored, to: file)
+    }
+
+    static func merge(_ previous: ExecutionVerification?, with incoming: ExecutionVerification) -> ExecutionVerification {
+        guard let previous, previous.batch == incoming.batch else { return incoming }
+        var byItem: [String: ActionVerdict] = [:]
+        for verdict in previous.verdicts { byItem[verdict.itemId] = verdict }
+        for verdict in incoming.verdicts { byItem[verdict.itemId] = verdict }
+        let verdicts = byItem.values.sorted { $0.itemId < $1.itemId }
+        return ExecutionVerification(batch: incoming.batch, unverifiedReason: incoming.unverifiedReason, verdicts: verdicts)
     }
 
     public func consumedActions(agent: AgentID, since: Date) -> Int {

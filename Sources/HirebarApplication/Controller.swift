@@ -7,7 +7,7 @@ private let log = Log(.ai)
 public final class Controller {
     let targetRules: TargetRules
     public let networks: NetworkCatalog
-    public let policy: EnginePolicy
+    public var policy: EnginePolicy
     lazy var executionGuard = ExecutionGuard(
         store: stores.executionState,
         alerts: TelegramExecutionAlerts(notifiers: { [weak self, notifier] in self?.notifier(for: $0) ?? notifier }, agents: stores.agents),
@@ -58,6 +58,10 @@ public final class Controller {
         }
         socialChannel = SocialChannelSetup(settings: resources.channel, chat: adapters.socialChat, configs: stores.config, clock: clock)
         channel.onOwnerDropped = { [weak self] in self?.socialChannel.ownerChanged() }
+    }
+
+    public func updatePolicy(_ newPolicy: EnginePolicy) {
+        policy = newPolicy
     }
 
     public func notifier(for destination: ChatDestination) -> Notifier {

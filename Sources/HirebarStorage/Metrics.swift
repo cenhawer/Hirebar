@@ -10,10 +10,13 @@ public enum Metrics {
         WeekKey.of(date)
     }
 
-    public static func load() -> [String: Any] {
+    static func empty() -> [String: Any] { ["semanas": [String: Any](), "eventos": [[String: Any]]()] }
+
+    public static func load() -> [String: Any]? {
+        guard FileManager.default.fileExists(atPath: url.path) else { return empty() }
         guard let data = try? Data(contentsOf: url),
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            return ["semanas": [String: Any](), "eventos": [[String: Any]]()]
+            return nil
         }
         return object
     }
@@ -26,8 +29,7 @@ public enum Metrics {
     }
 
     public static func bump(_ mode: Mode, _ key: String, _ amount: Int = 1) {
-        guard amount > 0, mode == .freelance || mode == .jobs else { return }
-        var root = load()
+        guard amount > 0, mode == .freelance || mode == .jobs, var root = load() else { return }
         var weeks = root["semanas"] as? [String: Any] ?? [:]
         let week = weekKey()
         var thisWeek = weeks[week] as? [String: Any] ?? [:]
@@ -40,7 +42,7 @@ public enum Metrics {
     }
 
     public static func event(_ text: String) {
-        var root = load()
+        guard var root = load() else { return }
         var events = root["eventos"] as? [[String: Any]] ?? []
         events.append(["fecha": ISO8601DateFormatter().string(from: Date()), "semana": weekKey(), "texto": text])
         root["eventos"] = events

@@ -149,7 +149,9 @@ extension Controller {
             }
             if mode == .linkedInPublish {
                 announcePublications(batchId)
-                publishOnly.removeAll()
+                if let account = stores.batches.find(id: batchId)?.account {
+                    publishOnly[account] = nil
+                }
             }
             guard !startedReview else { return }
         }
@@ -193,7 +195,10 @@ extension Controller {
             guard let self else { return }
             guard let batch = self.stores.batches.find(id: batchId), batch.status == .pending else {
                 self.browserRetries[batchId] = nil
-                if acts { self.releaseApproval(of: batchId) }
+                let status = self.stores.batches.find(id: batchId)?.status
+                if acts, status != .running, status != .done {
+                    self.releaseApproval(of: batchId)
+                }
                 log.write("IA: no reintento el lote \(batchId) porque ya no existe o se descartó")
                 return
             }

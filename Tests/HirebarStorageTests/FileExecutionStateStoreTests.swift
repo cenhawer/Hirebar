@@ -83,6 +83,24 @@ final class FileExecutionStateStoreTests: XCTestCase {
         XCTAssertEqual(store.consumedActions(agent: jobs, since: moment.addingTimeInterval(-60)), 0)
     }
 
+    func testSavingAVerificationForTheSameBatchMergesWithThePreviousOneInsteadOfOverwritingIt() throws {
+        let jobs = AgentID(rawValue: "empleo")
+        let firstRun = (1...3).map {
+            ActionRecord(itemId: "li:\($0)", action: .apply, target: item.proposal.target, outcome: .done, at: moment)
+        }
+        try store.save(
+            ExecutionVerification(batch: "b1", unverifiedReason: nil, verdicts: firstRun.map(ActionVerdict.authorized)), agent: jobs)
+        XCTAssertEqual(store.consumedActions(agent: jobs, since: moment.addingTimeInterval(-60)), 3)
+        let retry = (4...5).map {
+            ActionRecord(itemId: "li:\($0)", action: .apply, target: item.proposal.target, outcome: .done, at: moment)
+        }
+        try store.save(
+            ExecutionVerification(batch: "b1", unverifiedReason: nil, verdicts: retry.map(ActionVerdict.authorized)), agent: jobs)
+        XCTAssertEqual(
+            store.consumedActions(agent: jobs, since: moment.addingTimeInterval(-60)), 5,
+            "la verificación del reintento no debe borrar las acciones ya contadas de la verificación parcial anterior")
+    }
+
     func testContactedTargetsAreOnlyAuthorizedSentActions() throws {
         let jobs = AgentID(rawValue: "empleo")
         let done = ActionRecord(itemId: "li:1", action: .apply, target: item.proposal.target, outcome: .done, at: moment)

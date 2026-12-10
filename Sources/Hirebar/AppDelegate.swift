@@ -73,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         statusMenu.onOpenActivity = { [weak self] in self?.activityWindow.show() }
         panel.onOpenActivity = { [weak self] in self?.closePanel { self?.activityWindow.show() } }
         settings.onSaved = { [weak self] in
+            self?.engine.reloadSchedulerPolicy()
             self?.panel.refresh()
             self?.statusMenu.refresh()
         }

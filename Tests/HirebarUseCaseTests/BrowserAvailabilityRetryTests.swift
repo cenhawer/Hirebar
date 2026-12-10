@@ -6,60 +6,91 @@ import XCTest
 
 @MainActor
 final class BrowserAvailabilityRetryTests: XCTestCase {
-    var home: URL!
-    var runner: TestAIRunner!
-    var clock: TestClock!
-    var controller: Controller!
-    var replies: [String] = []
+    nonisolated static let home = FileManager.default.temporaryDirectory.appendingPathComponent("hirebar-browser-\(UUID().uuidString)")
+    var harness: EngineHarness!
 
-    override func setUp() async throws {
-        home = FileManager.default.temporaryDirectory.appendingPathComponent("hirebar-browser-\(UUID().uuidString)")
+    override static func setUp() {
         setenv("HIREBAR_HOME", home.path, 1)
-        runner = TestAIRunner()
-        clock = TestClock()
-        controller = Controller.forTests(clock: clock, aiRunner: runner)
-        replies = []
-        controller.replies = { [weak self] text in self?.replies.append(text) }
     }
 
-    override func tearDown() async throws {
+    override static func tearDown() {
         try? FileManager.default.removeItem(at: home)
     }
 
+    override func setUp() async throws {
+        try? FileManager.default.removeItem(at: Self.home)
+        harness = EngineHarness()
+        harness.anchorOwner()
+    }
+
     func testWhenChromeIsUnavailableTheBatchRetriesAutomaticallyAfterTheConfiguredDelay() throws {
-        controller.runScheduled(.weeklyReport, manual: true)
-        let batchId = try XCTUnwrap(runner.requests.first).runId
-        runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
-        XCTAssertTrue(controller.isIdle)
-        XCTAssertEqual(controller.stores.batches.find(id: batchId)?.status, .pending)
-        XCTAssertTrue(replies.contains { $0.contains("intento 1 de 3") })
-        clock.advance(by: controller.policy.corridas.browserRetryDelay)
-        XCTAssertEqual(runner.requests.count, 2)
-        XCTAssertEqual(runner.requests.last?.runId, batchId)
+        harness.controller.runScheduled(.weeklyReport, manual: true)
+        let batchId = try XCTUnwrap(harness.runner.requests.first).runId
+        harness.runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
+        XCTAssertTrue(harness.controller.isIdle)
+        XCTAssertEqual(harness.stores.batches.find(id: batchId)?.status, .pending)
+        XCTAssertTrue(harness.replies.contains { $0.contains("intento 1 de 3") })
+        harness.clock.advance(by: harness.controller.policy.corridas.browserRetryDelay)
+        XCTAssertEqual(harness.runner.requests.count, 2)
+        XCTAssertEqual(harness.runner.requests.last?.runId, batchId)
     }
 
     func testAfterTheMaxRetriesItGivesUpAndAsksThePersonToCheckChrome() throws {
-        controller.runScheduled(.weeklyReport, manual: true)
-        let maxAttempts = controller.policy.corridas.reintentosNavegador
+        harness.controller.runScheduled(.weeklyReport, manual: true)
+        let maxAttempts = harness.controller.policy.corridas.reintentosNavegador
         for _ in 0..<maxAttempts {
-            runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
-            clock.advance(by: controller.policy.corridas.browserRetryDelay)
+            harness.runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
+            harness.clock.advance(by: harness.controller.policy.corridas.browserRetryDelay)
         }
-        XCTAssertEqual(runner.requests.count, maxAttempts + 1)
-        runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
-        XCTAssertTrue(replies.contains { $0.contains("Dejé de reintentar") })
-        clock.advance(by: controller.policy.corridas.browserRetryDelay)
-        XCTAssertEqual(runner.requests.count, maxAttempts + 1)
-        XCTAssertTrue(controller.isIdle)
+        XCTAssertEqual(harness.runner.requests.count, maxAttempts + 1)
+        harness.runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
+        XCTAssertTrue(harness.replies.contains { $0.contains("Dejé de reintentar") })
+        harness.clock.advance(by: harness.controller.policy.corridas.browserRetryDelay)
+        XCTAssertEqual(harness.runner.requests.count, maxAttempts + 1)
+        XCTAssertTrue(harness.controller.isIdle)
     }
 
     func testTheRetryCounterResetsAfterASuccessfulRun() throws {
-        controller.runScheduled(.weeklyReport, manual: true)
-        let batchId = try XCTUnwrap(runner.requests.first).runId
-        runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
-        XCTAssertNotNil(controller.browserRetries[batchId])
-        clock.advance(by: controller.policy.corridas.browserRetryDelay)
-        runner.finish(AIRunResult(code: 0, output: "Informe listo", authFailed: false, restoredFiles: []))
-        XCTAssertNil(controller.browserRetries[batchId])
+        harness.controller.runScheduled(.weeklyReport, manual: true)
+        let batchId = try XCTUnwrap(harness.runner.requests.first).runId
+        harness.runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
+        XCTAssertNotNil(harness.controller.browserRetries[batchId])
+        harness.clock.advance(by: harness.controller.policy.corridas.browserRetryDelay)
+        harness.runner.finish(AIRunResult(code: 0, output: "Informe listo", authFailed: false, restoredFiles: []))
+        XCTAssertNil(harness.controller.browserRetries[batchId])
+    }
+
+    func approveJobsBatch() -> String {
+        harness.stores.agents.update(.jobs) { $0.practice = false }
+        let proposal = Proposal(
+            id: "li:9", action: .apply, target: .url("https://linkedin.com/jobs/view/9"), title: "Backend", source: "LinkedIn")
+        let batch = Batch(mode: .jobs, items: [BatchItem(proposal)], status: .pending)
+        harness.stores.batches.upsert(batch)
+        harness.controller.handle(harness.message("si"))
+        return batch.id
+    }
+
+    func testApprovedItemsSurviveARetryAfterChromeFails() throws {
+        let batchId = approveJobsBatch()
+        XCTAssertFalse(harness.controller.executionGuard.approvedItems(batch: batchId).isEmpty)
+        harness.runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
+        XCTAssertFalse(
+            harness.controller.executionGuard.approvedItems(batch: batchId).isEmpty,
+            "lo aprobado no debe borrarse mientras el lote sigue esperando su reintento")
+        harness.clock.advance(by: harness.controller.policy.corridas.browserRetryDelay)
+        XCTAssertEqual(harness.runner.requests.count, 2)
+        XCTAssertFalse(
+            harness.controller.executionGuard.approvedItems(batch: batchId).isEmpty,
+            "el reintento debe seguir viendo la lista aprobada")
+    }
+
+    func testDiscardingDuringTheRetryWaitCancelsIt() throws {
+        let batchId = approveJobsBatch()
+        harness.runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
+        XCTAssertEqual(harness.stores.batches.find(id: batchId)?.status, .pending)
+        harness.controller.handle(harness.message("no"))
+        XCTAssertEqual(harness.stores.batches.find(id: batchId)?.status, .discarded)
+        harness.clock.advance(by: harness.controller.policy.corridas.browserRetryDelay)
+        XCTAssertEqual(harness.runner.requests.count, 1, "descartar durante la espera no debe dejar que el lote se ejecute de todos modos")
     }
 }

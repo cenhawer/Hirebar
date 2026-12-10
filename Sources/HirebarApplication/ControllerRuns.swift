@@ -164,11 +164,11 @@ extension Controller {
             batch.status = .pending
             stores.batches.upsert(batch)
         }
-        if acts { releaseApproval(of: batchId) }
         Log(agent: AgentKind.owner(of: mode)).write(
             "IA: lote \(batchId) no pudo usar Chrome (intento \(attempts) de \(maxAttempts))")
         guard attempts <= maxAttempts else {
             browserRetries[batchId] = nil
+            if acts { releaseApproval(of: batchId) }
             reply(
                 String(
                     localized:
@@ -191,9 +191,10 @@ extension Controller {
             ))
         clock.after(policy.corridas.browserRetryDelay) { [weak self] in
             guard let self else { return }
-            guard let batch = self.stores.batches.find(id: batchId) else {
+            guard let batch = self.stores.batches.find(id: batchId), batch.status == .pending else {
                 self.browserRetries[batchId] = nil
-                log.write("IA: no reintento el lote \(batchId) porque ya no existe")
+                if acts { self.releaseApproval(of: batchId) }
+                log.write("IA: no reintento el lote \(batchId) porque ya no existe o se descartó")
                 return
             }
             self.queue.insert((batch, items), at: 0)

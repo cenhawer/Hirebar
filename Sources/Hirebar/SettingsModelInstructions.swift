@@ -25,13 +25,13 @@ extension SettingsModel {
     func loadInstructionFiles() -> [InstructionFile] {
         Self.instructionFileNames.map { name in
             let url = Paths.workspace.appendingPathComponent(name)
-            let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-            return InstructionFile(name: name, text: text)
+            let text = try? String(contentsOf: url, encoding: .utf8)
+            return InstructionFile(name: name, text: text ?? "", existedOnDisk: text != nil)
         }
     }
 
     func saveInstructionFiles() throws {
-        for file in instructionFiles {
+        for file in instructionFiles where file.existedOnDisk || !file.text.isEmpty {
             let url = Paths.workspace.appendingPathComponent(file.name)
             try file.text.write(to: url, atomically: true, encoding: .utf8)
         }

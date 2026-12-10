@@ -71,6 +71,11 @@ public final class Engine {
         Log.write("Hirebar iniciado")
     }
 
+    public func reloadSchedulerPolicy() {
+        guard let defaults = try? EnginePolicy.bundled() else { return }
+        scheduler.updatePolicy(EnginePolicy.effective(defaults: defaults))
+    }
+
     private static let updateCheckInterval: TimeInterval = 86_400
 
     private func scheduleUpdateCheck() {

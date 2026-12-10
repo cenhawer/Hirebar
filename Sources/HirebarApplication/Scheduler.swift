@@ -9,11 +9,15 @@ public final class Scheduler {
 
     let stores: Repositories
     let clock: Clock
-    let policy: EnginePolicy.Scheduler
+    public var policy: EnginePolicy.Scheduler
 
     public init(stores: Repositories, clock: Clock, policy: EnginePolicy) {
         self.stores = stores
         self.clock = clock
+        self.policy = policy.programador
+    }
+
+    public func updatePolicy(_ policy: EnginePolicy) {
         self.policy = policy.programador
     }
 

@@ -152,7 +152,8 @@ public final class Controller {
             return
         }
         guard batch.status == .pending else {
-            reply(String(localized: "Esa lista ya está \(batch.status.rawValue)."))
+            let reasonSuffix = batch.statusReason.map { " (\($0))" } ?? ""
+            reply(String(localized: "Esa lista ya está \(batch.status.rawValue)\(reasonSuffix)."))
             return
         }
         let chosen =

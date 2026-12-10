@@ -13,6 +13,7 @@ final class TestChatChannel: ChatChannel, @unchecked Sendable {
     let begin: () -> Void
     var check: BotCheck = .unreachable
     var downloads = false
+    var sendOutcome: Int??
     private(set) var videos: [URL] = []
     private(set) var downloadRequests = 0
 
@@ -45,6 +46,9 @@ final class TestChatChannel: ChatChannel, @unchecked Sendable {
     func send(_ text: String, chatId: Int64, buttons: ChatButtons, completion: (@MainActor @Sendable (Int?) -> Void)?) {
         deliver(text, chatId)
         deliverButtons(buttons)
+        if let outcome = sendOutcome {
+            MainActor.assumeIsolated { completion?(outcome) }
+        }
     }
     func sendDocument(_ file: URL, caption: String, chatId: Int64) {}
     func sendPhotos(_ files: [URL], caption: String, chatId: Int64, completion: (@MainActor @Sendable () -> Void)?) {

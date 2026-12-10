@@ -1,5 +1,6 @@
 import Foundation
 import HirebarDomain
+import HirebarStorage
 import XCTest
 
 @testable import HirebarApplication
@@ -159,6 +160,20 @@ final class RadarTests: XCTestCase {
         await waitForResult(of: radar)
         XCTAssertTrue(radar.status.hasSuffix("nada nuevo"))
         XCTAssertEqual(harness.stores.batches.load().count, before)
+    }
+
+    func testFreelanceProjectsBeyondThePlatformQuotaAreNotedInsteadOfVanishing() async throws {
+        try Quotas.save(["fake-freelance": PlatformQuota(restantes: 1, total: 5, renueva: "2099-01-01")])
+        let source = FakeListingSource(
+            id: "fake-freelance", name: "Portal", hits: [hit("p1", platform: "Portal"), hit("p2", platform: "Portal")])
+        let radar = FreelanceRadar(
+            stores: harness.stores, clock: harness.clock, portals: portals(freelance: [source]), policy: Controller.repositoryPolicy)
+        radar.controller = harness.controller
+        await waitForResult(of: radar)
+        let batch = try XCTUnwrap(pendingList(.freelance))
+        XCTAssertEqual(batch.items.map(\.id), ["p1"])
+        let reason = try XCTUnwrap(batch.statusReason)
+        XCTAssertTrue(reason.contains("Portal"))
     }
 
     func testJobFindingsPreferStrongFitsOverStretchOnes() async throws {

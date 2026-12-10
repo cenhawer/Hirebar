@@ -98,4 +98,39 @@ final class NotifierTests: XCTestCase {
         notifier.announce(batch, title: "Seguimientos", footer: "Ya se está procesando", showButtons: false)
         XCTAssertEqual(buttonsSeen.last?.count, 0)
     }
+
+    func testANotifyFailureDiscardsAManualPendingBatchWithAReason() {
+        configured = true
+        config.config.channelOwner = ChannelOwner(userId: 7, chatId: 42, name: "Ana")
+        let item = BatchItem(
+            id: "w:1", platform: "Workana", kind: "strong", title: "Nueva propuesta", url: "https://example.com", detail: "")
+        let batch = Batch(mode: .freelance, items: [item], status: .pending)
+        let repo = FileBatchRepository(retention: Controller.repositoryRetention.batches)
+        repo.upsert(batch)
+        let failingChat = TestChatChannel(isConfigured: { true })
+        failingChat.sendOutcome = .some(nil)
+        let failingNotifier = Notifier(chat: failingChat, desktop: desktop, config: config, batches: repo)
+        failingNotifier.announce(batch, title: "Seguimientos", footer: "Responde si/no")
+        let stored = repo.find(id: batch.id)
+        XCTAssertEqual(stored?.status, .discarded)
+        XCTAssertNotNil(stored?.statusReason)
+    }
+
+    func testANotifyFailureDoesNotDiscardABatchThatIsAutoApproving() {
+        configured = true
+        config.config.channelOwner = ChannelOwner(userId: 7, chatId: 42, name: "Ana")
+        let item = BatchItem(
+            id: "w:1", platform: "Workana", kind: "strong", title: "Nueva propuesta", url: "https://example.com", detail: "")
+        let batch = Batch(mode: .freelance, items: [item], status: .pending)
+        let repo = FileBatchRepository(retention: Controller.repositoryRetention.batches)
+        repo.upsert(batch)
+        let failingChat = TestChatChannel(isConfigured: { true })
+        failingChat.sendOutcome = .some(nil)
+        let failingNotifier = Notifier(chat: failingChat, desktop: desktop, config: config, batches: repo)
+        failingNotifier.announce(
+            batch, title: "Seguimientos", footer: "Ya se está procesando", showButtons: false, autoApproving: true)
+        let stored = repo.find(id: batch.id)
+        XCTAssertEqual(stored?.status, .pending)
+        XCTAssertNil(stored?.statusReason)
+    }
 }

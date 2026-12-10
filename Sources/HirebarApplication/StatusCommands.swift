@@ -8,6 +8,10 @@ extension Controller {
         notifier.tell(String(localized: "Aviso de prueba: tu celular ya recibe Hirebar.\n\n") + statusReport())
     }
 
+    public func sendSocialTestMessage() {
+        notifier(for: .social).tell(String(localized: "Aviso de prueba: tu celular ya recibe el bot de redes."))
+    }
+
     public static var welcome: String {
         String(
             localized: """

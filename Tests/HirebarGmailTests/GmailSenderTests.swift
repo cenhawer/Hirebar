@@ -6,15 +6,37 @@ import XCTest
 final class GmailSenderTests: XCTestCase {
     func testEncodedMessageIsValidBase64URL() {
         let message = EmailMessage(to: "cliente@example.com", subject: "Hola", body: "Cuerpo del correo")
-        let raw = GmailSender.encodedMessage(message)
+        let raw = GmailSender.encodedMessage(message, signature: nil)
         XCTAssertFalse(raw.contains("+"))
         XCTAssertFalse(raw.contains("/"))
         XCTAssertFalse(raw.contains("="))
-        var padded = raw.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
-        while padded.count % 4 != 0 { padded += "=" }
-        let decoded = String(data: Data(base64Encoded: padded)!, encoding: .utf8)!
+        let decoded = Self.decodeBase64URL(raw)
         XCTAssertTrue(decoded.contains("To: cliente@example.com"))
         XCTAssertTrue(decoded.contains("Cuerpo del correo"))
+    }
+
+    func testEncodedMessageAppendsSignatureToTheHtmlPart() {
+        let message = EmailMessage(to: "cliente@example.com", subject: "Hola", body: "Cuerpo del correo")
+        let raw = GmailSender.encodedMessage(message, signature: "<p>Cenhawer Rodriguez</p>")
+        let decoded = Self.decodeBase64URL(raw)
+        XCTAssertTrue(decoded.contains("Content-Type: multipart/alternative"))
+        XCTAssertTrue(decoded.contains("Content-Type: text/plain"))
+        XCTAssertTrue(decoded.contains("Cuerpo del correo"))
+        XCTAssertTrue(decoded.contains("Content-Type: text/html"))
+        XCTAssertTrue(decoded.contains("<p>Cenhawer Rodriguez</p>"))
+    }
+
+    func testEncodedMessageWithoutSignatureStillHasAnHtmlPart() {
+        let message = EmailMessage(to: "cliente@example.com", subject: "Hola", body: "Línea 1\nLínea 2")
+        let raw = GmailSender.encodedMessage(message, signature: nil)
+        let decoded = Self.decodeBase64URL(raw)
+        XCTAssertTrue(decoded.contains("Línea 1<br>Línea 2"))
+    }
+
+    static func decodeBase64URL(_ raw: String) -> String {
+        var padded = raw.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        while padded.count % 4 != 0 { padded += "=" }
+        return String(data: Data(base64Encoded: padded)!, encoding: .utf8)!
     }
 
     func testIsConnectedReflectsTheStoredRefreshToken() {

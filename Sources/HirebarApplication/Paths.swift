@@ -13,6 +13,8 @@ public enum Paths {
 
     public static var config: URL { root.appendingPathComponent("config.json") }
     public static var searchProfile: URL { workspace.appendingPathComponent("search-profile.json") }
+    public static var motorOverride: URL { workspace.appendingPathComponent("motor.json") }
+    public static var retentionOverride: URL { workspace.appendingPathComponent("retencion.json") }
     public static var workspace: URL { root.appendingPathComponent("workspace", isDirectory: true) }
     public static var runs: URL { workspace.appendingPathComponent("ejecuciones", isDirectory: true) }
     public static var reports: URL { workspace.appendingPathComponent("informes", isDirectory: true) }

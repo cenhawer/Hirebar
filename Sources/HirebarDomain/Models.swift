@@ -149,6 +149,7 @@ public struct Batch: Codable, Sendable {
     public var messageId: Int?
     public var result: String?
     public var account: String?
+    public var statusReason: String?
 
     public init(mode: Mode, items: [BatchItem] = [], status: BatchStatus, manual: Bool = false, account: String? = nil) {
         self.id = Batch.newId(mode.batchPrefix + (manual ? "m" : "")) + (account.map { "-\($0)" } ?? "")

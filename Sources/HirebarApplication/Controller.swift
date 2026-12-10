@@ -13,6 +13,7 @@ public final class Controller {
         alerts: TelegramExecutionAlerts(notifiers: { [weak self, notifier] in self?.notifier(for: $0) ?? notifier }, agents: stores.agents),
         rules: targetRules)
     var unsavedPauses: [AgentID: AgentPause] = [:]
+    var browserRetries: [String: Int] = [:]
     var publishOnly: [String: [ContentNetwork: Set<ContentFormat>]] = [:]
     public let chat: ChatChannel
     public let email: EmailSender
@@ -76,7 +77,7 @@ public final class Controller {
     }
 
     public var ai: AI { AI(settings: stores.config.load().aiEngine) }
-    var prompts: AgentPrompts { AgentPrompts(stores: stores, ai: ai, networks: networks, publishOnly: publishOnly) }
+    var prompts: AgentPrompts { AgentPrompts(stores: stores, ai: ai, policy: policy, networks: networks, publishOnly: publishOnly) }
     var commandParser: CommandParser?
     nonisolated static let noNewsMarker = "SIN_NOVEDADES"
 
@@ -151,7 +152,8 @@ public final class Controller {
             return
         }
         guard batch.status == .pending else {
-            reply(String(localized: "Esa lista ya está \(batch.status.rawValue)."))
+            let reasonSuffix = batch.statusReason.map { " (\($0))" } ?? ""
+            reply(String(localized: "Esa lista ya está \(batch.status.rawValue)\(reasonSuffix)."))
             return
         }
         let chosen =

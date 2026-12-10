@@ -1,19 +1,21 @@
 import Foundation
 
-public struct EnginePolicy: Decodable, Sendable {
+public struct EnginePolicy: Codable, Sendable {
     public static let fileName = "motor"
     static let supportedSchemaVersion = 1
     static let secondsPerMinute: TimeInterval = 60
     static let secondsPerDay: TimeInterval = 86400
     static let secondsPerHour: TimeInterval = 3600
 
-    public struct Runs: Decodable, Sendable {
+    public struct Runs: Codable, Sendable {
         let maximoMinutos: Int
         let avisoSesionVencidaMinutos: Int
         let vigilanciaSegundos: Int
         let recuperacionSegundos: Int
         let propuestasVistasDias: Int
         let revisionMinutos: Int
+        let reintentosNavegador: Int
+        let recuperacionNavegadorMinutos: Int
 
         public var maximum: TimeInterval { TimeInterval(maximoMinutos) * EnginePolicy.secondsPerMinute }
         public var expiredSessionAlert: TimeInterval { TimeInterval(avisoSesionVencidaMinutos) * EnginePolicy.secondsPerMinute }
@@ -21,9 +23,10 @@ public struct EnginePolicy: Decodable, Sendable {
         public var recoveryDelay: TimeInterval { TimeInterval(recuperacionSegundos) }
         public var proposalSeenWindow: TimeInterval { TimeInterval(propuestasVistasDias) * EnginePolicy.secondsPerDay }
         public var reviewTimeout: TimeInterval { TimeInterval(revisionMinutos) * EnginePolicy.secondsPerMinute }
+        public var browserRetryDelay: TimeInterval { TimeInterval(recuperacionNavegadorMinutos) * EnginePolicy.secondsPerMinute }
     }
 
-    public struct JobRadar: Decodable, Sendable {
+    public struct JobRadar: Codable, Sendable {
         let primeraBusquedaSegundos: Int
         let vistosDias: Int
         public let revisadasPorBusqueda: Int
@@ -34,16 +37,17 @@ public struct EnginePolicy: Decodable, Sendable {
         public var seenWindow: TimeInterval { TimeInterval(vistosDias) * EnginePolicy.secondsPerDay }
     }
 
-    public struct FreelanceRadar: Decodable, Sendable {
+    public struct FreelanceRadar: Codable, Sendable {
         let primeraBusquedaSegundos: Int
         let vistosDias: Int
         public let proyectosPorLista: Int
+        public let limitePropuestas: Int
 
         public var firstDelay: TimeInterval { TimeInterval(primeraBusquedaSegundos) }
         public var seenWindow: TimeInterval { TimeInterval(vistosDias) * EnginePolicy.secondsPerDay }
     }
 
-    public struct Radars: Decodable, Sendable {
+    public struct Radars: Codable, Sendable {
         let revisionSegundos: Int
         let toleranciaSegundos: Int
         public let empleo: JobRadar
@@ -53,18 +57,18 @@ public struct EnginePolicy: Decodable, Sendable {
         public var tolerance: TimeInterval { TimeInterval(toleranciaSegundos) }
     }
 
-    public struct Scheduler: Decodable, Sendable {
+    public struct Scheduler: Codable, Sendable {
         let revisionSegundos: Int
         let toleranciaSegundos: Int
         let primeraRevisionSegundos: Int
-        public let horaLimpiezaDomingo: Int
-        public let horaPostulaTu: Int
-        public let horaResumenDiario: Int
-        public let horaSombra: Int
+        public var horaLimpiezaDomingo: Int
+        public var horaPostulaTu: Int
+        public var horaResumenDiario: Int
+        public var horaSombra: Int
         let carruselDespuesHoras: Int
-        public let carruselSilencioDesde: Int
-        public let carruselSilencioHasta: Int
-        public let carruselHoraAlterna: Int
+        public var carruselSilencioDesde: Int
+        public var carruselSilencioHasta: Int
+        public var carruselHoraAlterna: Int
 
         public var tick: TimeInterval { TimeInterval(revisionSegundos) }
         public var tolerance: TimeInterval { TimeInterval(toleranciaSegundos) }
@@ -75,13 +79,15 @@ public struct EnginePolicy: Decodable, Sendable {
     public let schemaVersion: Int
     public let corridas: Runs
     public let radares: Radars
-    public let programador: Scheduler
+    public var programador: Scheduler
 
     var positiveValues: [Int] {
         [
             corridas.maximoMinutos, corridas.avisoSesionVencidaMinutos, corridas.vigilanciaSegundos, corridas.propuestasVistasDias,
+            corridas.reintentosNavegador, corridas.recuperacionNavegadorMinutos,
             radares.revisionSegundos, radares.empleo.vistosDias, radares.empleo.revisadasPorBusqueda, radares.empleo.fuertesPorLista,
-            radares.freelance.vistosDias, radares.freelance.proyectosPorLista, programador.revisionSegundos,
+            radares.freelance.vistosDias, radares.freelance.proyectosPorLista, radares.freelance.limitePropuestas,
+            programador.revisionSegundos,
             programador.carruselDespuesHoras,
         ]
     }
@@ -100,5 +106,13 @@ public struct EnginePolicy: Decodable, Sendable {
             throw ResourceFailure.invalidValues
         }
         return policy
+    }
+
+    public static func encoded(_ policy: EnginePolicy) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        let data = try encoder.encode(policy)
+        _ = try decode(data)
+        return data
     }
 }

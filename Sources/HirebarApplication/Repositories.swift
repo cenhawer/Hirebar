@@ -76,6 +76,8 @@ public protocol ProfileRepository: Sendable {
     func clearChangeRequests()
     func document() -> ProfileDocument
     func saveDocument(_ document: ProfileDocument) throws
+    func defaultSearchProfile() -> SearchProfile
+    func saveSearchProfile(_ data: Data) throws
 }
 
 public protocol ProspectingRepository: Sendable {

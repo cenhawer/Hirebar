@@ -33,7 +33,10 @@ public struct Notifier: Sendable {
 
     nonisolated static let messageLimit = 3800
 
-    public func announce(_ batch: Batch, title: String, footer: String, urgent: Bool = false, urgentBody: String = "") {
+    public func announce(
+        _ batch: Batch, title: String, footer: String, urgent: Bool = false, urgentBody: String = "", showButtons: Bool = true,
+        autoApproving: Bool = false
+    ) {
         var blocks = [title]
         for (index, item) in batch.items.enumerated() {
             let lines = ["\(index + 1). [\(item.kind)] \(item.title)", item.detail] + (item.url.isEmpty ? [] : [item.url])
@@ -52,12 +55,18 @@ public struct Notifier: Sendable {
         }
         if urgent { desktop.show(title: title, body: urgentBody.isEmpty ? footer : urgentBody) }
         let label = batch.mode == .jobs ? String(localized: "Sí, postular a todas") : String(localized: "Sí, enviar todas")
+        let buttons = showButtons ? [[(label, "si:\(batch.id)"), ("No", "no:\(batch.id)")]] : []
         let chatId = chatId
-        sendInOrder(messages, chatId: chatId, buttons: [[(label, "si:\(batch.id)"), ("No", "no:\(batch.id)")]]) { id in
+        sendInOrder(messages, chatId: chatId, buttons: buttons) { id in
             guard var stored = batches.find(id: batch.id) else { return }
             guard let id else {
+                guard !autoApproving else {
+                    log.write("Telegram: la lista \(batch.id) no llegó completa; sigue su aprobación automática, no se descarta")
+                    return
+                }
                 guard stored.status == .pending else { return }
                 stored.status = .discarded
+                stored.statusReason = String(localized: "Telegram no confirmó la entrega del aviso.")
                 batches.upsert(stored)
                 log.write("Telegram: la lista \(batch.id) no llegó completa y se descartó")
                 let notice = String(

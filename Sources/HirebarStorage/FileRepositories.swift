@@ -93,6 +93,8 @@ public struct FileProfileRepository: ProfileRepository {
     public func clearChangeRequests() { ProfileRequests.clear() }
     public func document() -> ProfileDocument { ProfileDocumentStore.load(from: url) }
     public func saveDocument(_ document: ProfileDocument) throws { try ProfileDocumentStore.save(document, to: url) }
+    public func defaultSearchProfile() -> SearchProfile { searchDefaults }
+    public func saveSearchProfile(_ data: Data) throws { _ = try SearchProfile.save(data, over: searchDefaults) }
 }
 
 public struct FileQuotaRepository: QuotaRepository {

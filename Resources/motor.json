@@ -6,7 +6,9 @@
     "vigilanciaSegundos": 60,
     "recuperacionSegundos": 5,
     "propuestasVistasDias": 30,
-    "revisionMinutos": 3
+    "revisionMinutos": 3,
+    "reintentosNavegador": 3,
+    "recuperacionNavegadorMinutos": 5
   },
   "radares": {
     "revisionSegundos": 30,
@@ -21,7 +23,8 @@
     "freelance": {
       "primeraBusquedaSegundos": 60,
       "vistosDias": 14,
-      "proyectosPorLista": 8
+      "proyectosPorLista": 8,
+      "limitePropuestas": 30
     }
   },
   "programador": {

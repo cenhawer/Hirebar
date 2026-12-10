@@ -28,4 +28,25 @@ extension SearchProfile {
             return defaults
         }
     }
+
+    public static func save(_ data: Data, over defaults: SearchProfile) throws -> SearchProfile {
+        let decoded: SearchProfile
+        do {
+            decoded = try decode(data, over: defaults)
+        } catch {
+            throw SearchProfileFailure.invalidJSON(error.localizedDescription)
+        }
+        try data.write(to: Paths.searchProfile, options: .atomic)
+        return decoded
+    }
+}
+
+public enum SearchProfileFailure: LocalizedError, Equatable {
+    case invalidJSON(String)
+
+    public var errorDescription: String? {
+        switch self {
+        case .invalidJSON(let detail): return String(localized: "perfil-busqueda.json no quedó bien formado: \(detail)")
+        }
+    }
 }

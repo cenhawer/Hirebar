@@ -21,6 +21,7 @@ Si al abrir la vacante ves algo que Hirebar debió descartar (por ejemplo, exige
 
 ## Navegador
 - Abre una sola pestaña por sitio (LinkedIn, Workana, Freelancer, el portal de empleo que sea) y navega dentro de ella entre ofertas o perfiles — nunca abras una pestaña nueva por cada oferta. Cierra esa pestaña al terminar el lote.
+- Si las herramientas de Chrome fallan o no responden desde el inicio del lote —no porque pida login, sino porque la extensión no contesta—, no sigas con ninguna vacante: escribe `HIREBAR_BROWSER_UNAVAILABLE` como primera línea de tu respuesta final y después el resto de tu respuesta en el formato normal.
 
 ## 2b. Borradores de correo
 - Si un elemento de la lista tiene la acción `draftEmail`, deja en el Gmail de la persona un BORRADOR para ese correo con exactamente el texto aprobado y la hoja de vida que más se parezca a la vacante adjunta. No lo envíes.

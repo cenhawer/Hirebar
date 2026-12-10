@@ -56,13 +56,13 @@ extension Controller {
     }
 
     static func forTests(
-        stores: Repositories = .forTests(), chat: ChatChannel = TestChatChannel(), clock: Clock = TestClock(),
-        aiRunner: AIRunner = TestAIRunner(), media: MediaRenderer = TestMediaRenderer(), voice: VoiceSynthesizer? = nil,
-        email: EmailSender = TestEmailSender(), googleOAuth: GoogleOAuthFlow = TestGoogleOAuthFlow()
+        stores: Repositories = .forTests(), chat: ChatChannel = TestChatChannel(), socialChat: ChatChannel? = nil,
+        clock: Clock = TestClock(), aiRunner: AIRunner = TestAIRunner(), media: MediaRenderer = TestMediaRenderer(),
+        voice: VoiceSynthesizer? = nil, email: EmailSender = TestEmailSender(), googleOAuth: GoogleOAuthFlow = TestGoogleOAuthFlow()
     ) -> Controller {
         let adapters = EngineAdapters(
-            chat: chat, desktop: TestDesktopNotifications(), clock: clock, aiRunner: aiRunner, media: media, voice: voice,
-            email: email, googleOAuth: googleOAuth, resources: repositoryResources)
+            chat: chat, socialChat: socialChat, desktop: TestDesktopNotifications(), clock: clock, aiRunner: aiRunner, media: media,
+            voice: voice, email: email, googleOAuth: googleOAuth, resources: repositoryResources)
         return Controller(stores: stores, adapters: adapters)
     }
 }

@@ -5,6 +5,7 @@ Trabajas para la persona descrita en `perfil.md`. Hirebar encontró estos proyec
 Lee primero `perfil.md` (su experiencia real) e `historial-propuestas.md` (para no repetir proyectos ni textos).
 
 ## 0. Antes de empezar: sesión y respuestas
+- Si las herramientas de Chrome (navegar, leer la página) fallan o no responden desde el inicio del lote —no porque pida login, sino porque la extensión no contesta—, no sigas con ningún proyecto: escribe `HIREBAR_BROWSER_UNAVAILABLE` como primera línea de tu respuesta final y después el resto de tu respuesta en el formato normal.
 - Abre la bandeja de cada portal del lote (Workana: www.workana.com/inbox; Freelancer: www.freelancer.com/dashboard). Si pide iniciar sesión, no sigas con ese portal: marca sus proyectos PENDIENTE con el motivo "SESION CERRADA".
 - En ese caso, la PRIMERA línea de la respuesta final es: "URGENTE: <portal> tiene la sesión cerrada en Google Chrome. Entra en Chrome para que pueda seguir enviando."
 - Si en la bandeja hay mensajes nuevos de clientes, agrega a la respuesta final: "Te respondió <cliente> en <proyecto>: contesta hoy." No respondas tú.
@@ -13,7 +14,7 @@ Lee primero `perfil.md` (su experiencia real) e `historial-propuestas.md` (para 
 Sin reseñas, el cliente elige casi siempre a quien ya tiene historial, y los proyectos nuevos se llenan de propuestas en la primera hora. La meta es ganar el PRIMER proyecto, aunque sea pequeño. Esta sección manda sobre las secciones 1 y 2 en lo que choquen.
 - Prioriza, en este orden: proyectos pequeños y cerrados (un error, un ajuste, una integración puntual, un despliegue, optimizar algo lento, una API pequeña); publicados hace menos de 3 horas; con 15 propuestas o menos. Entre dos candidatos, el de menos propuestas.
 - Proyectos grandes: solo con 10 propuestas o menos, y siempre como fase 1 pequeña con entrega en 3 a 5 días.
-- Más de 30 propuestas: descártalo, salvo encaje perfecto y menos de 1 hora de publicado.
+- Pasa el límite de propuestas que te doy en el mensaje del lote: descártalo, salvo encaje perfecto y menos de 1 hora de publicado.
 - Precio en proyectos pequeños: 30% bajo el promedio de la competencia, nunca más de 35%. Nunca quedes 40% o más bajo el promedio: se lee como poca experiencia.
 - Texto: plazo corto y creíble, con un primer avance visible en 24 a 48 horas. En proyectos pequeños, una frase honesta antes de la pregunta final: "Estoy armando mi historial en <portal>; por eso este precio, y por eso cuido cada entrega."
 

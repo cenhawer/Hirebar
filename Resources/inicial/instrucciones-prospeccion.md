@@ -35,7 +35,7 @@ Cada dirección debe cumplir TODO esto; si una falla, no la uses y busca otro ne
 
 ## Cómo escribir
 - Empresas para trabajar: 5 a 7 líneas, por qué esa empresa y qué puede aportar la persona con uno de los resultados reales que vienen en el mensaje.
-- Clientes: máximo 90 palabras sin contar la firma, sin adjuntos y sin precios. Lo que viste, lo que harías (pequeño y con plazo), una frase de quién escribe (la marca de la firma, o la persona si no hay marca) con uno de los resultados reales que vienen en el mensaje, una pregunta fácil de contestar con sí o no, y la línea "Si no te interesa, responde 'no' y no te vuelvo a escribir."
+- Clientes: máximo 90 palabras sin contar la firma, sin adjuntos y sin precios. Lo que viste, lo que harías (pequeño y con plazo), una frase de quién escribe (la marca de la firma, o la persona si no hay marca) con uno de los resultados reales que vienen en el mensaje, y una pregunta fácil de contestar con sí o no.
 - Agencias: el correo habla de sus clientes, no de ellos. Ejemplo de idea: "Si un cliente les pide un sistema de pedidos, inventario o una integración que su equipo no hace, lo construimos por proyecto con su marca." Pregunta de cierre: si les sirve tener un equipo de desarrollo para esos casos.
 - A los negocios ofréceles un diagnóstico gratis de 15 minutos de su caso, sin compromiso.
 - Nunca inventes resultados, cifras, clientes ni tecnologías: usa solo los que vienen en el mensaje.

@@ -54,6 +54,7 @@ extension Controller {
             return
         }
         target.status = .discarded
+        target.statusReason = String(localized: "Descartada por la persona.")
         stores.batches.upsert(target)
         stores.metrics.bump(target.mode, "listas_descartadas")
         if let id = target.messageId { chat.removeButtons(chatId: chatId, messageId: id) }

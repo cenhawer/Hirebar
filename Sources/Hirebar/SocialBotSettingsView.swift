@@ -50,6 +50,8 @@ final class SocialChannelSettingsModel {
         reload()
     }
 
+    func sendTest() { engine.controller.sendSocialTestMessage() }
+
     func startPairing() { engine.controller.socialChannel.startPairing() }
     func cancelPairing() { engine.controller.socialChannel.cancelPairing() }
 
@@ -74,7 +76,7 @@ enum SocialChannelStatusText {
         case .tokenRejected: return String(localized: "El token ya no sirve")
         case .unlinked, .expired: return String(localized: "Falta vincular")
         case .waitingForHello: return String(localized: "Esperando tu mensaje")
-        case .connected(let bot): return String(localized: "Conectado (@\(bot))")
+        case .connected(let owner, _): return String(localized: "Conectado como \(ChannelSettingsView.describe(owner))")
         }
     }
 }
@@ -128,9 +130,11 @@ struct SocialChannelSettingsView: View {
                 Spacer()
                 Button("Usar otro token", role: .destructive) { confirmingRemoveBot = true }
             }
-        case .connected(let bot):
+        case .connected(let owner, let bot):
+            LabeledContent("Conectado como") { Text(ChannelSettingsView.describe(owner)) }
             LabeledContent("Bot") { Text("@\(bot)") }
             HStack {
+                Button("Enviar aviso de prueba") { model.sendTest() }
                 Spacer()
                 Button("Quitar bot", role: .destructive) { confirmingRemoveBot = true }
             }

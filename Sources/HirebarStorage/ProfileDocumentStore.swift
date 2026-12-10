@@ -46,6 +46,10 @@ public enum ProfileDocumentStore {
                 key: text(item["id"]), title: text(item["title"]), file: text(item["file"]), focus: item["focus"] as? [String] ?? [],
                 source: position)
         }
+        let signature = root["clientSignature"] as? Object ?? [:]
+        document.clientSignature = ClientSignature(
+            name: text(signature["name"]), brand: text(signature["brand"]), web: text(signature["web"]),
+            contact: text(signature["contact"]))
         return document
     }
 
@@ -69,6 +73,10 @@ public enum ProfileDocumentStore {
             item["focus"] = list(variant.focus)
             return item
         }
+        root["clientSignature"] = [
+            "name": clean(document.clientSignature.name), "brand": clean(document.clientSignature.brand),
+            "web": clean(document.clientSignature.web), "contact": clean(document.clientSignature.contact),
+        ]
         root[WorkspaceSchema.versionKey] = WorkspaceSchema.current
         try JSONSerialization.data(withJSONObject: root, options: VersionedJSON.formatting).write(to: url, options: .atomic)
     }

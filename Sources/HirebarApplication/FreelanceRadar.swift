@@ -70,9 +70,13 @@ public final class FreelanceRadar: Radar {
             if let left = stores.quotas.remaining(source.id) { room[source.name] = left }
         }
         var hits: [Hit] = []
+        var quotaSkipped: [Hit] = []
         for hit in pool where hits.count < limits.proyectosPorLista {
             if let left = room[hit.platform] {
-                if left <= 0 { continue }
+                if left <= 0 {
+                    quotaSkipped.append(hit)
+                    continue
+                }
                 room[hit.platform] = left - 1
             }
             hits.append(hit)
@@ -81,9 +85,16 @@ public final class FreelanceRadar: Radar {
 
         let hour = TextTools.shortTime()
         let suffix = note.isEmpty ? "" : " (\(note))"
+        let quotaNote = Self.quotaSkippedNote(quotaSkipped)
         guard !hits.isEmpty else {
-            setStatus(String(localized: "\(hour), nada nuevo\(suffix)"))
-            log.write("Freelance: nada nuevo\(suffix)")
+            if let quotaNote {
+                setStatus(String(localized: "\(hour), \(quotaSkipped.count) sin cupo\(suffix)"))
+                log.write("Freelance: \(quotaSkipped.count) proyecto(s) encajaban pero no había cupo de plataforma")
+                controller?.notifier.tell(quotaNote)
+            } else {
+                setStatus(String(localized: "\(hour), nada nuevo\(suffix)"))
+                log.write("Freelance: nada nuevo\(suffix)")
+            }
             return
         }
         setStatus(String(localized: "\(hour), \(hits.count) avisado(s)\(suffix)"))
@@ -91,21 +102,33 @@ public final class FreelanceRadar: Radar {
         stores.metrics.bump(.freelance, "avisados_reto", hits.filter { $0.fit == .stretch }.count)
         log.write("Freelance: \(hits.count) proyecto(s) avisado(s)")
 
-        let batch = Batch(mode: .freelance, items: hits.map(BatchItem.init), status: .pending)
+        var batch = Batch(mode: .freelance, items: hits.map(BatchItem.init), status: .pending)
+        batch.statusReason = quotaNote
         stores.batches.upsert(batch)
         let auto = stores.agents.load(.freelance).autoApprove
         let title =
             String(localized: "Radar freelance: \(hits.count) proyecto(s) para ti") + (auto ? String(localized: " (envío automático)") : "")
         let ai = controller?.ai ?? AI(settings: stores.config.load().aiEngine)
-        let quotas = String(localized: "Cupos: \(stores.quotas.summary())\n\n")
+        let quotasText = String(localized: "Cupos: \(stores.quotas.summary())\n\n")
+        let quotaFooterNote = quotaNote.map { "\($0)\n\n" } ?? ""
         let footer =
             auto
-            ? quotas + String(localized: "\(ai.capitalizedName) ya está analizando y enviando las propuestas; te aviso al terminar.")
-            : quotas + String(localized: "Responde \"si\" y \(ai.name) analiza la competencia, redacta y envía las propuestas. ")
+            ? quotasText + quotaFooterNote
+                + String(localized: "\(ai.capitalizedName) ya está analizando y enviando las propuestas; te aviso al terminar.")
+            : quotasText + quotaFooterNote
+                + String(localized: "Responde \"si\" y \(ai.name) analiza la competencia, redacta y envía las propuestas. ")
                 + String(localized: "\"si 1 3\" para elegir, \"no\" para descartar.")
-        controller?.notifier.announce(batch, title: title, footer: footer)
+        controller?.notifier.announce(batch, title: title, footer: footer, showButtons: !auto, autoApproving: auto)
         if auto {
             Task { [weak self] in self?.controller?.autoApprove(self?.stores.batches.find(id: batch.id) ?? batch) }
         }
+    }
+
+    static func quotaSkippedNote(_ skipped: [Hit]) -> String? {
+        guard !skipped.isEmpty else { return nil }
+        let byPlatform = Dictionary(grouping: skipped, by: \.platform)
+        let detail = byPlatform.keys.sorted().map { platform in "\(platform) (\(byPlatform[platform]?.count ?? 0))" }
+            .joined(separator: ", ")
+        return String(localized: "\(skipped.count) proyecto(s) que encajaban no entraron por falta de cupo: \(detail).")
     }
 }

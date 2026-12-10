@@ -22,6 +22,13 @@ enum RepositoryDefaults {
         return profile
     }()
 
+    static let motor: EnginePolicy = {
+        guard let policy = try? EnginePolicy.decode(Data(contentsOf: resources.appendingPathComponent("motor.json"))) else {
+            fatalError("Resources/motor.json no se pudo leer")
+        }
+        return policy
+    }()
+
     static let networks: NetworkCatalog = {
         guard let catalog = try? NetworkCatalog.decode(Data(contentsOf: resources.appendingPathComponent("redes.json"))) else {
             fatalError("Resources/redes.json no se pudo leer")

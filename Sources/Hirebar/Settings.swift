@@ -32,6 +32,10 @@ struct SettingsView: View {
                         .tag(SettingsPage.profile)
                     Label("Habilidades", systemImage: "star.fill")
                         .tag(SettingsPage.skills)
+                    Label("Perfil de búsqueda", systemImage: "magnifyingglass")
+                        .tag(SettingsPage.search)
+                    Label("Instrucciones de la IA", systemImage: "doc.text")
+                        .tag(SettingsPage.instructions)
                 }
                 Section("Contenido") {
                     Label("Cuentas de contenido", systemImage: "photo.on.rectangle.angled")
@@ -46,6 +50,10 @@ struct SettingsView: View {
                         .tag(SettingsPage.channel)
                     Label("Correo (Gmail)", systemImage: "envelope")
                         .tag(SettingsPage.email)
+                    Label("Horarios y retención", systemImage: "clock.arrow.circlepath")
+                        .tag(SettingsPage.scheduleRetention)
+                    Label("Cupos de freelance", systemImage: "gauge.with.dots.needle.33percent")
+                        .tag(SettingsPage.quotas)
                 }
             }
             .listStyle(.sidebar)
@@ -72,6 +80,14 @@ struct SettingsView: View {
             ProfileEditorView(document: $model.profileDocument)
         case .skills:
             SkillsEditor(skills: $model.skills)
+        case .search:
+            SearchProfileEditor(text: $model.searchProfileText, restoreDefaults: model.restoreSearchDefaults)
+        case .instructions:
+            InstructionsEditor(model: model)
+        case .scheduleRetention:
+            ScheduleRetentionEditor(model: model)
+        case .quotas:
+            QuotaEditor(model: model)
         case .content:
             ContentAccountsEditor(accounts: $model.contentAccounts, networks: model.networks, voice: voice)
         case .templates:

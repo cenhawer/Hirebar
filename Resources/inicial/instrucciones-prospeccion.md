@@ -40,12 +40,12 @@ Cada dirección debe cumplir TODO esto; si una falla, no la uses y busca otro ne
 - A los negocios ofréceles un diagnóstico gratis de 15 minutos de su caso, sin compromiso.
 - Nunca inventes resultados, cifras, clientes ni tecnologías: usa solo los que vienen en el mensaje.
 
-## Firma y web
-- El mensaje trae la "Firma para los correos a clientes" que configuró la persona en `perfil.json` (`clientSignature`). Úsala tal cual en todos los correos a clientes (AGENCIA, SOFTWARE, NEGOCIO, SEGUIMIENTO y RESPUESTA): al final del cuerpo, un dato por línea, sin los nombres de los campos.
-- Si la firma trae Marca, preséntate como esa marca ("En <Marca> hacemos…"); si no, como la persona. Nunca como "desarrollador en <ciudad>".
-- La Web de la firma es el único enlace del correo: escríbela completa y exactamente como viene, sin acortadores ni enlaces de seguimiento, y no agregues otros.
-- Si el mensaje dice que no hay firma, no inventes nombre, marca, web ni contacto, y no pongas enlaces.
-- Los correos a EMPRESAS PARA TRABAJAR no llevan la marca: firma solo con el nombre de la persona, si viene en la firma.
+## Marca y web
+- El mensaje trae la Marca y la Web que configuró la persona en Ajustes. No escribas firma ni datos de contacto al final del correo: Gmail agrega la firma real al enviarlo.
+- Si el mensaje trae Marca, preséntate como esa marca ("En <Marca> hacemos…") en el cuerpo; si no, como la persona. Nunca como "desarrollador en <ciudad>".
+- Si el mensaje trae Web, menciónala una sola vez dentro del cuerpo, completa y exactamente como viene, sin acortadores ni enlaces de seguimiento, y no agregues otros enlaces.
+- Si el mensaje dice que no hay marca ni web, no inventes nombre, marca ni web, y no pongas enlaces.
+- Los correos a EMPRESAS PARA TRABAJAR no llevan marca: preséntate como la persona.
 
 ## Respuestas
 - Revisa Gmail. Si alguien respondió con interés (pide llamada, precio o información, o deja un teléfono), agrégalo PRIMERO como tipo "RESPUESTA" con un borrador corto que agradece y pregunta un horario y por dónde hablar (llamada o WhatsApp), sin prometer precios ni fechas.

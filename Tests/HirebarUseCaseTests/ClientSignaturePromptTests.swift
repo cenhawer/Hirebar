@@ -38,13 +38,15 @@ final class ClientSignaturePromptTests: XCTestCase {
         let text = prompt(.prospecting)
         XCTAssertFalse(text.contains("Firma para los correos"))
         XCTAssertTrue(text.contains("Gmail la agrega sola al enviarlo"))
+        XCTAssertTrue(text.contains("No hay marca ni web configuradas"))
     }
 
-    func testWithAClientSignatureConfiguredTheProspectingPromptStillNeverAsksTheAIToWriteOne() throws {
-        try saveSignature(#"{"clientSignature": {"name": "Pepito", "brand": "", "web": "https://pepito.dev", "contact": ""}}"#)
+    func testWithAClientSignatureConfiguredTheProspectingPromptTellsTheAIWhichBrandToUseButNeverAsksItToWriteASignature() throws {
+        try saveSignature(#"{"clientSignature": {"name": "Pepito", "brand": "Pepito Dev", "web": "https://pepito.dev", "contact": ""}}"#)
         let text = prompt(.prospecting)
         XCTAssertFalse(text.contains("Firma para los correos"))
-        XCTAssertFalse(text.contains("pepito.dev"))
+        XCTAssertTrue(text.contains("Pepito Dev"), "la IA debe saber con qué marca presentarse")
+        XCTAssertTrue(text.contains("https://pepito.dev"), "la IA debe saber qué web mencionar en el cuerpo")
         XCTAssertTrue(text.contains("Gmail la agrega sola al enviarlo"))
     }
 }

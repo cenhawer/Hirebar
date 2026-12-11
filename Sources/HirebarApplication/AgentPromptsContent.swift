@@ -1,6 +1,16 @@
 import HirebarDomain
 
 extension AgentPrompts {
+    func clientSignaturePresentation(owner: String) -> String {
+        let signature = stores.profile.clientSignature()
+        guard !signature.isEmpty else {
+            return "No hay marca ni web configuradas en Ajustes: preséntate como \(owner), sin marca ni web."
+        }
+        let brand = signature.brand.isEmpty ? "(sin marca: preséntate como \(owner))" : signature.brand
+        let web = signature.web.isEmpty ? "(sin web: no la menciones)" : signature.web
+        return "Marca: \(brand). Web: \(web)."
+    }
+
     func accountSheet(_ account: ContentAccount) -> String {
         let palette = account.palette
         let name = account.name.trimmingCharacters(in: .whitespaces)

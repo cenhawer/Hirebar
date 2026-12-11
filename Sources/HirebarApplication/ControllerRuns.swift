@@ -72,6 +72,10 @@ extension Controller {
         var batch = pending
         let batchId = batch.id
         let mode = batch.mode
+        if batch.status != .running {
+            batch.status = .running
+            stores.batches.upsert(batch)
+        }
         let started = aiRunner.start(request) { [weak self] result in
             self?.finished(batchId, mode: mode, items: items, result: result)
         }

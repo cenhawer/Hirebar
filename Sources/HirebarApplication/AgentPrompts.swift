@@ -99,6 +99,8 @@ struct AgentPrompts {
                 Resultados reales de \(owner) para los correos (usa solo estos, sin inventar cifras):
                 \(stores.profile.achievements().joined(separator: "\n"))
 
+                \(clientSignaturePresentation(owner: owner))
+
                 No escribas firma ni datos de contacto al final del correo: Gmail la agrega sola al enviarlo.
                 \(templateCatalog(kind: .email))
                 """

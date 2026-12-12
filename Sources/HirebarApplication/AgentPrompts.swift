@@ -209,6 +209,7 @@ struct AgentPrompts {
                 sin pedirle más confirmación, siguiendo tus instrucciones (perfil.md y las reglas de empleo). \(browser)\(limit)
 
                 \(list)
+                \(resumeAttachmentsSection())
                 """
         case .freelance:
             return """
@@ -246,6 +247,18 @@ struct AgentPrompts {
                 """
         default: return ""
         }
+    }
+
+    func resumeAttachmentsSection() -> String {
+        let attachments = stores.profile.resumeAttachments()
+        guard !attachments.isEmpty else { return "" }
+        let list = attachments.map { "- \($0.variant.title): \($0.fileReference)" }.joined(separator: "\n")
+        return """
+
+            Hojas de vida disponibles para adjuntar (si una vacante pide `draftEmail`, usa el `fileReference` de la que \
+            mejor se parezca a la vacante tal cual, como `content` del adjunto; no calcules ningún hash):
+            \(list)
+            """
     }
 
     func templateCatalog(kind: TemplateKind) -> String {

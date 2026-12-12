@@ -78,6 +78,7 @@ public protocol ProfileRepository: Sendable {
     func saveDocument(_ document: ProfileDocument) throws
     func defaultSearchProfile() -> SearchProfile
     func saveSearchProfile(_ data: Data) throws
+    func resumeAttachments() -> [ResumeAttachment]
 }
 
 public protocol ProspectingRepository: Sendable {

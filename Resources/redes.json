@@ -17,7 +17,7 @@
       "titulo": "LinkedIn",
       "formatos": ["post", "video"],
       "formatosOpcionales": [],
-      "perfil": "https://www.linkedin.com/company/{usuario}",
+      "perfil": "https://www.linkedin.com/in/{usuario}",
       "ayudaBorrar": "En LinkedIn abre la publicación como administrador de la página, toca ⋯ y elige Eliminar publicación."
     },
     {

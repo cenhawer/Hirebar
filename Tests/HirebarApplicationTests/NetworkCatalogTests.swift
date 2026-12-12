@@ -32,6 +32,12 @@ final class NetworkCatalogTests: XCTestCase {
         XCTAssertEqual(
             catalog.profileURL(of: ContentNetwork(rawValue: "linkedin"), handle: "linkedin.com/company/vm-software-solution"),
             "https://linkedin.com/company/vm-software-solution")
+        XCTAssertEqual(
+            catalog.profileURL(of: ContentNetwork(rawValue: "linkedin"), handle: "cenhawer"),
+            "https://www.linkedin.com/in/cenhawer")
+        XCTAssertEqual(
+            catalog.profileURL(of: ContentNetwork(rawValue: "linkedin"), handle: "@cenhawer"),
+            "https://www.linkedin.com/in/cenhawer")
     }
 
     func testAnInvalidCatalogIsRejected() throws {

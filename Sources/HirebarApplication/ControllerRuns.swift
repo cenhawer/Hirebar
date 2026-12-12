@@ -26,14 +26,17 @@ extension Controller {
             runEmailBatch(batch, items: items)
             return
         }
+        let usesBrowser = TaskProfiles.needsBrowser(
+            batch.mode, performanceCheckDue: account.map(stores.contentAccounts.needsPerformanceCheck) ?? false)
         let request = AIRunRequest(
             runId: batch.id,
             engine: ai.settings,
             prompt: prompts.prompt(for: batch, items: items, owner: stores.config.load().ownerName),
             playbook: Paths.playbook(for: batch.mode),
             profile: profile,
-            browser: TaskProfiles.needsBrowser(
-                batch.mode, performanceCheckDue: account.map(stores.contentAccounts.needsPerformanceCheck) ?? false)
+            browser: usesBrowser,
+            allowedHosts: usesBrowser
+                ? BrowserHosts.allowed(for: batch.mode, account: account, networks: networks, portals: stores.portals) : nil
         )
         launch(request, batch: batch, items: items)
     }

@@ -260,6 +260,7 @@ public final class Controller {
     func recoverInterrupted() {
         let since = Date().addingTimeInterval(-24 * 3600)
         for var batch in stores.batches.load() where batch.status == .running {
+            aiRunner.cleanupBrowserTabs(runId: batch.id)
             if !batch.items.isEmpty && batch.created > since && batch.mode.hasItems {
                 batch.status = .pending
                 stores.batches.upsert(batch)

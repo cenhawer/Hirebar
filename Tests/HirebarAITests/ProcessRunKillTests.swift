@@ -13,7 +13,7 @@ final class ProcessRunKillTests: XCTestCase {
         process.terminationHandler = { _ in exited.fulfill() }
         try process.run()
 
-        let run = ProcessRun(process: process)
+        let run = ProcessRun(process: process, runId: "test")
         run.stop()
 
         wait(for: [exited], timeout: 15)
@@ -28,7 +28,7 @@ final class ProcessRunKillTests: XCTestCase {
         process.terminationHandler = { _ in exited.fulfill() }
         try process.run()
 
-        let run = ProcessRun(process: process)
+        let run = ProcessRun(process: process, runId: "test")
         run.stop()
 
         wait(for: [exited], timeout: 5)

@@ -13,6 +13,7 @@ public struct ProcessAIRunner: AIRunner {
         let errors = Paths.runs.appendingPathComponent("\(request.runId).log")
         FileManager.default.createFile(atPath: output.path, contents: nil)
         FileManager.default.createFile(atPath: errors.path, contents: nil)
+        if request.browser { BrowserTabsSnapshot.save(runId: request.runId, allowedHosts: request.allowedHosts) }
         let launch = ClaudeCLI.LaunchRequest(
             prompt: request.prompt, playbook: request.playbook, profile: request.profile, browser: request.browser)
         let process: Process
@@ -22,11 +23,13 @@ public struct ProcessAIRunner: AIRunner {
         }
         let protected = request.profile.canAct ? Self.protectedFiles() : nil
         let snapshot = protected?.snapshot()
+        let runId = request.runId
         process.terminationHandler = { finished in
             let code = finished.terminationStatus
             let restored = snapshot.flatMap { protected?.restoreChanges(since: $0) } ?? []
             let text = ((try? String(contentsOf: output, encoding: .utf8)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             let problems = (try? String(contentsOf: errors, encoding: .utf8)) ?? ""
+            Task.detached { BrowserTabsSnapshot.cleanup(runId: runId) }
             let result = AIRunResult(
                 code: code, output: text, authFailed: code != 0 && ClaudeCLI.isAuthFailure(text + "\n" + problems),
                 restoredFiles: restored)
@@ -42,6 +45,10 @@ public struct ProcessAIRunner: AIRunner {
 
     public func loginHint(_ kind: AIEngineKind) -> String {
         ClaudeCLI.loginHint(kind)
+    }
+
+    public func cleanupBrowserTabs(runId: String) {
+        Task.detached { BrowserTabsSnapshot.cleanup(runId: runId) }
     }
 
     static func protectedFiles() -> ProtectedFiles? {

@@ -8,14 +8,19 @@ public struct AIRunRequest: Sendable {
     public let playbook: URL
     public let profile: RunProfile
     public let browser: Bool
+    public let allowedHosts: [String]?
 
-    public init(runId: String, engine: AIEngineSettings, prompt: String, playbook: URL, profile: RunProfile, browser: Bool) {
+    public init(
+        runId: String, engine: AIEngineSettings, prompt: String, playbook: URL, profile: RunProfile, browser: Bool,
+        allowedHosts: [String]? = nil
+    ) {
         self.runId = runId
         self.engine = engine
         self.prompt = prompt
         self.playbook = playbook
         self.profile = profile
         self.browser = browser
+        self.allowedHosts = allowedHosts
     }
 }
 
@@ -48,4 +53,5 @@ public protocol AIRun: AnyObject {
 public protocol AIRunner {
     func start(_ request: AIRunRequest, completion: @escaping @MainActor @Sendable (AIRunResult) -> Void) -> Result<AIRun, AIRunFailure>
     func loginHint(_ kind: AIEngineKind) -> String
+    func cleanupBrowserTabs(runId: String)
 }

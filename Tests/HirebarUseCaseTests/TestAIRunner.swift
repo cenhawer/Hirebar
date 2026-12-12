@@ -23,6 +23,12 @@ final class TestAIRunner: AIRunner {
 
     func loginHint(_ kind: AIEngineKind) -> String { "" }
 
+    private(set) var cleanedUpRunIds: [String] = []
+
+    func cleanupBrowserTabs(runId: String) {
+        cleanedUpRunIds.append(runId)
+    }
+
     func finish(_ result: AIRunResult) {
         guard !completions.isEmpty else { return }
         completions.removeFirst()(result)

@@ -17,6 +17,8 @@ public enum CommandKind: String, CaseIterable, Codable, Sendable {
     case agentSwitch
     case runAgent
     case publish
+    case publishApprove
+    case publishSkip
     case post
     case video
     case remake

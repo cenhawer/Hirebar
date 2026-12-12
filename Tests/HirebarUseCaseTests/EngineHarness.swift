@@ -17,6 +17,7 @@ final class EngineHarness {
     let stores: Repositories
     let controller: Controller
     private(set) var replies: [String] = []
+    private(set) var askedButtons: [(text: String, buttons: [[(String, String)]])] = []
     var onReply: ((String) -> Void)?
 
     init(at moment: Date = Date(timeIntervalSince1970: 1_800_000_000), chatConfigured: Bool = false) {
@@ -26,6 +27,11 @@ final class EngineHarness {
         controller = .forTests(stores: stores, chat: chat, clock: clock, aiRunner: runner, media: media, voice: voice)
         controller.replies = { [unowned self] text in
             self.replies.append(text)
+            self.onReply?(text)
+        }
+        controller.questions = { [unowned self] text, buttons in
+            self.replies.append(text)
+            self.askedButtons.append((text, buttons))
             self.onReply?(text)
         }
     }
@@ -55,6 +61,12 @@ final class EngineHarness {
         return ChatMessage(
             chatId: userId, text: text, replyTo: nil, callbackId: nil, sender: sender, audioFileId: audio?.id,
             audioBytes: audio?.bytes, audioSeconds: audio?.seconds)
+    }
+
+    func buttonMessage(_ callback: String, from userId: Int64 = ownerId) -> ChatMessage {
+        let sender = ChannelSender(
+            userId: userId, chatId: userId, name: "Ana", username: "ana", isPrivateChat: true, sentAt: clock.now(), viaButton: true)
+        return ChatMessage(chatId: userId, text: callback, replyTo: nil, callbackId: "callback", sender: sender)
     }
 
     func batchMode(of request: AIRunRequest?) -> Mode? {

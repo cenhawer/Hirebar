@@ -270,7 +270,7 @@ Contrato de entrada con la persona. Agregar, quitar o cambiar un comando se escr
 | `corre <agente>` · `agente <agente> on/off` | Corre o prende/apaga un agente |
 | `auto si/no` · `auto <agente> si/no` | Envío automático; prenderlo responde con la explicación y los botones "Sí, prender" (`autoon:<agentes>`) y "No" (`autocancel`) |
 | `envia correos [números]` · `no correos` | Correos del día |
-| `post [cuenta]` · `post <cuenta> cambia <qué>` · `post <cuenta> salta` · `publica [cuenta]` | Contenido |
+| `post [cuenta]` · `post <cuenta> cambia <qué>` · `post <cuenta> salta` · `publica [cuenta]` (o los botones "Sí, publicar" `publicasi:<cuenta>` y "No" `publicano:<cuenta>`, cuando "Publicar solo" está apagado) | Contenido |
 | `video <cuenta>` · `rearmar <cuenta>` · nota de voz | Vista previa y guion; video narrado con la voz |
 | `logro <texto>` · `trabajo <texto>` · `habilidad <nombre> <domino/conozco/evito>` · `habilidades` · `hv` | Perfil y hojas de vida |
 | Responder citando un aviso | Elige a qué lista aplica la respuesta |

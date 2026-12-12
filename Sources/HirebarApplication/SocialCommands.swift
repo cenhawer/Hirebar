@@ -40,7 +40,8 @@ extension Controller {
 
     func performSocial(_ command: ParsedCommand, audio message: ChatMessage) {
         switch command.kind {
-        case .voiceNote, .publish, .post, .video, .remake, .unpublish: performSocialContent(command, audio: message)
+        case .voiceNote, .publish, .publishApprove, .publishSkip, .post, .video, .remake, .unpublish:
+            performSocialContent(command, audio: message)
         case .status, .runAgent, .agentSwitch, .practice, .resume, .keepPaused: performSocialAgent(command)
         case .help: reply(to: .social, Self.socialHelp)
         default: reply(to: .social, goTo(.work))

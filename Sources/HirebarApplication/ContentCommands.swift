@@ -25,6 +25,17 @@ extension Controller {
         }
     }
 
+    func approvePendingDraft(_ accountId: String) {
+        guard let account = stores.contentAccounts.find(accountId), stores.contentAccounts.hasDraft(account) else { return }
+        publishOnly[accountId] = nil
+        runScheduled(.linkedInPublish, manual: true, account: accountId)
+    }
+
+    func skipPendingDraft(_ accountId: String, to destination: ChatDestination) {
+        guard let account = stores.contentAccounts.find(accountId), stores.contentAccounts.hasDraft(account) else { return }
+        skipDraft(account, to: destination)
+    }
+
     func rebuildVideo(_ word: String?, to destination: ChatDestination = .work) {
         let withScenes = stores.contentAccounts.load().filter(stores.contentAccounts.hasVideoScript)
         let account: ContentAccount
@@ -208,6 +219,6 @@ extension Controller {
             runScheduled(.linkedInDraft, manual: true, account: account.id)
             return
         }
-        skipDraft(account)
+        skipDraft(account, to: destination)
     }
 }

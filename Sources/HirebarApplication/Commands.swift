@@ -73,7 +73,9 @@ extension Controller {
         }
     }
 
-    nonisolated static let contentOnlyKinds: Set<CommandKind> = [.publish, .post, .video, .remake, .unpublish, .voiceNote]
+    nonisolated static let contentOnlyKinds: Set<CommandKind> = [
+        .publish, .publishApprove, .publishSkip, .post, .video, .remake, .unpublish, .voiceNote,
+    ]
 
     func perform(_ command: ParsedCommand) {
         if socialChannel.isConnected, Self.contentOnlyKinds.contains(command.kind) {
@@ -86,7 +88,7 @@ extension Controller {
         case .followUps, .weeklyReport, .regenerateCV, .note, .agentSwitch, .runAgent, .search, .practice, .interviewPrep,
             .postulaTuDone, .shadowRules:
             performRoutine(command)
-        case .publish, .post, .video, .remake, .unpublish: performContent(command)
+        case .publish, .publishApprove, .publishSkip, .post, .video, .remake, .unpublish: performContent(command)
         case .achievement, .jobChange, .skill, .skills: performProfile(command)
         case .voiceNote, .help: reply(Self.help)
         }
@@ -127,16 +129,19 @@ extension Controller {
     func performContent(_ command: ParsedCommand, to destination: ChatDestination = .work) {
         switch command.kind {
         case .publish:
-            if command.words.contains(where: { networks.network(named: $0) != nil }) {
-                retryPublish(command.words)
-                return
-            }
-            switch draftAccount(named: command.words.first, verb: "publica") {
-            case .found(let account):
+            let lookup = draftAccount(named: command.words.first, verb: "publica")
+            if case .found(let account) = lookup {
                 publishOnly[account.id] = nil
                 runScheduled(.linkedInPublish, manual: true, account: account.id)
-            case .problem(let text): reply(to: destination, text)
+                return
             }
+            if command.words.contains(where: { networks.network(named: $0) != nil }) {
+                retryPublish(command.words, to: destination)
+                return
+            }
+            if case .problem(let text) = lookup { reply(to: destination, text) }
+        case .publishApprove: approvePendingDraft(command.argument ?? "")
+        case .publishSkip: skipPendingDraft(command.argument ?? "", to: destination)
         case .post: handlePost(command.rest, to: destination)
         case .video: rebuildVideo(command.words.first, to: destination)
         case .remake: remakeWithLastRecording(command.words.first, to: destination)

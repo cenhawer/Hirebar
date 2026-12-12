@@ -53,7 +53,11 @@ extension Controller {
 
     func finishPreparation(_ account: ContentAccount, notes: [String], ask: String) {
         guard account.autoPublish else {
-            reply(to: .social, (notes + [ask]).joined(separator: " "))
+            if !notes.isEmpty { reply(to: .social, notes.joined(separator: " ")) }
+            let buttons = [
+                [(String(localized: "Sí, publicar"), "publicasi:\(account.id)"), (String(localized: "No"), "publicano:\(account.id)")]
+            ]
+            askPerson(ask, buttons: buttons, to: .social)
             return
         }
         if !notes.isEmpty { reply(to: .social, notes.joined(separator: " ")) }

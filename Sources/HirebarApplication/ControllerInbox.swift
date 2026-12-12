@@ -37,8 +37,10 @@ extension Controller {
         skipDraft(account)
     }
 
-    func skipDraft(_ account: ContentAccount) {
+    func skipDraft(_ account: ContentAccount, to destination: ChatDestination = .work) {
         stores.contentAccounts.discardDraft(account, at: Date())
-        reply(String(localized: "Listo, no se publica en \(account.title). Escribe \"post \(account.id)\" cuando quieras otra."))
+        reply(
+            to: destination,
+            String(localized: "Listo, no se publica en \(account.title). Escribe \"post \(account.id)\" cuando quieras otra."))
     }
 }

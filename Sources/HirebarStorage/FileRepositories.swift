@@ -95,6 +95,7 @@ public struct FileProfileRepository: ProfileRepository {
     public func saveDocument(_ document: ProfileDocument) throws { try ProfileDocumentStore.save(document, to: url) }
     public func defaultSearchProfile() -> SearchProfile { searchDefaults }
     public func saveSearchProfile(_ data: Data) throws { _ = try SearchProfile.save(data, over: searchDefaults) }
+    public func resumeAttachments() -> [ResumeAttachment] { ResumeFiles.attachments(for: Profile.load()) }
 }
 
 public struct FileQuotaRepository: QuotaRepository {

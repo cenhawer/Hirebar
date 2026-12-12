@@ -172,7 +172,7 @@ extension Controller {
         }
         Log(agent: AgentKind.owner(of: mode)).write(
             "IA: lote \(batchId) no pudo usar Chrome (intento \(attempts) de \(maxAttempts))")
-        guard attempts <= maxAttempts else {
+        guard attempts < maxAttempts else {
             browserRetries[batchId] = nil
             if acts { releaseApproval(of: batchId) }
             reply(

@@ -5,13 +5,26 @@ import UserNotifications
 
 private let log = Log(.notifications)
 
+public actor DeniedWarningThrottle {
+    static let interval: TimeInterval = 3600
+    var last: Date?
+
+    public init() {}
+
+    func shouldWarn(now: Date) -> Bool {
+        guard last.map({ now.timeIntervalSince($0) > Self.interval }) ?? true else { return false }
+        last = now
+        return true
+    }
+}
+
 public enum MacNotifications {
     static let bodyLimit = 900
     static let appExtension = "app"
 
     public static var isAvailable: Bool { Bundle.main.bundleURL.pathExtension == appExtension }
 
-    public static func show(title: String, body: String) {
+    public static func show(title: String, body: String, deniedWarnings: DeniedWarningThrottle) {
         guard isAvailable else {
             log.write("Aviso sin canal: \(title)")
             return
@@ -23,7 +36,9 @@ public enum MacNotifications {
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
         Task {
             guard await isAllowed() else {
-                log.write("Aviso no mostrado: macOS no tiene permiso de notificaciones para Hirebar")
+                if await deniedWarnings.shouldWarn(now: Date()) {
+                    log.write("Aviso no mostrado: macOS no tiene permiso de notificaciones para Hirebar")
+                }
                 return
             }
             do {
@@ -63,9 +78,11 @@ public enum MacNotifications {
 }
 
 public struct MacDesktopNotifications: DesktopNotifications {
+    let deniedWarnings = DeniedWarningThrottle()
+
     public init() {}
 
     public func show(title: String, body: String) {
-        MacNotifications.show(title: title, body: body)
+        MacNotifications.show(title: title, body: body, deniedWarnings: deniedWarnings)
     }
 }

@@ -58,6 +58,23 @@ public struct CVVariant: Codable, Sendable, Equatable {
     public var title: String
     public var file: String
     public var focus: [String]
+
+    public init(id: String, title: String, file: String, focus: [String]) {
+        self.id = id
+        self.title = title
+        self.file = file
+        self.focus = focus
+    }
+}
+
+public struct ResumeAttachment: Sendable, Equatable {
+    public let variant: CVVariant
+    public let fileReference: String
+
+    public init(variant: CVVariant, fileReference: String) {
+        self.variant = variant
+        self.fileReference = fileReference
+    }
 }
 
 public struct Profile: Codable, Sendable {

@@ -25,6 +25,7 @@ Si al abrir la vacante ves algo que Hirebar debió descartar (por ejemplo, exige
 
 ## 2b. Borradores de correo
 - Si un elemento de la lista tiene la acción `draftEmail`, deja en el Gmail de la persona un BORRADOR para ese correo con exactamente el texto aprobado y la hoja de vida que más se parezca a la vacante adjunta. No lo envíes.
+- Para adjuntarla, usa el bloque "Hojas de vida disponibles" del mensaje: copia su `fileReference` completo (ya trae el `sha256:<hash>:<ruta>` listo) como `content` del adjunto. Nunca calcules tú el hash ni intentes correr `shasum`: si el mensaje no trae ese bloque o no hay ninguna hoja de vida que encaje, marca la vacante PENDIENTE con ese motivo.
 
 ## 3. Registro (obligatorio)
 - `postulaciones.md`: arriba, por cada vacante: fecha, empresa, cargo, portal y enlace, hoja de vida usada, estado (ENVIADA / PENDIENTE + motivo / DESCARTADA + motivo con su regla).

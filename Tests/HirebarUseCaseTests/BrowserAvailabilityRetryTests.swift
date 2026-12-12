@@ -38,15 +38,15 @@ final class BrowserAvailabilityRetryTests: XCTestCase {
     func testAfterTheMaxRetriesItGivesUpAndAsksThePersonToCheckChrome() throws {
         harness.controller.runScheduled(.weeklyReport, manual: true)
         let maxAttempts = harness.controller.policy.corridas.reintentosNavegador
-        for _ in 0..<maxAttempts {
+        for _ in 0..<(maxAttempts - 1) {
             harness.runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
             harness.clock.advance(by: harness.controller.policy.corridas.browserRetryDelay)
         }
-        XCTAssertEqual(harness.runner.requests.count, maxAttempts + 1)
+        XCTAssertEqual(harness.runner.requests.count, maxAttempts)
         harness.runner.finish(AIRunResult(code: 0, output: "HIREBAR_BROWSER_UNAVAILABLE\nnada", authFailed: false, restoredFiles: []))
         XCTAssertTrue(harness.replies.contains { $0.contains("Dejé de reintentar") })
         harness.clock.advance(by: harness.controller.policy.corridas.browserRetryDelay)
-        XCTAssertEqual(harness.runner.requests.count, maxAttempts + 1)
+        XCTAssertEqual(harness.runner.requests.count, maxAttempts)
         XCTAssertTrue(harness.controller.isIdle)
     }
 

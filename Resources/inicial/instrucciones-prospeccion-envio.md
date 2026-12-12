@@ -1,7 +1,7 @@
 # Reglas: enviar los correos de prospección aprobados
 
 1. El mensaje trae los correos aprobados, cada uno con su `itemId`, destinatario, asunto y texto. Envía solo esos, exactamente con ese destinatario, asunto y texto, desde el Gmail de la persona en Chrome. No uses `prospeccion/pendientes.json` para decidir qué enviar.
-2. Nunca agregues destinatarios ni cambies el texto.
+2. Nunca agregues destinatarios ni cambies el texto. Nunca escribas contraseñas ni crees cuentas: si Gmail o una página pide iniciar sesión o resolver un CAPTCHA, deja ese elemento como `pending` con su motivo y sigue con el siguiente.
 3. Registra cada envío en `prospeccion/prospectos.md` (fecha, empresa, correo, tipo).
 4. Al terminar, deja `prospeccion/pendientes.json` como {}.
 5. Suma en `metricas-claude.json`, semana actual, sección "prospeccion": `enviados_empresas`, `enviados_negocios`, `seguimientos`.

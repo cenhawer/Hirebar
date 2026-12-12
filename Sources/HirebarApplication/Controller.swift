@@ -134,16 +134,17 @@ public final class Controller {
         if let replies { replies(text) } else { notifier(for: destination).tell(text) }
     }
 
-    func askPerson(_ text: String, buttons: [[(String, String)]]) {
+    func askPerson(_ text: String, buttons: [[(String, String)]], to destination: ChatDestination = .work) {
         if let questions {
             questions(text, buttons)
             return
         }
-        guard notifier.canUseTelegram else {
-            notifier.tell(text)
+        let target = notifier(for: destination)
+        guard target.canUseTelegram else {
+            target.tell(text)
             return
         }
-        chat.send(text, chatId: stores.config.load().chatId, buttons: buttons)
+        target.chat.send(text, chatId: target.chatId, buttons: buttons)
     }
 
     public func autoApprove(_ batch: Batch) {

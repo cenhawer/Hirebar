@@ -16,6 +16,8 @@
     "agentSwitch": ["agente"],
     "runAgent": ["corre", "correr"],
     "publish": ["publica", "publicar"],
+    "publishApprove": ["publicasi"],
+    "publishSkip": ["publicano"],
     "post": ["post"],
     "video": ["video"],
     "remake": ["rearmar", "rehacer"],

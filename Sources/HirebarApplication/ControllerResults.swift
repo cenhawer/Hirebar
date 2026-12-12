@@ -48,16 +48,8 @@ extension Controller {
             return
         }
         let several = stores.contentAccounts.load().count > 1
-        let publish = several ? "publica \(account.id)" : "publica"
         let change = several ? String(localized: "post \(account.id) cambia <qué>") : String(localized: "post cambia <qué>")
-        let skip = several ? "post \(account.id) salta" : "post salta"
-        let ask =
-            String(
-                localized: """
-                    ¿Lo subo a \(account.title)? Responde \"\(publish)\" para subirlo tal cual, \"\(change)\" para \
-                    ajustarlo\u{20}
-                    """)
-            + String(localized: "o \"\(skip)\" para no publicarlo.")
+        let ask = String(localized: "¿Lo subo a \(account.title)? Si quieres ajustarlo antes, escribe \"\(change)\".")
         media.renderSlides(for: account) { [weak self] made, failed in
             var notes: [String] = []
             if made.isEmpty {
@@ -67,7 +59,7 @@ extension Controller {
             } else if failed > 0 {
                 notes.append(String(localized: "\(failed) lámina(s) no se pudieron convertir."))
             }
-            self?.notifier.sendPhotos(
+            self?.notifier(for: .social).sendPhotos(
                 made,
                 caption: String(
                     localized: """
@@ -75,7 +67,8 @@ extension Controller {
                         """)
             ) {
                 if let text = self?.stores.contentAccounts.draftText(account) {
-                    self?.reply(String(localized: "Texto de la publicación de \(account.title), listo para copiar:\n\n\(text)"))
+                    self?.reply(
+                        to: .social, String(localized: "Texto de la publicación de \(account.title), listo para copiar:\n\n\(text)"))
                 }
                 guard account.video else {
                     self?.finishPreparation(account, notes: notes, ask: ask)

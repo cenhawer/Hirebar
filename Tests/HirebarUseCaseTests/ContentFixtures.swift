@@ -33,6 +33,12 @@ enum ContentFixtures {
         try Data("Tres errores que te cuestan clientes.".utf8).write(to: account.draft)
     }
 
+    static func publishPreviousPost(_ account: ContentAccount) throws {
+        try FileManager.default.createDirectory(at: account.folder, withIntermediateDirectories: true)
+        try Data("## LinkedIn\nTexto publicado antes.\n".utf8).write(
+            to: account.folder.appendingPathComponent("publicado-2026-01-01.md"))
+    }
+
     static func prepareVideo(_ account: ContentAccount) throws {
         try FileManager.default.createDirectory(at: account.videoFolder, withIntermediateDirectories: true)
         try Data("{}".utf8).write(to: account.videoScript)

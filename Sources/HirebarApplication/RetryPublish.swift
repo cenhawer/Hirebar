@@ -37,7 +37,7 @@ enum RetryPublish {
 }
 
 extension Controller {
-    func retryPublish(_ words: [String]) {
+    func retryPublish(_ words: [String], to destination: ChatDestination) {
         let picked = RetryPublish.requested(words, catalog: networks)
         let named = words.filter { !RetryPublish.isRequestWord($0, catalog: networks) }.lazy
             .compactMap { self.stores.contentAccounts.match($0) }.first
@@ -45,12 +45,12 @@ extension Controller {
         let account = named ?? (enabled.count == 1 ? enabled[0] : stores.contentAccounts.defaultAccount())
         let titles = picked.keys.map { networks.title(of: $0) }
         guard stores.contentAccounts.hasDraft(account) || stores.contentAccounts.restoreLastPublished(account, adding: titles) else {
-            reply(to: .social, String(localized: "No encontré la última publicación de \(account.title) para volver a subirla."))
+            reply(to: destination, String(localized: "No encontré la última publicación de \(account.title) para volver a subirla."))
             return
         }
         publishOnly[account.id] = picked
         let names = titles.sorted().joined(separator: ", ")
-        reply(to: .social, String(localized: "Vuelvo a subir la publicación de \(account.title) solo en: \(names)."))
+        reply(to: destination, String(localized: "Vuelvo a subir la publicación de \(account.title) solo en: \(names)."))
         runScheduled(.linkedInPublish, manual: true, account: account.id)
     }
 }

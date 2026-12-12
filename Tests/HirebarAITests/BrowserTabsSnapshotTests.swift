@@ -2,8 +2,30 @@ import Foundation
 import XCTest
 
 @testable import HirebarAI
+@testable import HirebarApplication
 
 final class BrowserTabsSnapshotTests: XCTestCase {
+    static let home = FileManager.default.temporaryDirectory.appendingPathComponent("hirebar-tabs-\(UUID().uuidString)")
+
+    override static func setUp() {
+        setenv("HIREBAR_HOME", home.path, 1)
+    }
+
+    override static func tearDown() {
+        try? FileManager.default.removeItem(at: home)
+    }
+
+    override func setUp() {
+        try? FileManager.default.removeItem(at: Paths.runs)
+        try? FileManager.default.createDirectory(at: Paths.runs, withIntermediateDirectories: true)
+    }
+
+    func writeSnapshotFile(runId: String, allowedHosts: [String]?) throws {
+        let snapshot = BrowserTabsSnapshot.Snapshot(tabIds: [], allowedHosts: allowedHosts)
+        let data = try JSONEncoder().encode(snapshot)
+        try data.write(to: Paths.runs.appendingPathComponent("\(runId).pestanas-previas.json"))
+    }
+
     func testOnlyNewTabsOnAnAllowedHostAreClosed() {
         let snapshot = BrowserTabsSnapshot.Snapshot(tabIds: [1], allowedHosts: ["linkedin.com"])
         let current = [
@@ -27,5 +49,20 @@ final class BrowserTabsSnapshotTests: XCTestCase {
         let current = [ChromeTabs.Tab(id: 1, url: "https://linkedin.com"), ChromeTabs.Tab(id: 2, url: "https://linkedin.com/other")]
         let matching = BrowserTabsSnapshot.matchingTabIds(current: current, snapshot: snapshot)
         XCTAssertTrue(matching.isEmpty)
+    }
+
+    func testTwoBatchesWithOverlappingHostsNeverCloseEachOthersTabs() throws {
+        try writeSnapshotFile(runId: "loteA", allowedHosts: ["linkedin.com"])
+        try writeSnapshotFile(runId: "loteB", allowedHosts: ["linkedin.com"])
+
+        XCTAssertTrue(BrowserTabsSnapshot.overlapsAnotherActiveBatch(runId: "loteA", allowedHosts: ["linkedin.com"]))
+    }
+
+    func testBatchesWithUnrelatedHostsDoNotBlockEachOther() throws {
+        try writeSnapshotFile(runId: "loteContenido", allowedHosts: ["linkedin.com"])
+        try writeSnapshotFile(runId: "loteGmail", allowedHosts: ["mail.google.com"])
+
+        XCTAssertFalse(
+            BrowserTabsSnapshot.overlapsAnotherActiveBatch(runId: "loteContenido", allowedHosts: ["linkedin.com"]))
     }
 }

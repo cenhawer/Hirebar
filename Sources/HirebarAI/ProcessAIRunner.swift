@@ -29,7 +29,7 @@ public struct ProcessAIRunner: AIRunner {
             let restored = snapshot.flatMap { protected?.restoreChanges(since: $0) } ?? []
             let text = ((try? String(contentsOf: output, encoding: .utf8)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             let problems = (try? String(contentsOf: errors, encoding: .utf8)) ?? ""
-            BrowserTabsSnapshot.delete(runId: runId)
+            Task.detached { BrowserTabsSnapshot.cleanup(runId: runId) }
             let result = AIRunResult(
                 code: code, output: text, authFailed: code != 0 && ClaudeCLI.isAuthFailure(text + "\n" + problems),
                 restoredFiles: restored)
@@ -40,7 +40,7 @@ public struct ProcessAIRunner: AIRunner {
         } catch {
             return .failure(.couldNotOpen(error.localizedDescription))
         }
-        return .success(ProcessRun(process: process, runId: runId))
+        return .success(ProcessRun(process: process))
     }
 
     public func loginHint(_ kind: AIEngineKind) -> String {
@@ -48,7 +48,7 @@ public struct ProcessAIRunner: AIRunner {
     }
 
     public func cleanupBrowserTabs(runId: String) {
-        DispatchQueue.global(qos: .utility).async { BrowserTabsSnapshot.cleanup(runId: runId) }
+        Task.detached { BrowserTabsSnapshot.cleanup(runId: runId) }
     }
 
     static func protectedFiles() -> ProtectedFiles? {
@@ -58,19 +58,15 @@ public struct ProcessAIRunner: AIRunner {
 
 final class ProcessRun: AIRun {
     let process: Process
-    let runId: String
     private var killScheduled = false
 
-    init(process: Process, runId: String) {
+    init(process: Process) {
         self.process = process
-        self.runId = runId
     }
 
     var isRunning: Bool { process.isRunning }
 
     func stop() {
-        let runId = runId
-        DispatchQueue.global(qos: .utility).async { BrowserTabsSnapshot.cleanup(runId: runId) }
         process.terminate()
         guard !killScheduled else { return }
         killScheduled = true

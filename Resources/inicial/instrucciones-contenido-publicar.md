@@ -2,6 +2,7 @@
 
 La publicación está aprobada: la persona respondió "publica" o la cuenta tiene "Publicar solo". El mensaje dice las redes, la cuenta y la carpeta (por ejemplo `contenido/empresa`). En cada red publica EXACTAMENTE su sección de `<carpeta>/borrador.md` (`## Instagram`, `## LinkedIn`, `## YouTube`, `## TikTok`), sin el encabezado y sin cambiar nada, con las imágenes `<carpeta>/laminas/lamina-*.png` en orden. Usa Claude in Chrome con la sesión de la persona.
 
+- Abre una sola pestaña por red (LinkedIn, Instagram, YouTube, TikTok) y navega dentro de ella — nunca abras una pestaña nueva por red si ya tienes una abierta. Cierra todas las pestañas que abriste al terminar el lote.
 - Antes de nada, revisa que la sesión abierta en esa red sea la de la cuenta indicada. Si es otra cuenta, no publiques y dilo.
 - Chrome puede tener varias cuentas de Google iniciadas, y la que abre por defecto puede ser la personal. Antes de publicar en YouTube o en LinkedIn confirma en pantalla que el canal o la página que vas a usar es el de la ficha (mismo nombre y mismo usuario); si no, cámbialo como dicen las reglas de esa red. Nunca publiques en otro canal, página o perfil.
 - LinkedIn: crea la publicación, adjunta las imágenes con el botón de agregar foto o multimedia y pega el texto.

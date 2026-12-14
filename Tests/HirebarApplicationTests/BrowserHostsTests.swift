@@ -35,4 +35,21 @@ final class BrowserHostsTests: XCTestCase {
         let catalog = try NetworkCatalog.decode(Data(contentsOf: Self.catalogFile))
         XCTAssertNil(BrowserHosts.allowed(for: .social, account: nil, networks: catalog, portals: FakePortals()))
     }
+
+    func testSocialModeAllowsTheHostsOfItsOwnItems() throws {
+        let catalog = try NetworkCatalog.decode(Data(contentsOf: Self.catalogFile))
+        let items = [BatchItem(id: "1", platform: "LinkedIn", kind: "ENCAJA", title: "Oferta", url: "https://www.linkedin.com/jobs/view/1", detail: "")]
+        let hosts = BrowserHosts.allowed(for: .social, account: nil, networks: catalog, portals: FakePortals(), items: items)
+        XCTAssertEqual(hosts, ["www.linkedin.com"])
+    }
+
+    func testJobsModeAlsoAllowsTheHostsOfBuiltInSourcesFoundInItems() throws {
+        let catalog = try NetworkCatalog.decode(Data(contentsOf: Self.catalogFile))
+        let items = [
+            BatchItem(id: "1", platform: "LinkedIn", kind: "ENCAJA", title: "Oferta", url: "https://www.linkedin.com/jobs/view/1", detail: ""),
+            BatchItem(id: "2", platform: "Workana", kind: "ENCAJA", title: "Proyecto", url: "https://www.workana.com/job/1", detail: ""),
+        ]
+        let hosts = BrowserHosts.allowed(for: .jobs, account: nil, networks: catalog, portals: FakePortals(), items: items)
+        XCTAssertEqual(Set(hosts ?? []), ["www.linkedin.com", "www.workana.com"])
+    }
 }

@@ -36,7 +36,8 @@ extension Controller {
             profile: profile,
             browser: usesBrowser,
             allowedHosts: usesBrowser
-                ? BrowserHosts.allowed(for: batch.mode, account: account, networks: networks, portals: stores.portals) : nil
+                ? BrowserHosts.allowed(for: batch.mode, account: account, networks: networks, portals: stores.portals, items: items)
+                : nil
         )
         launch(request, batch: batch, items: items)
     }
@@ -112,6 +113,7 @@ extension Controller {
             guard let self, self.runningBatch == batchId, let run = self.running, run.isRunning else { return }
             log.write("IA: lote \(batchId) superó 1 hora, se detiene")
             run.stop()
+            self.aiRunner.cleanupBrowserTabs(runId: batchId)
         }
     }
 

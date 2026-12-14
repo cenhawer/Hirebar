@@ -5,10 +5,12 @@ enum BrowserTabsSnapshot {
     struct Snapshot: Codable {
         let tabIds: [Int]
         let allowedHosts: [String]?
+        var chromeSession: String? = nil
     }
 
     static func save(runId: String, allowedHosts: [String]?) {
-        let snapshot = Snapshot(tabIds: ChromeTabs.list().map(\.id), allowedHosts: allowedHosts)
+        let snapshot = Snapshot(
+            tabIds: ChromeTabs.list().map(\.id), allowedHosts: allowedHosts, chromeSession: ChromeTabs.sessionMarker())
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: file(for: runId))
     }
@@ -17,10 +19,19 @@ enum BrowserTabsSnapshot {
         let path = file(for: runId)
         guard let data = try? Data(contentsOf: path), let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data)
         else { return }
+        guard !chromeRestartedSince(snapshot, currentSession: ChromeTabs.sessionMarker()) else {
+            delete(runId: runId)
+            return
+        }
         guard !overlapsAnotherActiveBatch(runId: runId, allowedHosts: snapshot.allowedHosts) else { return }
         let matching = matchingTabIds(current: ChromeTabs.list(), snapshot: snapshot)
         ChromeTabs.close(ids: matching)
         delete(runId: runId)
+    }
+
+    static func chromeRestartedSince(_ snapshot: Snapshot, currentSession: String?) -> Bool {
+        guard let recorded = snapshot.chromeSession else { return false }
+        return recorded != currentSession
     }
 
     static func matchingTabIds(current: [ChromeTabs.Tab], snapshot: Snapshot) -> Set<Int> {

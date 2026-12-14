@@ -2,7 +2,18 @@ import Foundation
 import HirebarDomain
 
 enum BrowserHosts {
-    static func allowed(for mode: Mode, account: ContentAccount?, networks: NetworkCatalog, portals: PortalRepository) -> [String]? {
+    static func allowed(
+        for mode: Mode, account: ContentAccount?, networks: NetworkCatalog, portals: PortalRepository, items: [BatchItem] = []
+    ) -> [String]? {
+        let catalog = catalogHosts(for: mode, account: account, networks: networks, portals: portals)
+        let itemHosts = items.compactMap { host(of: $0.url) }
+        let combined = Set((catalog ?? []) + itemHosts)
+        return combined.isEmpty ? nil : Array(combined)
+    }
+
+    private static func catalogHosts(
+        for mode: Mode, account: ContentAccount?, networks: NetworkCatalog, portals: PortalRepository
+    ) -> [String]? {
         switch mode {
         case .linkedInDraft, .linkedInPublish:
             let activeNetworks = account?.networks.map(\.network) ?? networks.networks

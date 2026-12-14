@@ -255,6 +255,7 @@ public final class Controller {
         else { return }
         log.write("IA: lote \(runningBatch ?? "?") lleva más de 1 hora, se detiene")
         run.stop()
+        if let batchId = runningBatch { aiRunner.cleanupBrowserTabs(runId: batchId) }
     }
 
     func recoverInterrupted() {

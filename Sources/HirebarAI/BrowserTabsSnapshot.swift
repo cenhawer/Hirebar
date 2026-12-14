@@ -5,7 +5,7 @@ enum BrowserTabsSnapshot {
     struct Snapshot: Codable {
         let tabIds: [Int]
         let allowedHosts: [String]?
-        var chromeSession: String? = nil
+        var chromeSession: String?
     }
 
     static func save(runId: String, allowedHosts: [String]?) {

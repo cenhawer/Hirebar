@@ -59,7 +59,9 @@ final class ControllerRunTests: XCTestCase {
     func testARunLongerThanTheLimitIsStopped() throws {
         harness.controller.runScheduled(.weeklyReport, manual: true)
         let run = try XCTUnwrap(harness.runner.runs.first)
+        let request = try XCTUnwrap(harness.runner.requests.first)
         harness.clock.advance(by: harness.controller.policy.corridas.maximum + 1)
         XCTAssertFalse(run.isRunning)
+        XCTAssertEqual(harness.runner.cleanedUpRunIds, [request.runId])
     }
 }

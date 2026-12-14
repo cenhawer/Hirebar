@@ -16,6 +16,14 @@ enum ChromeTabs {
         _ = Shell.run("/usr/bin/osascript", ["-e", closeScript(ids)])
     }
 
+    static func sessionMarker() -> String? {
+        guard let pids = Shell.run("/usr/bin/pgrep", ["-x", "Google Chrome"])?.split(separator: "\n").first else { return nil }
+        guard let started = Shell.run("/bin/ps", ["-o", "lstart=", "-p", String(pids)])?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !started.isEmpty
+        else { return nil }
+        return "\(pids)|\(started)"
+    }
+
     private static func parse(_ line: Substring) -> Tab? {
         let parts = line.split(separator: "|", maxSplits: 1)
         guard parts.count == 2, let id = Int(parts[0]) else { return nil }

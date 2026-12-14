@@ -51,6 +51,21 @@ final class BrowserTabsSnapshotTests: XCTestCase {
         XCTAssertTrue(matching.isEmpty)
     }
 
+    func testARestartedChromeIsNeverTrustedToCleanUp() {
+        let snapshot = BrowserTabsSnapshot.Snapshot(tabIds: [1], allowedHosts: nil, chromeSession: "pid-antes-del-reinicio")
+        XCTAssertTrue(BrowserTabsSnapshot.chromeRestartedSince(snapshot, currentSession: "pid-nuevo-tras-el-reinicio"))
+    }
+
+    func testTheSameChromeSessionIsTrustedToCleanUp() {
+        let snapshot = BrowserTabsSnapshot.Snapshot(tabIds: [1], allowedHosts: nil, chromeSession: "pid-actual")
+        XCTAssertFalse(BrowserTabsSnapshot.chromeRestartedSince(snapshot, currentSession: "pid-actual"))
+    }
+
+    func testNoRecordedSessionIsNeverTreatedAsARestart() {
+        let snapshot = BrowserTabsSnapshot.Snapshot(tabIds: [1], allowedHosts: nil, chromeSession: nil)
+        XCTAssertFalse(BrowserTabsSnapshot.chromeRestartedSince(snapshot, currentSession: "cualquiera"))
+    }
+
     func testTwoBatchesWithOverlappingHostsNeverCloseEachOthersTabs() throws {
         try writeSnapshotFile(runId: "loteA", allowedHosts: ["linkedin.com"])
         try writeSnapshotFile(runId: "loteB", allowedHosts: ["linkedin.com"])

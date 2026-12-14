@@ -38,10 +38,7 @@ final class BrowserHostsTests: XCTestCase {
 
     func testSocialModeAllowsTheHostsOfItsOwnItems() throws {
         let catalog = try NetworkCatalog.decode(Data(contentsOf: Self.catalogFile))
-        let items = [
-            BatchItem(
-                id: "1", platform: "LinkedIn", kind: "ENCAJA", title: "Oferta", url: "https://www.linkedin.com/jobs/view/1", detail: ""),
-        ]
+        let items = [BatchItem(id: "1", platform: "li", kind: "ENCAJA", title: "x", url: "https://www.linkedin.com/x", detail: "")]
         let hosts = BrowserHosts.allowed(for: .social, account: nil, networks: catalog, portals: FakePortals(), items: items)
         XCTAssertEqual(hosts, ["www.linkedin.com"])
     }

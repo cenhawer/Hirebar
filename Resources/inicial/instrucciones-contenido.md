@@ -32,6 +32,7 @@ En estas reglas, `<carpeta>` es la carpeta de la ficha (por ejemplo `contenido/e
 
 ## 1. El tema
 - No hables de la hoja de vida de la persona, sus empleos, sus clientes, sus logros ni sus cifras. No leas `perfil.md` ni `perfil.json` para buscar tema.
+- Sí puedes apoyarte en el conocimiento técnico real de la persona (sus habilidades, las herramientas y tecnologías que domina, lo que ha aprendido resolviendo problemas) como fuente de la idea del tema, pero entregado como consejo o verdad general para el dueño del negocio, nunca en primera persona de logro ni nombrando empleadores o clientes. Por ejemplo: de la experiencia con ETL puede salir un tema sobre errores comunes al mezclar datos de varias fuentes, sin decir "yo construí" ni nombrar a nadie. Menciona herramientas y tipos de solución variados (no solo un tipo de sistema): automatización, integración de datos, IA aplicada, apps móviles, paneles de control, lo que encaje con el enfoque de la cuenta.
 - Sigue el campo "De qué habla y para quién" de la ficha. La publicación tiene que servirle a quien la lee, y así trae visibilidad y clientes.
 - **A quién le hablas (si la ficha no dice otra cosa):** al dueño o al administrador de un negocio que NO es programador (restaurante, tienda, consultorio, peluquería, ferretería, taller, inmobiliaria). Él es quien contrata. Háblale de lo que le duele: plata que pierde, clientes que se van, horas que se le van en tareas a mano, errores, robos, dependencia de un proveedor.
   - Nada de jerga técnica en el gancho ni en los títulos: nada de "base de datos", "índices", "API", "backend", "servidor", "nube", "consultas" o "código". Si hace falta explicar la causa técnica, que sea en una frase sencilla en el medio ("el sistema busca pedido por pedido, uno a uno") y siempre aterrizada en la consecuencia ("y tu cliente espera seis segundos y se va").
@@ -84,26 +85,36 @@ Máximo 3 tamaños de letra por lámina.
 - Titular corto y gigante, con 1 o 2 palabras en el color de acento.
 - Mucho contraste y profundidad: sombras, brillos y objetos inclinados en perspectiva, no tarjetas planas.
 
+### Estilo visual: Liquid Glass (obligatorio salvo que la ficha pida otro estilo)
+La mayoría del contenido de software a medida en redes usa el mismo molde (panel oscuro con acento morado/índigo, inclinado en perspectiva, sombra enorme y difusa) y ya se ve clonado. En su lugar, usa un estilo de cristal translúcido con profundidad de color, parecido al lenguaje visual "Liquid Glass" de Apple (iOS/macOS 26):
+
+- **Fondo con halos de color difuminados:** 2 o 3 círculos grandes (400 a 650 px), cada uno en un color de la paleta (fondo, acento y, si existe, un segundo acento o el texto secundario), con `filter: blur(90px)` y opacidad entre 55 y 85 %, puestos en las esquinas o bordes de la lámina, nunca centrados tapando el texto. Esto reemplaza la cuadrícula/puntos de antes: aquí la profundidad viene del color, no de una textura plana.
+- **Paneles de cristal, no tarjetas sólidas:** el contenedor de datos usa `background: rgba(<fondo o superficie de la paleta>, 0.10)`, `backdrop-filter: blur(40px) saturate(180%)` (con su prefijo `-webkit-`), borde de 1 px `rgba(255,255,255,0.28)` (o del color de texto de la ficha si el fondo es claro), esquinas muy redondeadas (32 a 40 px) y una sombra compuesta: un brillo interior arriba (`inset 0 1.5px 0 rgba(255,255,255,.5)`) más una sombra suave hacia afuera (`0 30px 60px rgba(0,0,0,.35)`). Nada de inclinación en perspectiva ni sombras duras tipo bloque: la profundidad la da el cristal, no el ángulo.
+- **Píldoras de cristal** para la etiqueta superior y el botón final ("Desliza →", "Escribe DIAGNÓSTICO"): mismo `backdrop-filter`, `border-radius: 999px`, borde traslúcido y brillo interior en el borde superior.
+- **Acento en degradado sobre texto:** la palabra clave del titular puede llevar `background: linear-gradient(120deg, <acento>, <segundo tono de la paleta>); -webkit-background-clip: text; color: transparent` en vez de un solo color plano — da sensación de luz, no de resaltado con marcador.
+- **Un elemento circular tipo "badge"** (ícono dentro de un círculo con degradado sutil y el mismo brillo interior) en vez de un ícono plano aislado.
+- Los colores de los halos y del cristal salen SIEMPRE de la paleta de la ficha (fondo, superficie, acento, texto, texto secundario); si la ficha solo trae un acento, usa variaciones de opacidad de ese mismo acento para el segundo halo, no inventes un color nuevo.
+- Verifica contraste: el texto sobre cristal debe seguir leyéndose con el halo de color tapado detrás; si no se lee, sube la opacidad del panel de cristal (hasta 0.16) antes que bajar el tamaño del texto.
+
+Sigue usando el "visual principal" de la lista de abajo (panel de sistema, celular, chat, factura, hoja de cálculo, terminal) como el QUÉ se dibuja dentro del panel de cristal; lo que cambia es el CÓMO se presenta (cristal translúcido con halos de color, no mockup sólido inclinado con sombra dura).
+
 ### El visual principal (obligatorio en cada lámina)
-Cada lámina tiene UN elemento grande que ocupa entre el 40 y el 60 % del área, dibujado con HTML y CSS como si fuera una captura real:
-- panel de un sistema: barra lateral, 3 o 4 tarjetas de indicadores con cifras en pesos, una gráfica de barras o de línea en SVG y una tabla corta;
+Cada lámina tiene UN elemento grande que ocupa entre el 40 y el 60 % del área, dentro del panel de cristal, dibujado con HTML y CSS como si fuera una captura real:
+- panel de un sistema: barra lateral, 3 o 4 filas de indicadores con cifras en pesos, una gráfica de barras o de línea en SVG y una tabla corta;
 - celular (marco redondeado de 380 a 460 px de ancho, con la isla arriba) con la app del nicho: lista de citas, pedidos, inventario, botón de pago;
 - chat de WhatsApp con 3 o 4 mensajes (el cliente que pregunta, el negocio que no alcanza a responder…);
 - factura, cotización o recibo con totales en pesos;
 - hoja de cálculo desordenada (el "antes") contra el sistema ordenado (el "después");
 - ventana de navegador o terminal con código corto.
-Que se vea real: esquinas redondeadas, sombra grande y suave (`box-shadow: 0 40px 80px rgba(0,0,0,.45)`), datos creíbles y nombres genéricos (nunca clientes reales). Puedes inclinarlo con `transform: perspective(1600px) rotateY(-14deg) rotateX(6deg)` y dejar que se salga un poco del borde: eso da profundidad.
+Datos creíbles y nombres genéricos (nunca clientes reales).
 
 ### Composiciones para rotar (no uses la misma en dos láminas seguidas)
-- A. Titular arriba (2 o 3 líneas) y el visual grande abajo, inclinado.
-- B. Número gigante (de 260 a 420 px, en la fuente de números) con una frase corta debajo.
-- C. Lista de 3 o 4 tarjetas con ✅ o con números, una idea por tarjeta.
-- D. Comparación en dos columnas: ❌ lo que se hace mal, ✅ lo que conviene.
-- E. Foto de la persona (si hay kit de marca) con un bocadillo que dice la idea.
-- F. Chat o factura a pantalla casi completa, con un círculo o una flecha de acento que señala lo importante.
-
-### Fondo
-Nunca un color plano solo: usa el fondo de la paleta con un brillo radial del acento (8 a 18 % de opacidad) detrás del visual, y una textura suave encima (cuadrícula o puntos en SVG al 5 u 8 %).
+- A. Titular arriba (2 o 3 líneas, con la palabra clave en degradado) y el panel de cristal grande abajo.
+- B. Número gigante (de 260 a 420 px, en la fuente de números, también puede llevar el degradado) con una frase corta debajo.
+- C. Lista de 3 o 4 filas con ✅ o con números dentro de un único panel de cristal, una idea por fila.
+- D. Comparación en dos columnas (cada una su propio panel de cristal más pequeño): ❌ lo que se hace mal, ✅ lo que conviene.
+- E. Foto de la persona (si hay kit de marca) en un marco circular con borde de cristal, con un bocadillo que dice la idea.
+- F. Chat o factura dentro del panel de cristal a pantalla casi completa, con un círculo o una flecha de acento que señala lo importante.
 
 ### Estructura
 - Lámina 1 (portada, decide si la gente se detiene): titular de 96 a 140 px y máximo 8 palabras, el visual más llamativo de la publicación, y abajo a la derecha "Desliza →" en una píldora. Debe entenderse en un segundo, como una miniatura de YouTube.

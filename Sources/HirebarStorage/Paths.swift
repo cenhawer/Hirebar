@@ -31,6 +31,7 @@ extension Paths {
             "e20353453c4f9dea20b3925709b6c762aeddc2c0dfab9c036970ea3f7efec51f",
             "9dcc00aa0e7d6aa9e2fe0fb952dc45291f32fcf4bcb918d45f1c80df702e1430",
             "d15f30cfdb755fd5eb9cc1b9f7329b07c7b0ea057423776c14e66871e5ecb73b",
+            "21d16535d54d68e22933b140452c80eaaa0a41cd273f7ea483e143ccebd400fe",
         ],
         "instrucciones-empleo.md": [
             "9a5f8307fbae0f8eaf39efdd29a9b0baa6d8cfa91e3f21e0b6baed7bd131df76",

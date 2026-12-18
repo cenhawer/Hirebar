@@ -5,6 +5,7 @@ Busca publicaciones RECIENTES (últimas 2–4 horas, máximo 24 h) donde alguien
 - Dónde: publicaciones de LinkedIn y búsqueda web. Otras redes solo si ya hay sesión iniciada.
 - Abre una sola pestaña por sitio y navega dentro de ella — nunca abras una pestaña nueva por publicación. Cierra esa pestaña al terminar el lote.
 - Si las herramientas de Chrome fallan o no responden desde el inicio —no porque pida login, sino porque la extensión no contesta—, no sigas: escribe `HIREBAR_BROWSER_UNAVAILABLE` como primera línea de tu respuesta final y después el resto de tu respuesta en el formato normal.
+- Si una página (LinkedIn u otra) te pide iniciar sesión o resolver un CAPTCHA mientras buscas, no esperes ni lo intentes: sáltala, sigue con la siguiente y dilo en la respuesta final. Nunca escribas contraseñas ni crees cuentas.
 - Mismos descartes que en `instrucciones-empleo.md`.
 - No postules, no escribas, no comentes y no dejes borradores: esta tarea solo propone. La persona aprueba la lista desde Telegram y otra tarea hace el envío.
 - No tienes acceso a `perfil.md`, `perfil.json` ni `hv/`, y no los necesitas.

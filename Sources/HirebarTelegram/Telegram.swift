@@ -122,7 +122,7 @@ public final class Telegram: @unchecked Sendable {
         return TelegramHTTP.postJSON(url, params, timeout: timeout)
     }
 
-    var transport: (URL, Data?, TimeInterval) -> [String: Any]? = { url, body, timeout in
+    nonisolated(unsafe) var transport: (URL, Data?, TimeInterval) -> [String: Any]? = { url, body, timeout in
         TelegramHTTP.postJSON(url, data: body, timeout: timeout)
     }
 

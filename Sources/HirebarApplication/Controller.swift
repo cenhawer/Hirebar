@@ -253,13 +253,14 @@ public final class Controller {
         guard let run = running, run.isRunning, let started = runStarted else { return }
         if run.secondsSinceProgress > policy.corridas.inactivityLimit {
             let hint = run.lastOutputLine().map { line in ": \(line)" } ?? ""
-            log.write("IA: lote \(runningBatch ?? "?") sin avance\(hint)")
-            run.stop()
-            if let batchId = runningBatch { aiRunner.cleanupBrowserTabs(runId: batchId) }
-            return
+            stopStuckRun(run, message: "IA: lote \(runningBatch ?? "?") sin avance\(hint)")
+        } else if Date().timeIntervalSince(started) > policy.corridas.maximum {
+            stopStuckRun(run, message: "IA: lote \(runningBatch ?? "?") lleva más de 1 hora, se detiene")
         }
-        guard Date().timeIntervalSince(started) > policy.corridas.maximum else { return }
-        log.write("IA: lote \(runningBatch ?? "?") lleva más de 1 hora, se detiene")
+    }
+
+    private func stopStuckRun(_ run: AIRun, message: String) {
+        log.write(message)
         run.stop()
         if let batchId = runningBatch { aiRunner.cleanupBrowserTabs(runId: batchId) }
     }

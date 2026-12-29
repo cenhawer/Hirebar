@@ -16,6 +16,7 @@ public struct EnginePolicy: Codable, Sendable {
         let revisionMinutos: Int
         let reintentosNavegador: Int
         let recuperacionNavegadorMinutos: Int
+        let inactividadMinutos: Int
 
         public var maximum: TimeInterval { TimeInterval(maximoMinutos) * EnginePolicy.secondsPerMinute }
         public var expiredSessionAlert: TimeInterval { TimeInterval(avisoSesionVencidaMinutos) * EnginePolicy.secondsPerMinute }
@@ -24,6 +25,7 @@ public struct EnginePolicy: Codable, Sendable {
         public var proposalSeenWindow: TimeInterval { TimeInterval(propuestasVistasDias) * EnginePolicy.secondsPerDay }
         public var reviewTimeout: TimeInterval { TimeInterval(revisionMinutos) * EnginePolicy.secondsPerMinute }
         public var browserRetryDelay: TimeInterval { TimeInterval(recuperacionNavegadorMinutos) * EnginePolicy.secondsPerMinute }
+        public var inactivityLimit: TimeInterval { TimeInterval(inactividadMinutos) * EnginePolicy.secondsPerMinute }
     }
 
     public struct JobRadar: Codable, Sendable {
@@ -84,7 +86,7 @@ public struct EnginePolicy: Codable, Sendable {
     var positiveValues: [Int] {
         [
             corridas.maximoMinutos, corridas.avisoSesionVencidaMinutos, corridas.vigilanciaSegundos, corridas.propuestasVistasDias,
-            corridas.reintentosNavegador, corridas.recuperacionNavegadorMinutos,
+            corridas.reintentosNavegador, corridas.recuperacionNavegadorMinutos, corridas.inactividadMinutos,
             radares.revisionSegundos, radares.empleo.vistosDias, radares.empleo.revisadasPorBusqueda, radares.empleo.fuertesPorLista,
             radares.freelance.vistosDias, radares.freelance.proyectosPorLista, radares.freelance.limitePropuestas,
             programador.revisionSegundos,

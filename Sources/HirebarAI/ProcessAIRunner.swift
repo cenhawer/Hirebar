@@ -40,7 +40,7 @@ public struct ProcessAIRunner: AIRunner {
         } catch {
             return .failure(.couldNotOpen(error.localizedDescription))
         }
-        return .success(ProcessRun(process: process))
+        return .success(ProcessRun(process: process, output: output, errors: errors))
     }
 
     public func loginHint(_ kind: AIEngineKind) -> String {
@@ -58,13 +58,28 @@ public struct ProcessAIRunner: AIRunner {
 
 final class ProcessRun: AIRun {
     let process: Process
+    let output: URL
+    let errors: URL
     private var killScheduled = false
 
-    init(process: Process) {
+    init(process: Process, output: URL, errors: URL) {
         self.process = process
+        self.output = output
+        self.errors = errors
     }
 
     var isRunning: Bool { process.isRunning }
+
+    var secondsSinceProgress: TimeInterval {
+        let dates = [output, errors].compactMap { try? FileManager.default.attributesOfItem(atPath: $0.path)[.modificationDate] as? Date }
+        guard let latest = dates.max() else { return 0 }
+        return Date().timeIntervalSince(latest)
+    }
+
+    func lastOutputLine() -> String? {
+        guard let text = try? String(contentsOf: output, encoding: .utf8) else { return nil }
+        return text.split(separator: "\n", omittingEmptySubsequences: true).last.map(String.init)
+    }
 
     func stop() {
         process.terminate()

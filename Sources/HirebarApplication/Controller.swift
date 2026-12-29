@@ -250,9 +250,15 @@ public final class Controller {
     }
 
     func stopIfStuck() {
-        guard let run = running, run.isRunning, let started = runStarted,
-            Date().timeIntervalSince(started) > policy.corridas.maximum
-        else { return }
+        guard let run = running, run.isRunning, let started = runStarted else { return }
+        if run.secondsSinceProgress > policy.corridas.inactivityLimit {
+            let hint = run.lastOutputLine().map { line in ": \(line)" } ?? ""
+            log.write("IA: lote \(runningBatch ?? "?") sin avance\(hint)")
+            run.stop()
+            if let batchId = runningBatch { aiRunner.cleanupBrowserTabs(runId: batchId) }
+            return
+        }
+        guard Date().timeIntervalSince(started) > policy.corridas.maximum else { return }
         log.write("IA: lote \(runningBatch ?? "?") lleva más de 1 hora, se detiene")
         run.stop()
         if let batchId = runningBatch { aiRunner.cleanupBrowserTabs(runId: batchId) }

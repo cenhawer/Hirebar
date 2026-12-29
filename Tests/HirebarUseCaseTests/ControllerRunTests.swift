@@ -64,4 +64,22 @@ final class ControllerRunTests: XCTestCase {
         XCTAssertFalse(run.isRunning)
         XCTAssertEqual(harness.runner.cleanedUpRunIds, [request.runId])
     }
+
+    func testARunWithoutProgressIsStoppedBeforeTheHourLimit() throws {
+        harness.controller.runScheduled(.weeklyReport, manual: true)
+        let run = try XCTUnwrap(harness.runner.runs.first)
+        let request = try XCTUnwrap(harness.runner.requests.first)
+        run.secondsSinceProgress = harness.controller.policy.corridas.inactivityLimit + 1
+        harness.controller.stopIfStuck()
+        XCTAssertFalse(run.isRunning)
+        XCTAssertEqual(harness.runner.cleanedUpRunIds, [request.runId])
+    }
+
+    func testARunThatKeepsMakingProgressIsNotStoppedByInactivity() throws {
+        harness.controller.runScheduled(.weeklyReport, manual: true)
+        let run = try XCTUnwrap(harness.runner.runs.first)
+        run.secondsSinceProgress = 0
+        harness.controller.stopIfStuck()
+        XCTAssertTrue(run.isRunning)
+    }
 }

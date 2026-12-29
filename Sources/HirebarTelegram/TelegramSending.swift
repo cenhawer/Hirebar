@@ -4,6 +4,11 @@ import HirebarDomain
 
 private let log = Log(.telegram)
 
+enum TelegramRetry {
+    static let attempts = 2
+    static let delay: TimeInterval = 3
+}
+
 extension Telegram {
     public func send(_ text: String, chatId: Int64, buttons: ChatButtons = [], completion: (@MainActor @Sendable (Int?) -> Void)? = nil) {
         var params: [String: Any] = [
@@ -15,16 +20,16 @@ extension Telegram {
             params["reply_markup"] = ["inline_keyboard": keyboard]
         }
         let payload = TelegramHTTP.encode(params)
-        DispatchQueue.global(qos: .utility).async { [weak self] in
+        Task.detached { [weak self] in
             var result = self?.call("sendMessage", body: payload)
             var id = ((result?["result"] as? [String: Any])?["message_id"] as? NSNumber)?.intValue
-            for _ in 0..<2 where id == nil {
-                Thread.sleep(forTimeInterval: 3)
+            for _ in 0..<TelegramRetry.attempts where id == nil {
+                try? await Task.sleep(nanoseconds: UInt64(TelegramRetry.delay * 1_000_000_000))
                 result = self?.call("sendMessage", body: payload)
                 id = ((result?["result"] as? [String: Any])?["message_id"] as? NSNumber)?.intValue
             }
             if id == nil { log.write("Telegram: no se pudo enviar (\(result?["description"] ?? "sin respuesta"))") }
-            Task { @MainActor in completion?(id) }
+            await MainActor.run { completion?(id) }
         }
     }
 
@@ -53,8 +58,8 @@ extension Telegram {
                 var fields = ["chat_id": String(chatId)]
                 if index == 0 && !caption.isEmpty { fields["caption"] = String(caption.prefix(1000)) }
                 var result = TelegramHTTP.postMultipart(url, fields: fields, fileField: "photo", file: file)
-                for _ in 0..<2 where (result?["ok"] as? Bool) != true {
-                    Thread.sleep(forTimeInterval: 3)
+                for _ in 0..<TelegramRetry.attempts where (result?["ok"] as? Bool) != true {
+                    Thread.sleep(forTimeInterval: TelegramRetry.delay)
                     result = TelegramHTTP.postMultipart(url, fields: fields, fileField: "photo", file: file)
                 }
                 if (result?["ok"] as? Bool) != true {

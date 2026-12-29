@@ -122,11 +122,13 @@ public final class Telegram: @unchecked Sendable {
         return TelegramHTTP.postJSON(url, params, timeout: timeout)
     }
 
+    var transport: (URL, Data?, TimeInterval) -> [String: Any]? = { url, body, timeout in TelegramHTTP.postJSON(url, data: body, timeout: timeout) }
+
     func call(_ method: String, body: Data?, timeout: TimeInterval = 30) -> [String: Any]? {
         guard let token = currentToken(),
             let url = URL(string: "https://api.telegram.org/bot\(token)/\(method)")
         else { return nil }
-        return TelegramHTTP.postJSON(url, data: body, timeout: timeout)
+        return transport(url, body, timeout)
     }
 
     private func pollLoop() {

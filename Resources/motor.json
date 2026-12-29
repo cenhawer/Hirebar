@@ -8,7 +8,8 @@
     "propuestasVistasDias": 30,
     "revisionMinutos": 3,
     "reintentosNavegador": 3,
-    "recuperacionNavegadorMinutos": 5
+    "recuperacionNavegadorMinutos": 5,
+  "inactividadMinutos": 10
   },
   "radares": {
     "revisionSegundos": 30,

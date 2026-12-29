@@ -46,7 +46,9 @@ public enum AIRunFailure: Error, Equatable {
 @MainActor
 public protocol AIRun: AnyObject {
     var isRunning: Bool { get }
+    var secondsSinceProgress: TimeInterval { get }
     func stop()
+    func lastOutputLine() -> String?
 }
 
 @MainActor

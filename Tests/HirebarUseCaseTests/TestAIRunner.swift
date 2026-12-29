@@ -4,7 +4,10 @@ import HirebarApplication
 final class TestAIRunner: AIRunner {
     final class Run: AIRun {
         var isRunning = true
+        var secondsSinceProgress: TimeInterval = 0
+        var lastLine: String?
         func stop() { isRunning = false }
+        func lastOutputLine() -> String? { lastLine }
     }
 
     var failure: AIRunFailure?

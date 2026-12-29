@@ -1,3 +1,4 @@
+import HirebarApplication
 import HirebarDomain
 import XCTest
 
@@ -65,5 +66,55 @@ final class TelegramSenderTests: XCTestCase {
         let parsed = Telegram.parse(["message": message])
         XCTAssertEqual(parsed?.audioBytes, 123_456)
         XCTAssertEqual(parsed?.audioSeconds, 42)
+    }
+}
+
+final class FakeSecretStore: SecretStore, @unchecked Sendable {
+    func secret(for account: String) -> String? { "123456:AAtokenfakefakefakefakefakefakefakefakefak" }
+    func save(_ secret: String, for account: String) -> Bool { true }
+    func delete(_ account: String) -> Bool { true }
+}
+
+final class FakeOffsetStore: ChatOffsetStore, @unchecked Sendable {
+    func chatOffset() -> Int { 0 }
+    func saveChatOffset(_ offset: Int) {}
+}
+
+@MainActor
+final class TelegramSendRetryTests: XCTestCase {
+    func makeTelegram() -> Telegram {
+        let telegram = Telegram(secrets: FakeSecretStore(), offsets: FakeOffsetStore())
+        telegram.reloadToken()
+        return telegram
+    }
+
+    func testSendRetriesAfterNoResponseAndEventuallySucceeds() async {
+        let telegram = makeTelegram()
+        final class Calls: @unchecked Sendable { var count = 0 }
+        let calls = Calls()
+        telegram.transport = { _, _, _ in
+            calls.count += 1
+            return calls.count < 2 ? nil : ["result": ["message_id": 42]]
+        }
+        let id = await withCheckedContinuation { continuation in
+            telegram.send("hola", chatId: 1) { continuation.resume(returning: $0) }
+        }
+        XCTAssertEqual(id, 42)
+        XCTAssertEqual(calls.count, 2)
+    }
+
+    func testSendGivesUpAfterExhaustingRetries() async {
+        let telegram = makeTelegram()
+        final class Calls: @unchecked Sendable { var count = 0 }
+        let calls = Calls()
+        telegram.transport = { _, _, _ in
+            calls.count += 1
+            return nil
+        }
+        let id = await withCheckedContinuation { continuation in
+            telegram.send("hola", chatId: 1) { continuation.resume(returning: $0) }
+        }
+        XCTAssertNil(id)
+        XCTAssertEqual(calls.count, TelegramRetry.attempts + 1)
     }
 }

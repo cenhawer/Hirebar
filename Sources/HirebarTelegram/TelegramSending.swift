@@ -16,8 +16,13 @@ extension Telegram {
         }
         let payload = TelegramHTTP.encode(params)
         DispatchQueue.global(qos: .utility).async { [weak self] in
-            let result = self?.call("sendMessage", body: payload)
-            let id = ((result?["result"] as? [String: Any])?["message_id"] as? NSNumber)?.intValue
+            var result = self?.call("sendMessage", body: payload)
+            var id = ((result?["result"] as? [String: Any])?["message_id"] as? NSNumber)?.intValue
+            for _ in 0..<2 where id == nil {
+                Thread.sleep(forTimeInterval: 3)
+                result = self?.call("sendMessage", body: payload)
+                id = ((result?["result"] as? [String: Any])?["message_id"] as? NSNumber)?.intValue
+            }
             if id == nil { log.write("Telegram: no se pudo enviar (\(result?["description"] ?? "sin respuesta"))") }
             Task { @MainActor in completion?(id) }
         }

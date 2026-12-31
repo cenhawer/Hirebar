@@ -29,7 +29,7 @@ struct AgentCardData: Identifiable {
     let schedule: [String]
     let pauseReason: String?
 
-    var canAutoApprove: Bool { [.jobs, .freelance, .clients].contains(id) }
+    var canAutoApprove: Bool { [.jobs, .freelance, .clients, .content].contains(id) }
 }
 
 enum AgentStyle {
@@ -141,7 +141,7 @@ final class PanelModel {
             status: status,
             next: next,
             enabled: agent.enabled,
-            autoApprove: agent.autoApprove,
+            autoApprove: kind == .content ? Self.contentAutoPublish(engine: engine) : agent.autoApprove,
             practice: agent.practice,
             working: working,
             stats: stats,
@@ -149,6 +149,11 @@ final class PanelModel {
             schedule: agent.tasks.map { "\($0.mode.title): \($0.scheduleText)" },
             pauseReason: pauseReason
         )
+    }
+
+    private static func contentAutoPublish(engine: Engine) -> Bool {
+        let accounts = engine.controller.stores.contentAccounts.enabled()
+        return !accounts.isEmpty && accounts.allSatisfy(\.autoPublish)
     }
 
     private func nextText(_ kind: AgentKind, enabled: Bool, working: Bool, paused: Bool) -> String {
@@ -175,7 +180,11 @@ final class PanelModel {
     static let panelOrigin = String(localized: "el panel")
 
     func toggleAutoApprove(_ kind: AgentKind) {
-        AutoSendConfirmation.toggle(kind, agents: engine.controller.stores.agents)
+        if kind == .content {
+            AutoPublishConfirmation.toggleAll(engine.controller.stores.contentAccounts, networks: engine.controller.networks)
+        } else {
+            AutoSendConfirmation.toggle(kind, agents: engine.controller.stores.agents)
+        }
         refresh()
     }
 
